@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Guide detail. A guide with a video plays it (poster frame, captions); one
 // without shows its cover and a "being written" notice. Unknown slugs show NotFound.
-import { computed } from 'vue'
+import { computed, ref, watch, nextTick } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { useSeoMeta } from '@unhead/vue'
 import { useI18n } from 'vue-i18n'
@@ -29,6 +29,19 @@ const captionTracks = computed(() => {
       default: lang === preferred,
     }))
 })
+
+// <track default> is only read when the video first loads, so switching the
+// site language has to switch the showing caption track by hand.
+const videoRef = ref<HTMLVideoElement | null>(null)
+const syncCaptions = () => {
+  const tracks = videoRef.value?.textTracks
+  if (!tracks) return
+  const preferred = captionTracks.value.find((t) => t.default)?.lang
+  for (const track of Array.from(tracks)) {
+    track.mode = track.language === preferred ? 'showing' : 'disabled'
+  }
+}
+watch(captionTracks, () => nextTick(syncCaptions))
 
 const docsUrl = computed(() =>
   locale.value === 'zh' || locale.value === 'ja' ? `https://docs.memoh.ai/${locale.value}/` : 'https://docs.memoh.ai/',
@@ -63,12 +76,14 @@ useSeoMeta({
 
     <div v-if="guide.video" class="mt-10">
       <video
+        ref="videoRef"
         :key="guide.slug"
         :src="guide.video.src"
         :poster="guide.video.poster"
         controls
         playsinline
         preload="metadata"
+        @loadedmetadata="syncCaptions"
         class="w-full rounded-[14px] border border-border bg-black"
       >
         <track

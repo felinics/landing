@@ -1,6 +1,6 @@
 <script setup lang="ts">
-// Guide detail. Bodies are not written yet, so every known guide renders its
-// cover + summary and a "being written" notice. Unknown slugs show NotFound.
+// Guide detail. A guide with a video plays it (poster frame, captions); one
+// without shows its cover and a "being written" notice. Unknown slugs show NotFound.
 import { computed } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { useSeoMeta } from '@unhead/vue'
@@ -16,6 +16,20 @@ const route = useRoute()
 const ui = computed(() => getGuidesUi(locale.value))
 const guide = computed(() => getGuide(String(route.params.slug), locale.value))
 
+// Captions: Chinese for the zh site, English everywhere else.
+const captionTracks = computed(() => {
+  const captions = guide.value?.video?.captions ?? {}
+  const preferred = locale.value === 'zh' ? 'zh' : 'en'
+  return (['en', 'zh'] as const)
+    .filter((lang) => captions[lang])
+    .map((lang) => ({
+      lang,
+      src: captions[lang] as string,
+      label: lang === 'zh' ? '中文' : 'English',
+      default: lang === preferred,
+    }))
+})
+
 const docsUrl = computed(() =>
   locale.value === 'zh' || locale.value === 'ja' ? `https://docs.memoh.ai/${locale.value}/` : 'https://docs.memoh.ai/',
 )
@@ -26,6 +40,7 @@ useSeoMeta({
   ogTitle: () => guide.value?.title ?? ui.value('seoTitle'),
   ogDescription: () => guide.value?.summary ?? ui.value('seoDescription'),
   ogUrl: () => `https://memoh.ai/guides/${String(route.params.slug)}`,
+  ogImage: () => (guide.value?.cover ? `https://memoh.ai${guide.value.cover}` : 'https://memoh.ai/og.jpg'),
 })
 </script>
 
@@ -46,12 +61,34 @@ useSeoMeta({
       <p class="text-base md:text-lg text-muted-foreground leading-relaxed">{{ guide.summary }}</p>
     </header>
 
-    <div class="mt-10">
+    <div v-if="guide.video" class="mt-10">
+      <video
+        :key="guide.slug"
+        :src="guide.video.src"
+        :poster="guide.video.poster"
+        controls
+        playsinline
+        preload="metadata"
+        class="w-full rounded-[14px] border border-border bg-black"
+      >
+        <track
+          v-for="track in captionTracks"
+          :key="track.lang"
+          kind="captions"
+          :src="track.src"
+          :srclang="track.lang"
+          :label="track.label"
+          :default="track.default"
+        />
+      </video>
+    </div>
+
+    <div v-else class="mt-10">
       <img v-if="guide.cover" :src="guide.cover" alt="" class="aspect-[19/10] w-full rounded-[14px] border border-border object-cover" />
       <GuideCover v-else :title="guide.coverTitle" />
     </div>
 
-    <section class="mt-12 flex flex-col items-center gap-3 rounded-xl border border-dashed border-border px-6 py-14 text-center">
+    <section v-if="!guide.video" class="mt-12 flex flex-col items-center gap-3 rounded-xl border border-dashed border-border px-6 py-14 text-center">
       <h2 class="text-base font-semibold text-foreground">{{ ui('draftTitle') }}</h2>
       <p class="max-w-[420px] text-sm text-muted-foreground leading-relaxed">{{ ui('draftDesc') }}</p>
       <a

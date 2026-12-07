@@ -4,7 +4,8 @@
 // (keyed by locale) so the guides section never conflicts with in-flight
 // locale-file work and can be moved out as a unit later.
 //
-// Guide bodies are not written yet; /guides/:slug shows a "coming soon" page.
+// A guide with a video plays it on /guides/:slug; one without shows a
+// "being written" notice.
 
 export const guideLocales = ['en', 'zh', 'ja'] as const
 export type GuideLocale = (typeof guideLocales)[number]
@@ -108,6 +109,16 @@ type GuideSource = {
   featured?: boolean
   /** Optional cover image under public/; without one a branded cover is generated. */
   cover?: string
+  video?: GuideVideo
+}
+
+export type GuideVideo = {
+  /** MP4 under public/. */
+  src: string
+  /** Frame shown before playback starts. */
+  poster: string
+  /** WebVTT captions under public/, keyed by language. */
+  captions?: Partial<Record<'en' | 'zh', string>>
 }
 
 export type Guide = {
@@ -119,15 +130,24 @@ export type Guide = {
   coverTitle: string
   featured: boolean
   cover?: string
+  video?: GuideVideo
 }
 
 const guides: GuideSource[] = [
   {
-    // Placeholder: the tutorial body is not written yet.
     slug: 'memoh-101',
     category: 'getting-started',
     featured: true,
     coverTitle: 'Memoh 101',
+    cover: '/guides/memoh-101/cover.jpg',
+    video: {
+      src: '/guides/memoh-101/memoh-101.mp4',
+      poster: '/guides/memoh-101/poster.jpg',
+      captions: {
+        en: '/guides/memoh-101/memoh-101.en.vtt',
+        zh: '/guides/memoh-101/memoh-101.zh.vtt',
+      },
+    },
     title: { en: 'Memoh 101', zh: 'Memoh 101', ja: 'Memoh 101' },
     summary: {
       en: 'Memoh is an agent with its own computer. Learn how to set one up, connect your channels, and run your first workflow.',
@@ -146,6 +166,7 @@ const toGuide = (g: GuideSource, resolved: GuideLocale): Guide => ({
   coverTitle: g.coverTitle ?? g.title.en,
   featured: g.featured ?? false,
   cover: g.cover,
+  video: g.video,
 })
 
 export const getGuides = (locale: string): Guide[] => {

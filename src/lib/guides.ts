@@ -22,7 +22,7 @@ const resolveLocale = (locale: string): GuideLocale =>
 const ui = {
   seoTitle: { en: 'Memoh Guides', zh: 'Memoh 教程', ja: 'Memoh ガイド' },
   seoDescription: {
-    en: 'Getting-started tutorials for Memoh — set up your agents and put them to work.',
+    en: 'Getting-started tutorials for Memoh: set up your agents and put them to work.',
     zh: 'Memoh 上手教程：从零开始，让你的 Agent 用起来。',
     ja: 'Memoh の入門チュートリアル。エージェントをセットアップして、すぐに使い始めましょう。',
   },
@@ -150,9 +150,9 @@ const guides: GuideSource[] = [
     },
     title: { en: 'Memoh 101', zh: 'Memoh 101', ja: 'Memoh 101' },
     summary: {
-      en: 'Memoh is an agent with its own computer. Learn how to set one up, connect your channels, and run your first workflow.',
-      zh: 'Memoh 是一个拥有自己电脑的 Agent。了解如何创建第一个 Agent、接入常用渠道，并跑起你的第一个工作流。',
-      ja: 'Memoh は自分のコンピューターを持つエージェントです。最初のエージェントの作り方、チャンネルの接続、最初のワークフローの動かし方を紹介します。',
+      en: 'Memoh is an agent with its own computer. A six-minute walkthrough covers pricing, bringing your own API key, files and memory, and a scheduled task that keeps running with your laptop closed.',
+      zh: 'Memoh 是一个拥有自己电脑的 Agent。六分钟的视频里讲到定价、用自己的 API Key、文件和记忆，以及一个关掉电脑也会照常运行的定时任务。',
+      ja: 'Memoh は自分のコンピューターを持つエージェントです。6 分の動画で、料金、自分の API キーの使い方、ファイルとメモリ、そしてノート PC を閉じても動き続ける定期タスクを紹介します。',
     },
   },
 ]

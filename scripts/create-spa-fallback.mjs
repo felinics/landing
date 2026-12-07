@@ -40,14 +40,14 @@ const pages = {
   },
   guides: {
     title: 'Memoh Guides',
-    description: 'Getting-started tutorials for Memoh — set up your agents and put them to work.',
-    socialDescription: 'Getting-started tutorials for Memoh — set up your agents and put them to work.',
+    description: 'Getting-started tutorials for Memoh: set up your agents and put them to work.',
+    socialDescription: 'Getting-started tutorials for Memoh: set up your agents and put them to work.',
     url: 'https://memoh.ai/guides',
   },
   'guides/memoh-101': {
     title: 'Memoh 101 | Memoh Guides',
-    description: 'Memoh is an agent with its own computer. Learn how to set one up, connect your channels, and run your first workflow.',
-    socialDescription: 'Memoh is an agent with its own computer. Learn how to set one up, connect your channels, and run your first workflow.',
+    description: 'Memoh is an agent with its own computer. A six-minute walkthrough covers pricing, bringing your own API key, files and memory, and a scheduled task that keeps running with your laptop closed.',
+    socialDescription: 'Memoh is an agent with its own computer. A six-minute walkthrough covers pricing, bringing your own API key, files and memory, and a scheduled task that keeps running with your laptop closed.',
     url: 'https://memoh.ai/guides/memoh-101',
   },
   help: {

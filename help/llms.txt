@@ -73,6 +73,9 @@ Plans, what credits are, and managing your subscription.
 - [What happens when I run out of credits?](https://memoh.ai/help/billing/out-of-credits.md)
 - [How do I top up extra credits?](https://memoh.ai/help/billing/top-up-credits.md)
 - [How do I upgrade, downgrade or cancel?](https://memoh.ai/help/billing/change-plan.md)
+- [Is my data deleted when my subscription ends?](https://memoh.ai/help/billing/data-after-expiry.md)
+- [What happens to my Bot's specs after my plan expires?](https://memoh.ai/help/billing/spec-after-expiry.md)
+- [If I resubscribe later, can I get my workspace and data back?](https://memoh.ai/help/billing/resubscribe-restore.md)
 - [How do payment and renewal work?](https://memoh.ai/help/billing/payment-methods.md)
 - [How do I get invoices or receipts?](https://memoh.ai/help/billing/invoices.md)
 
@@ -166,6 +169,9 @@ Data storage, isolation, authorization and deletion.
 - [credits 用完了怎么办？](https://memoh.ai/zh/help/billing/out-of-credits.md)
 - [如何充值 credits 余额？](https://memoh.ai/zh/help/billing/top-up-credits.md)
 - [如何升级、降级或取消订阅？](https://memoh.ai/zh/help/billing/change-plan.md)
+- [订阅到期后，我的数据会被删除吗？](https://memoh.ai/zh/help/billing/data-after-expiry.md)
+- [订阅到期后，Bot 的配置会降到免费档吗？](https://memoh.ai/zh/help/billing/spec-after-expiry.md)
+- [之后重新订阅，原来的工作区和数据还能恢复吗？](https://memoh.ai/zh/help/billing/resubscribe-restore.md)
 - [支持哪些支付方式？怎么续费？](https://memoh.ai/zh/help/billing/payment-methods.md)
 - [如何获取发票或收据？](https://memoh.ai/zh/help/billing/invoices.md)
 
@@ -259,6 +265,9 @@ Telegram、Slack、WeChat、Lark など、いつものアプリからエージ�
 - [クレジットを使い切ったら？](https://memoh.ai/ja/help/billing/out-of-credits.md)
 - [クレジットを追加チャージするには？](https://memoh.ai/ja/help/billing/top-up-credits.md)
 - [アップグレード・ダウングレード・解約するには？](https://memoh.ai/ja/help/billing/change-plan.md)
+- [サブスクリプション終了後、データは削除されますか？](https://memoh.ai/ja/help/billing/data-after-expiry.md)
+- [プラン終了後、Bot のスペックはどうなりますか？](https://memoh.ai/ja/help/billing/spec-after-expiry.md)
+- [後で再契約した場合、元のワークスペースとデータは戻りますか？](https://memoh.ai/ja/help/billing/resubscribe-restore.md)
 - [支払い方法と更新は？](https://memoh.ai/ja/help/billing/payment-methods.md)
 - [請求書や領収書はどこで入手できますか？](https://memoh.ai/ja/help/billing/invoices.md)
 

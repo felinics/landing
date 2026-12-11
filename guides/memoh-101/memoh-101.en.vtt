@@ -1,0 +1,265 @@
+WEBVTT
+
+00:00.000 --> 00:04.100
+Hi, I'm Yanbo. I do marketing and developer relations at Memoh.
+
+00:04.380 --> 00:10.200
+I write the docs, record tutorials, and answer questions in the community.
+
+00:10.560 --> 00:14.900
+Memoh gives every bot a cloud computer of its own,
+
+00:14.900 --> 00:18.600
+with files, a terminal and long-term memory.
+
+00:18.820 --> 00:21.400
+Close your laptop and it keeps running.
+
+00:21.400 --> 00:25.900
+So over the next five minutes,
+
+00:25.900 --> 00:30.550
+I'll go from sign-up to a scheduled task,
+
+00:30.600 --> 00:32.240
+one step at a time.
+
+00:32.260 --> 00:34.280
+Pricing first.
+
+00:34.300 --> 00:36.500
+The Go plan is $5 a month.
+
+00:36.500 --> 00:41.700
+It includes 2,500 credits for models,
+
+00:41.700 --> 00:44.400
+plus 8 CPU cores,
+
+00:44.400 --> 00:47.100
+16 GB of memory,
+
+00:47.100 --> 00:51.780
+and 40 GB of storage shared by all your bots.
+
+00:51.800 --> 00:56.900
+There's no limit on how many bots you create.
+
+00:56.900 --> 01:00.000
+An 8-core, 16 GB machine on AWS in Tokyo, on demand,
+
+01:00.000 --> 01:03.400
+is about $300 a month.
+
+01:06.550 --> 01:11.300
+Credits are only spent on models Memoh provides.
+
+01:11.500 --> 01:16.100
+Bring your own API key, and that usage is billed by your provider,
+
+01:17.400 --> 01:18.900
+not from your credits.
+
+01:19.030 --> 01:23.200
+You can add it during setup, right after sign-up.
+
+01:23.350 --> 01:27.300
+Installers are at memoh.ai/desktop,
+
+01:27.300 --> 01:33.200
+for macOS, Windows and Linux.
+
+01:34.600 --> 01:39.600
+Linux comes in three formats: .deb, .rpm,
+
+01:39.600 --> 01:43.200
+and more. Pick whichever you want.
+
+01:43.200 --> 01:46.500
+There's also an Intel build,
+
+01:46.500 --> 01:48.900
+alongside Apple Silicon.
+
+01:48.900 --> 01:53.850
+A new account starts with a short setup.
+
+01:53.900 --> 01:58.850
+You can also sign in here.
+
+01:58.900 --> 02:04.300
+In Settings you can pick any provider — that's BYOK.
+
+02:04.930 --> 02:07.500
+BYOK means bring your own key.
+
+02:07.530 --> 02:12.900
+You can also use the models Memoh provides,
+
+02:12.900 --> 02:21.200
+or bring your own key for Google, OpenAI, or any other provider.
+
+02:21.900 --> 02:23.050
+Use your own key.
+
+02:23.100 --> 02:25.300
+Here's the special part about Memoh:
+
+02:25.300 --> 02:29.100
+you can use all the providers you want, with all your bots.
+
+02:30.090 --> 02:33.380
+You can also use ACP agents,
+
+02:34.000 --> 02:36.360
+like Codex and Claude Code.
+
+02:36.390 --> 02:39.600
+Here you can start a new chat first,
+
+02:39.600 --> 02:44.700
+then ask anything — with the task or the plan.
+
+02:46.500 --> 02:51.200
+With the chat panel, you can check your desktop,
+
+02:51.800 --> 02:55.300
+because here's my desktop,
+
+02:55.300 --> 02:58.080
+running my Telegram bots.
+
+02:58.100 --> 03:02.250
+You can drag it from here to here;
+
+03:03.200 --> 03:07.600
+the tasks here, the desktop here,
+
+03:07.930 --> 03:10.900
+and the schedule here.
+
+03:10.930 --> 03:14.550
+So you can set it up however you like.
+
+03:14.870 --> 03:18.980
+You'll find this is the chat, and here's the desktop.
+
+03:19.200 --> 03:23.180
+You can resize it from here to here.
+
+03:24.600 --> 03:29.800
+If you want chat, terminal and browser panels,
+
+03:29.900 --> 03:35.800
+just put them here — anywhere that's convenient.
+
+03:36.230 --> 03:38.280
+So let me show you the Bot settings.
+
+03:38.310 --> 03:44.200
+Here you can check the Bot's status —
+
+03:44.200 --> 03:47.000
+CPU, memory and storage,
+
+03:48.100 --> 03:49.600
+and more,
+
+03:49.600 --> 03:52.400
+like MCP and agents,
+
+03:52.850 --> 03:54.100
+and apps,
+
+03:54.900 --> 03:57.000
+and memory.
+
+03:57.030 --> 03:59.900
+Memories come from your conversations with Memoh.
+
+04:00.330 --> 04:05.600
+You can also edit the resource limits here,
+
+04:06.690 --> 04:09.280
+and view the details.
+
+04:09.310 --> 04:13.600
+You can also choose
+
+04:13.600 --> 04:19.480
+the cloud computer, or your own computer. And here are your files.
+
+04:19.750 --> 04:25.000
+Files is the /data folder of this cloud computer.
+
+04:25.010 --> 04:29.950
+Your project lives here — still there next session, or next week.
+
+04:30.270 --> 04:34.500
+Memory lives here too — one Markdown file per memory.
+
+04:34.970 --> 04:42.030
+What I said about this project using pnpm is already saved.
+
+04:42.050 --> 04:48.870
+They're plain files — open them to read, or download them.
+
+04:49.090 --> 04:55.970
+You can pick one, download it, or rename it here.
+
+04:56.450 --> 05:01.000
+Here, this one — it's this Telegram bot's repo.
+
+05:01.310 --> 05:05.580
+I uploaded it from my laptop to the cloud computer,
+
+05:05.600 --> 05:09.900
+and now it's running on the cloud computer.
+
+05:10.530 --> 05:13.090
+So that's the example here.
+
+05:13.610 --> 05:16.250
+And you can also schedule a task.
+
+05:16.450 --> 05:18.880
+In Schedule, click New task,
+
+05:18.900 --> 05:23.500
+then give it a name and an instruction.
+
+05:23.770 --> 05:29.500
+Then choose when it runs: daily, weekly, or your own cron.
+
+05:29.750 --> 05:34.200
+To see a result right away, I'll set it to every two minutes.
+
+05:34.730 --> 05:39.580
+Here you pick which model to use,
+
+05:39.600 --> 05:41.580
+and the run limit,
+
+05:41.600 --> 05:44.500
+and when you want to be notified.
+
+05:44.990 --> 05:50.580
+It can also reach you on Telegram or WeChat.
+
+05:50.600 --> 05:55.280
+And here you create the task.
+
+05:55.750 --> 06:03.300
+So in this video we covered how to set up Memoh,
+
+06:03.300 --> 06:07.150
+what the chat is and what Files is,
+
+06:07.200 --> 06:10.780
+and how to set up a new task.
+
+06:11.410 --> 06:16.300
+In the next video, I'll go deeper into Memoh.
+
+06:16.630 --> 06:19.050
+I'm Yanbo — see you next time.

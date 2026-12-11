@@ -1135,6 +1135,45 @@ After cancellation, your data is handled per the retention terms in the [privacy
         },
       },
       {
+        id: 'data-after-expiry',
+        question: { en: 'Is my data deleted when my subscription ends?', zh: '订阅到期后，我的数据会被删除吗？', ja: 'サブスクリプション終了後、データは削除されますか？' },
+        answer: {
+          zh: `不会主动删除。每个 Bot 的 \`/data\` 存放在**独立的持久卷**上，与云电脑实例分离：即使订阅到期后实例被停止或回收，持久卷和里面的文件也会保留。
+
+如未来有数据清理计划，我们会提前通知你。`,
+          en: `No — it isn't deleted proactively. Each Bot's \`/data\` lives on its **own persistent volume**, separate from the cloud computer instance. Even if the instance is stopped or reclaimed after your subscription ends, the volume and its files are kept.
+
+If any data cleanup is planned in the future, we'll notify you in advance.`,
+          ja: `積極的に削除されることはありません。各 Bot の \`/data\` はクラウドコンピューター本体とは別の**独立した永続ボリューム**に保存されています。サブスクリプション終了後にインスタンスが停止・回収されても、ボリュームとその中のファイルは保持されます。
+
+将来データ整理を行う場合は、事前にお知らせします。`,
+        },
+      },
+      {
+        id: 'spec-after-expiry',
+        question: { en: 'What happens to my Bot\'s specs after my plan expires?', zh: '订阅到期后，Bot 的配置会降到免费档吗？', ja: 'プラン終了後、Bot のスペックはどうなりますか？' },
+        answer: {
+          zh: `会。订阅到期后，你的权益回到**免费版**：正在运行的高配工作区（例如 Go 套餐的 8 核 16GB）会被停止，并自动降为免费档的 **2 核 2GB**。
+
+持久卷里的文件不受影响。`,
+          en: `Yes. When your subscription ends, your account returns to the **Free** plan: a running higher-spec workspace (for example the Go plan's 8 vCPU / 16 GB) is stopped and automatically scaled down to the Free tier's **2 vCPU / 2 GB**.
+
+Files on the persistent volume are not affected.`,
+          ja: `はい。サブスクリプションが終了すると、アカウントは**無料プラン**に戻ります。実行中の高スペックなワークスペース（例：Go プランの 8 コア / 16 GB）は停止され、無料プランの **2 コア / 2 GB** に自動で変更されます。
+
+永続ボリューム上のファイルには影響しません。`,
+        },
+      },
+      {
+        id: 'resubscribe-restore',
+        question: { en: 'If I resubscribe later, can I get my workspace and data back?', zh: '之后重新订阅，原来的工作区和数据还能恢复吗？', ja: '後で再契約した場合、元のワークスペースとデータは戻りますか？' },
+        answer: {
+          zh: `可以。重新订阅后，工作区会挂载原来的持久卷，Bot 配置和 \`/data\` 里的数据都在，你可以在原工作区里切回对应套餐的配置（例如 8 核 16GB）。`,
+          en: `Yes. After you resubscribe, the workspace mounts your original persistent volume — your Bot settings and everything in \`/data\` are still there — and you can switch the workspace back to your plan's specs (for example 8 vCPU / 16 GB).`,
+          ja: `はい。再契約すると、ワークスペースは元の永続ボリュームをマウントし、Bot の設定と \`/data\` 内のデータはそのまま残っています。元のワークスペースでプランに応じたスペック（例：8 コア / 16 GB）に戻せます。`,
+        },
+      },
+      {
         id: 'payment-methods',
         question: { en: 'How do payment and renewal work?', zh: '支持哪些支付方式？怎么续费？', ja: '支払い方法と更新は？' },
         answer: {

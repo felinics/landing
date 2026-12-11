@@ -55,6 +55,20 @@ const ui = {
     ja: '公開までお待ちください。それまではドキュメントをご覧ください。',
   },
   readDocs: { en: 'Read the docs', zh: '查看文档', ja: 'ドキュメントを読む' },
+  download: { en: 'Download Memoh', zh: '下载 Memoh', ja: 'Memoh をダウンロード' },
+  openWebApp: { en: 'Open web app', zh: '打开网页版', ja: 'Web 版を開く' },
+  watchStep: { en: 'Watch', zh: '看视频', ja: '動画で見る' },
+  copy: { en: 'Copy', zh: '复制', ja: 'コピー' },
+  copied: { en: 'Copied', zh: '已复制', ja: 'コピーしました' },
+  writtenBy: { en: 'Written by', zh: '作者', ja: '執筆' },
+  walkthrough: { en: 'The full walkthrough', zh: '完整视频演示', ja: 'ウォークスルー動画' },
+  ctaTitle: { en: 'Give your agent a cloud computer', zh: '给你的 Agent 一台云电脑', ja: 'エージェントにクラウドコンピューターを' },
+  ctaDesc: {
+    en: 'Plans start at $5 a month. No limit on bots.',
+    zh: '每月 5 美元起，Bot 数量不限。',
+    ja: '月額 5 ドルから。Bot の数は無制限。',
+  },
+  getStarted: { en: 'Get started', zh: '开始使用', ja: '始める' },
   visitHelp: { en: 'Help Center', zh: '帮助中心', ja: 'ヘルプセンター' },
 } satisfies Record<string, Localized>
 
@@ -150,9 +164,9 @@ const guides: GuideSource[] = [
     },
     title: { en: 'Memoh 101', zh: 'Memoh 101', ja: 'Memoh 101' },
     summary: {
-      en: 'Memoh is an agent with its own computer. A six-minute walkthrough covers pricing, bringing your own API key, files and memory, and a scheduled task that keeps running with your laptop closed.',
-      zh: 'Memoh 是一个拥有自己电脑的 Agent。六分钟的视频里讲到定价、用自己的 API Key、文件和记忆，以及一个关掉电脑也会照常运行的定时任务。',
-      ja: 'Memoh は自分のコンピューターを持つエージェントです。6 分の動画で、料金、自分の API キーの使い方、ファイルとメモリ、そしてノート PC を閉じても動き続ける定期タスクを紹介します。',
+      en: 'Memoh is an agent with its own computer. Go from sign-up to a scheduled task, step by step, with a six-minute video walkthrough.',
+      zh: 'Memoh 是一个拥有自己电脑的 Agent。图文加六分钟视频，一步步带你从注册走到第一个定时任务。',
+      ja: 'Memoh は自分のコンピューターを持つエージェントです。登録から定期タスクまで、6 分の動画とあわせて一歩ずつ進めます。',
     },
   },
 ]

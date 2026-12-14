@@ -97,6 +97,7 @@ const selectLang = (lang: string) => {
         <nav class="hidden md:flex items-center gap-1 sm:gap-2">
           <a href="https://docs.memoh.ai" target="_blank" rel="noopener noreferrer" :class="[navItemClass, linkClass]">{{ $t('nav.docs') }}</a>
           <a href="/#pricing" :class="[navItemClass, linkClass]" @click="goToPricing">{{ $t('nav.pricing') }}</a>
+          <RouterLink to="/guides" :class="[navItemClass, linkClass]" :active-class="navActiveClass">{{ $t('nav.guides') }}</RouterLink>
           <RouterLink to="/blogs" :class="[navItemClass, linkClass]" :active-class="navActiveClass">{{ $t('nav.blogs') }}</RouterLink>
           <RouterLink to="/help" :class="[navItemClass, linkClass]" :active-class="navActiveClass">{{ $t('nav.help') }}</RouterLink>
         </nav>

@@ -50,6 +50,15 @@ const pages = {
     socialDescription: 'Memoh is an agent with its own computer. A six-minute walkthrough covers pricing, bringing your own API key, files and memory, and a scheduled task that keeps running with your laptop closed.',
     url: 'https://memoh.ai/guides/memoh-101',
   },
+  // A post that needs its own share card gets a static entry here; other posts fall back to 404.html.
+  'blogs/memoh-1-5': {
+    title: 'Introducing Memoh 1.5 | Memoh Blog',
+    description: 'Memoh 1.5 is our first major release since 1.0. Bots can now answer with interfaces you can use, every Bot has a face of its own, and your teammates can join you.',
+    socialDescription: 'Our first major release since 1.0: answers you can work in, a face for every Bot, and room for your team.',
+    url: 'https://memoh.ai/blogs/memoh-1-5',
+    image: 'https://memoh.ai/blogs/memoh-1-5/og.jpg',
+    imageAlt: 'Introducing Memoh 1.5',
+  },
   help: {
     title: 'Memoh Help Center',
     description: 'Answers about Memoh: cloud computers for agents, channels, scheduled tasks, plans and billing, desktop apps, privacy and security.',
@@ -82,10 +91,17 @@ const escapeHtml = (value) => {
     .replace(/>/g, '&gt;')
 }
 
-const renderMeta = ({ title, description, socialDescription, url, robots = 'index, follow' }) => {
+const renderMeta = ({
+  title,
+  description,
+  socialDescription,
+  url,
+  robots = 'index, follow',
   // 横版分享图 2400×1260(1200×630 的 2 倍)。X 用 summary_large_image 才会整幅显示。
-  const image = 'https://memoh.ai/og.jpg'
-
+  // 单页可以传自己的 image,尺寸必须同为 2400×1260。
+  image = 'https://memoh.ai/og.jpg',
+  imageAlt = 'Memoh — Give your agent a cloud computer',
+}) => {
   return `<!-- app-meta-start -->
     <title>${escapeHtml(title)}</title>
     <meta name="description" content="${escapeHtml(description)}" />
@@ -96,14 +112,14 @@ const renderMeta = ({ title, description, socialDescription, url, robots = 'inde
     <meta property="og:title" content="${escapeHtml(title)}" />
     <meta property="og:description" content="${escapeHtml(socialDescription)}" />
     <meta property="og:url" content="${escapeHtml(url)}" />
-    <meta property="og:image" content="${image}" />
+    <meta property="og:image" content="${escapeHtml(image)}" />
     <meta property="og:image:width" content="2400" />
     <meta property="og:image:height" content="1260" />
-    <meta property="og:image:alt" content="Memoh — Give your agent a cloud computer" />
+    <meta property="og:image:alt" content="${escapeHtml(imageAlt)}" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="${escapeHtml(title)}" />
     <meta name="twitter:description" content="${escapeHtml(socialDescription)}" />
-    <meta name="twitter:image" content="${image}" />
+    <meta name="twitter:image" content="${escapeHtml(image)}" />
     <!-- app-meta-end -->`
 }
 

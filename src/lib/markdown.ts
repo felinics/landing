@@ -83,11 +83,34 @@ const isSpecialLine = (line: string, nextLine?: string) =>
   isOrderedList(line) ||
   (isTableRow(line) && nextLine !== undefined && isTableSeparator(nextLine))
 
+// `![label](src)` carries three kinds of media, told apart by the file extension:
+// an image, an .mp4 video, or an .html page from public/ shown in an iframe.
+const mediaKind = (src: string) => {
+  const path = src.split(/[?#]/)[0].toLowerCase()
+  if (path.endsWith('.mp4')) return 'video'
+  // Only pages served by this site are embedded.
+  if (path.endsWith('.html') && src.startsWith('/') && !src.startsWith('//')) return 'embed'
+  return 'image'
+}
+
 const renderImage = (line: string) => {
   const match = /^!\[([^\]]*)]\(([^)]+)\)$/.exec(line.trim())
   if (!match) return ''
 
   const [, alt, src] = match
+  const kind = mediaKind(src)
+
+  if (kind === 'video') {
+    // The poster frame is the .jpg that sits next to the video.
+    const poster = src.replace(/\.mp4(?=$|[?#])/i, '.jpg')
+    return `<figure><video controls playsinline preload="metadata" poster="${escapeAttr(poster)}" aria-label="${escapeAttr(alt)}"><source src="${escapeAttr(src)}" type="video/mp4" /></video></figure>`
+  }
+
+  if (kind === 'embed') {
+    // BlogsPage sizes the frame from the height the embedded page reports.
+    return `<figure class="blog-embed"><iframe src="${escapeAttr(src)}" title="${escapeAttr(alt)}" loading="lazy"></iframe></figure>`
+  }
+
   return `<figure><img src="${escapeAttr(src)}" alt="${escapeAttr(alt)}" loading="lazy" /></figure>`
 }
 

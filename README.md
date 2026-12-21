@@ -96,7 +96,15 @@ Blog posts live in `src/content/blogs/{locale}/{slug}.md`, where `locale` is `en
    ```
 
    `date` (YYYY-MM-DD) controls display date and list ordering (newest first).
+   Two more fields are optional: `cover` (an image for the featured card on `/blogs`) and
+   `excerpt` (the summary under the title; without it the first paragraph is used).
 3. Put images in `public/blogs/<slug>/` and reference them as `/blogs/<slug>/image.png`.
+4. Video and working demos use the same image syntax and are told apart by file extension:
+   - `![label](/blogs/<slug>/film.mp4)` plays a video. Put `film.jpg` next to it as the poster frame.
+   - `![label](/blogs/<slug>/demo/index.html)` shows a page from `public/` in an iframe. The page
+     can report its height with
+     `parent.postMessage({ type: 'memoh-blog-embed', height }, location.origin)` and the frame
+     resizes to fit. See `public/blogs/memoh-1-5/demo/` for an example.
 
 ### Legacy URLs
 

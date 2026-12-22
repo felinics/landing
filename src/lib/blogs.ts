@@ -108,7 +108,8 @@ const parseBlogPost = (path: string, raw: string): BlogPost | undefined => {
     title: meta.title || parsedPath.slug,
     author: meta.author || 'Team Memoh',
     dateKey: meta.date || dateMatch?.[1] || parsedPath.slug,
-    excerpt: getExcerpt(bodyWithoutTitle),
+    // A post that opens with media can state its summary in frontmatter instead.
+    excerpt: meta.excerpt || getExcerpt(bodyWithoutTitle),
     readingMinutes: getReadingMinutes(bodyWithoutTitle),
     cover: meta.cover || undefined,
     body: bodyWithoutTitle,

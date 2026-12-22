@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { useHead, useSeoMeta } from '@unhead/vue'
 import { useI18n } from 'vue-i18n'
@@ -71,6 +71,22 @@ watch(
   },
   { immediate: true },
 )
+
+// Embedded demos (`![label](/blogs/<slug>/demo/index.html)`) post their content height,
+// so the iframe grows to fit and never scrolls on its own.
+const resizeEmbed = (event: MessageEvent) => {
+  if (event.origin !== window.location.origin) return
+  const data = event.data as { type?: unknown; height?: unknown } | null
+  if (!data || data.type !== 'memoh-blog-embed' || typeof data.height !== 'number') return
+  const height = Math.min(Math.max(Math.ceil(data.height), 120), 2400)
+
+  for (const frame of document.querySelectorAll<HTMLIFrameElement>('.blog-body iframe')) {
+    if (frame.contentWindow === event.source) frame.style.height = `${height}px`
+  }
+}
+
+onMounted(() => window.addEventListener('message', resizeEmbed))
+onBeforeUnmount(() => window.removeEventListener('message', resizeEmbed))
 </script>
 
 <template>
@@ -366,6 +382,23 @@ watch(
   display: block;
   width: 100%;
   height: auto;
+}
+
+.blog-body :deep(video) {
+  display: block;
+  width: 100%;
+  height: auto;
+  /* Holds the space until the poster or the video reports its own size. */
+  aspect-ratio: auto 16 / 9;
+  background: var(--muted);
+}
+
+.blog-body :deep(iframe) {
+  display: block;
+  width: 100%;
+  /* Starting height; replaced once the embedded page reports its own. */
+  height: 560px;
+  border: 0;
 }
 
 .blog-body :deep(.blog-caption) {

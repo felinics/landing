@@ -1,5 +1,5 @@
-const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/markdown-DQ9J172c.js","assets/NotFoundPage-RUoslkwW.js","assets/index-U3GeB7Ui.js","assets/createLucideIcon-B_c09OFa.js","assets/index-Ce7DWMVA.css","assets/arrow-left-D_QQqr62.js"])))=>i.map(i=>d[i]);
-import{$ as e,A as t,C as n,Dt as r,O as i,S as a,T as o,Tt as ee,U as s,V as c,Z as l,a as te,i as u,k as d,lt as f,r as p,rt as m,t as h,v as g,w as _,x as v}from"./createLucideIcon-B_c09OFa.js";import{t as y}from"./arrow-left-D_QQqr62.js";import{t as b}from"./arrow-right-C-9tAky2.js";import{t as x}from"./calendar-days-C8R2yVyh.js";import{t as S}from"./clock-3-Bq8TAr9R.js";import{c as C,i as w,l as T,s as E,t as D}from"./index-U3GeB7Ui.js";var O=h(`file-text`,[[`path`,{d:`M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z`,key:`1oefj6`}],[`path`,{d:`M14 2v5a1 1 0 0 0 1 1h5`,key:`wfsgrz`}],[`path`,{d:`M10 9H8`,key:`b1mrlr`}],[`path`,{d:`M16 13H8`,key:`t4e002`}],[`path`,{d:`M16 17H8`,key:`z1uh3a`}]]),k=h(`user-round`,[[`circle`,{cx:`12`,cy:`8`,r:`5`,key:`1hypcn`}],[`path`,{d:`M20 21a8 8 0 0 0-16 0`,key:`rfgkzh`}]]),A=Object.assign({"../content/blogs/en/cloud-computer-for-every-agent.md":`---
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/markdown-Ck19L_2n.js","assets/NotFoundPage-lITYpXdU.js","assets/index-CAk7CSca.js","assets/createLucideIcon-B_c09OFa.js","assets/index-Ce7DWMVA.css","assets/arrow-left-D_QQqr62.js"])))=>i.map(i=>d[i]);
+import{$ as e,A as t,C as n,Dt as r,L as i,O as a,R as o,S as s,T as c,Tt as l,U as u,V as d,Z as f,a as p,i as m,k as h,lt as g,r as ee,rt as _,t as v,v as y,w as b,x}from"./createLucideIcon-B_c09OFa.js";import{t as te}from"./arrow-left-D_QQqr62.js";import{t as S}from"./arrow-right-C-9tAky2.js";import{t as C}from"./calendar-days-C8R2yVyh.js";import{t as w}from"./clock-3-Bq8TAr9R.js";import{c as T,i as E,l as D,s as O,t as ne}from"./index-CAk7CSca.js";var k=v(`file-text`,[[`path`,{d:`M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z`,key:`1oefj6`}],[`path`,{d:`M14 2v5a1 1 0 0 0 1 1h5`,key:`wfsgrz`}],[`path`,{d:`M10 9H8`,key:`b1mrlr`}],[`path`,{d:`M16 13H8`,key:`t4e002`}],[`path`,{d:`M16 17H8`,key:`z1uh3a`}]]),A=v(`user-round`,[[`circle`,{cx:`12`,cy:`8`,r:`5`,key:`1hypcn`}],[`path`,{d:`M20 21a8 8 0 0 0-16 0`,key:`rfgkzh`}]]),j=Object.assign({"../content/blogs/en/cloud-computer-for-every-agent.md":`---
 title: Introducing Memoh: A Cloud Computer for Every Agent
 author: Yanbo
 date: 2026-09-15
@@ -251,7 +251,74 @@ Memoh is built for one thing: always-on continuity—an AI that stays online, an
 
 We keep frontier inference in the cloud, keep durable context local, and run everything as a containerized, always-on stack. If you want an agent that feels less like an app and more like home infrastructure, that’s the bet Memoh is making.
 
-Furthermore, we will continue to operate and permanently open-source Memoh, making it a product with long impact.`,"../content/blogs/zh/cloud-computer-for-every-agent.md":`---
+Furthermore, we will continue to operate and permanently open-source Memoh, making it a product with long impact.`,"../content/blogs/en/memoh-1-5.md":`---
+title: Introducing Memoh 1.5
+author: Yanbo
+date: 2026-12-22
+cover: /blogs/memoh-1-5/memoh-1-5.jpg
+excerpt: Memoh 1.5 is our first major release since 1.0. Bots can now answer with interfaces you can use, every Bot has a face of its own, and your teammates can join you.
+---
+
+# Introducing Memoh 1.5
+
+![Memoh 1.0 to 1.5, a one-minute film](/blogs/memoh-1-5/memoh-1-5.mp4)
+
+Memoh gives every AI agent a computer of its own: a desktop, a file system, a network connection and long-term memory, running in the cloud so the work continues after you close your laptop.
+
+Version 1.0 put that foundation in place. Version 1.5 is about what it is like to work on top of it. Three things change the most, and each of them is on this page for you to try: answers you can work in, a face for every Bot, and room for your team.
+
+## Answers you can work in
+
+Some questions are badly served by paragraphs. If you ask what a print run will cost, you want to move the quantity and watch the total, not read a table that covers every case.
+
+In 1.5 a Bot can answer with an interface built for the question. It can lay out cards, tables, charts and step-by-step plans, and it can include controls such as sliders, switches and segmented choices. The interface stays live inside the conversation: change an input and the numbers recompute on the spot, without another turn from the model.
+
+![A print run estimate that recalculates as you change the paper stock and the quantity](/blogs/memoh-1-5/demo/index.html?d=answers)
+
+_A working example. Drag the quantity past 1,100 copies and watch the approval row._
+
+A button inside one of these interfaces can also send a follow-up prompt for you, carrying the values you just set. The second button in the example does exactly that.
+
+Documents are easier to reach as well. PDF and Word files now open inline in the workspace file viewer and in the attachment panel, so you can read what a Bot produced without leaving the conversation.
+
+## A face for every Bot
+
+Once you run more than one Bot, you need to tell them apart at a glance. In 1.5 every Bot has an avatar made from a shape, a color, a pair of eyes, a mouth and something to wear on its head. A new Bot starts out as the purple Memoh head, and you can change any part of it.
+
+![An avatar builder: choose a shape, a color, eyes and headwear for a Bot](/blogs/memoh-1-5/demo/index.html?d=faces)
+
+_These avatars are drawn by the same engine Memoh 1.5 uses. They watch where you point, and they react to a click or a tap._
+
+The color goes where the Bot goes. Your message bubbles and the send button take the color of the Bot you are talking to, and the rest of the interface stays neutral, so you always know who is on the other end.
+
+That restraint runs through the whole release. The interface now uses hairlines in place of shadows and gray in place of tint, and it keeps a single blue for things that need your attention, such as unread dots and switches.
+
+## Room for your team
+
+Accounts in 1.5 are organized around teams. Create one, invite people by email or with a link, and give each person a role: Owner, Admin or Member. An invitation stays listed until it is answered, and you can resend or revoke it at any time.
+
+![Team members, pending invitations and a notification inbox](/blogs/memoh-1-5/demo/index.html?d=teams)
+
+_Invite someone and the notice lands in the inbox. Nothing here is sent anywhere._
+
+If you belong to more than one team, you can switch between them at any time.
+
+Everyone also gets an inbox. Security notices, account changes and team events arrive in one list, and you decide for each category whether it reaches you in the app, by email, or both. Required service notices are always delivered.
+
+## Also in 1.5
+
+- **Notifications when they matter.** A scheduled task can notify you after every run, or only when the Bot judges that a run needs you, which is now the default. Failures and requests for confirmation always get through. The Bot can also reach you on the chat platforms you have connected.
+- **Unread sessions.** Sessions with new activity are marked unread, and Memoh can raise a system notification for them.
+- **Coding agents sign in on their own computer.** Claude Code and Codex now log in inside the Bot's workspace, and Claude Code shows how much of your quota is left. For Codex, Memoh no longer handles the login credentials at all.
+- **Edit what you sent.** Change a message in place and run again from there.
+- **Long runs keep their thread.** When a task outgrows the model's context, Memoh compacts the history mid-run and continues from the same step.
+- **A command line.** \`memoh auth login\` signs you in once you approve the device in your browser. Personal access tokens and team API keys cover scripts and CI.
+- **A quicker start.** A new loading screen shows progress, and the sign-in page no longer waits for the chat interface.
+
+## Start with a Bot
+
+Memoh is open source. You can [read the code](https://github.com/felinics/Memoh), follow along in [the docs](https://docs.memoh.ai), or [open Memoh](https://app.memoh.net) and put a Bot to work.
+`,"../content/blogs/zh/cloud-computer-for-every-agent.md":`---
 title: 介绍 Memoh：给每个 Agent 一台云电脑
 author: Yanbo
 date: 2026-09-15
@@ -535,6 +602,73 @@ Discuss 模式目前已经在生产环境运行，但还有几个方向在迭代
 - **跨会话感知**：让 bot 能感知到它在不同群、不同频道中的状态，实现更丰富的上下文关联。
 
 Discuss 模式的核心理念很简单：不要把 bot 当工具，把它当群成员。让它听得到所有对话，让它自己决定什么时候说话。剩下的，交给 LLM 的推理能力。
+`,"../content/blogs/zh/memoh-1-5.md":`---
+title: 介绍 Memoh 1.5
+author: Yanbo
+date: 2026-12-22
+cover: /blogs/memoh-1-5/memoh-1-5.jpg
+excerpt: Memoh 1.5 是 1.0 之后的第一次大版本更新。Bot 现在能用可以直接操作的界面来回答，每个 Bot 都有了自己的一张脸，你的同事也可以加入进来。
+---
+
+# 介绍 Memoh 1.5
+
+![Memoh 1.0 到 1.5，一分钟短片](/blogs/memoh-1-5/memoh-1-5.mp4)
+
+Memoh 给每个 AI Agent 配一台自己的电脑：桌面、文件系统、网络和长期记忆都在云端，你的笔记本合上了，它还在工作。
+
+1.0 把这个基础搭好了。1.5 关心的是，在这个基础上干活是什么感受。变化最大的有三处，每一处在这页上都能直接上手试：能上手操作的回答，每个 Bot 的一张脸，还有给团队留的位置。
+
+## 能上手操作的回答
+
+有些问题，用一段话答不好。问一批印刷要花多少钱，你想做的是拖一下数量、看总价怎么变，而不是读一张把所有情况都列出来的表。
+
+在 1.5 里，Bot 可以针对问题生成一个界面来回答。它能排出卡片、表格、图表和分步计划，也能放进滑块、开关和分段选择这类控件。这个界面在对话里一直是活的：改一个输入，数字当场重算，不需要模型再回一轮。
+
+![一张印刷报价卡片：换纸张、拖数量，价格会跟着重算](/blogs/memoh-1-5/demo/index.html?d=answers)
+
+_可以直接操作的示例。把数量拖过 1,100 份，看看审批那一行。_
+
+界面里的按钮还能替你发出一条追问，并带上你刚设好的数值。示例里的第二个按钮就是这样。
+
+文档也更容易看到了。PDF 和 Word 文件现在可以在工作区的文件查看器和附件面板里直接打开，不用离开对话就能读到 Bot 的产出。
+
+## 每个 Bot 都有一张脸
+
+Bot 一多，就得一眼认出谁是谁。在 1.5 里，每个 Bot 都有一个头像，由形状、颜色、眼睛、嘴巴和头饰组合而成。新建的 Bot 默认是紫色的 Memoh 头像，每个部分都可以改。
+
+![头像编辑器：给 Bot 选形状、颜色、眼睛和头饰](/blogs/memoh-1-5/demo/index.html?d=faces)
+
+_这些头像用的是 Memoh 1.5 里的同一套绘制引擎。它们会看向你指的地方，点一下也会有反应。_
+
+颜色跟着 Bot 走。你发出的消息气泡和发送按钮会用上当前这个 Bot 的颜色，界面的其他部分保持中性，所以你总能看出对面是谁。
+
+这种克制贯穿了整个版本。界面现在用细线代替阴影、用灰色代替底色，只留一种蓝色给需要你注意的地方，比如未读圆点和开关。
+
+## 给团队留的位置
+
+1.5 的账号以团队为单位。新建一个团队，通过邮件或链接邀请成员，再给每个人定一个角色：所有者、管理员或成员。邀请在对方回应之前会一直列在那里，随时可以重发或撤销。
+
+![团队成员、待处理邀请和通知收件箱](/blogs/memoh-1-5/demo/index.html?d=teams)
+
+_邀请一个人，通知就会出现在收件箱里。这里的操作不会真的发出任何东西。_
+
+如果你同时在几个团队里，可以随时切换。
+
+每个人还有一个收件箱。账号安全、账号通知和团队协作的消息都汇总在一个列表里，每一类走站内通知、邮件通知还是两者都要，由你决定。必要服务通知始终会送达。
+
+## 1.5 里还有
+
+- **该提醒的时候才提醒。** 定时任务可以每次运行后都提醒你，也可以只在 Bot 判断这次需要你关注时提醒，后者现在是默认设置。运行失败和等待确认时一定会提醒。Bot 还可以通过你已接入的聊天平台联系你。
+- **会话未读状态。** 有新动态的会话会标为未读，Memoh 还可以发出系统通知。
+- **自带的 Agent 在 Bot 的电脑上登录。** Claude Code 和 Codex 现在都在 Bot 的工作区里登录，Claude Code 还会显示额度。Codex 的登录凭据，Memoh 不再解析或保存。
+- **修改已发出的消息。** 在原位置改一条消息，然后从那里重新运行。
+- **长任务不断线。** 任务超出模型的上下文时，Memoh 会在运行中压缩历史，并从同一步接着跑。
+- **命令行。** 运行 \`memoh auth login\`，在浏览器里批准这台设备，就完成登录。脚本和 CI 可以用个人访问令牌和团队 API 密钥。
+- **启动更快。** 新的启动画面会显示进度，登录页也不再等聊天界面加载完。
+
+## 从一个 Bot 开始
+
+Memoh 是开源的。你可以[读代码](https://github.com/felinics/Memoh)、[看文档](https://docs.memoh.ai/zh/)，或者[打开 Memoh](https://app.memoh.net)，让一个 Bot 开始干活。
 `,"../content/blogs/zh/user-interview-yayoi.md":`---
 title: 用户访谈｜Yayoi：散步时的灵感，也能继续往前走
 author: Team Memoh
@@ -820,6 +954,6 @@ bot 可以打开本地 Web 服务，看页面、点按钮、截图、定位问�
 我们做 Memoh 的一个基本判断是：聊天框适合沟通，命令行适合执行，记忆系统适合长期上下文，桌面适合需要看画面和操作界面的任务。
 
 给 bot 一个 workspace 桌面以后，它可以打开页面、看状态、点按钮、试流程，再把结果告诉用户。
-`}),j={"2026-02-16":`introduction-to-memoh`,"2026-05-02":`discuss-mode`,"2026-05-15":`workspace-desktop`,"2026-09-11":`cloud-computer-for-every-agent`,"2026-09-11-en":`cloud-computer-for-every-agent`,"2026-09-15":`cloud-computer-for-every-agent`},M=e=>{let t=/^---\n([\s\S]*?)\n---\n?/.exec(e);return t?{meta:Object.fromEntries(t[1].split(`
-`).map(e=>{let t=e.indexOf(`:`);if(t!==-1)return[e.slice(0,t).trim(),e.slice(t+1).trim().replace(/^["']|["']$/g,``)]}).filter(e=>!!e)),body:e.slice(t[0].length)}:{meta:{},body:e}},N=e=>e.replace(/!\[[^\]]*]\([^)]+\)/g,``).replace(/\[([^\]]+)]\([^)]+\)/g,`$1`).replace(/[`*_>#|:-]/g,``).replace(/\s+/g,` `).trim(),P=e=>{let t=N(e.split(`
-`).find(e=>{let t=e.trim();return t&&!t.startsWith(`#`)&&!t.startsWith(`:::`)&&!t.startsWith(`![`)&&!t.startsWith(`- `)&&!t.startsWith(`|`)&&!t.startsWith("```")})??``);return t.length>180?`${t.slice(0,177)}...`:t},F=e=>{let t=N(e.replace(/```[\s\S]*?```/g,``)).match(/[\u4e00-\u9fff]|[A-Za-z0-9]+/g)?.length??0;return Math.max(2,Math.round(t/320))},I=e=>{let t=e.replace(/\\/g,`/`).split(`/`),n=t.pop()?.replace(/\.md$/,``),r=t.pop();if(!(!n||n===`index`)&&!(r!==`en`&&r!==`zh`))return{slug:n,locale:r}},L=(e,t)=>{let n=I(e);if(!n)return;let{meta:r,body:i}=M(t),a=i.replace(/^\s*#\s+.+\n+/,``),o=/^(\d{4}-\d{2}-\d{2})/.exec(n.slug);return{slug:n.slug,locale:n.locale,title:r.title||n.slug,author:r.author||`Team Memoh`,dateKey:r.date||o?.[1]||n.slug,excerpt:P(a),readingMinutes:F(a),cover:r.cover||void 0,body:a}},R=new Map;for(let[e,t]of Object.entries(A)){let n=L(e,t);if(!n)continue;let r=R.get(n.slug)??{};r[n.locale]=n,R.set(n.slug,r)}var z=e=>e===`zh`?`zh`:`en`,B={zh:`zh-CN`,ja:`ja`},V=(e,t)=>{let n=R.get(e);if(n)return n[t]??n.en??n.zh},H=e=>j[e]??e,U=(e,t)=>{let n=/^(\d{4}-\d{2}-\d{2})$/.exec(e);return n?new Intl.DateTimeFormat(B[t]??`en`,{month:`short`,day:`numeric`,year:`numeric`}).format(new Date(`${n[1]}T00:00:00Z`)):e},W=e=>{let t=z(e);return[...R.keys()].filter(e=>!(e in j)).map(e=>V(e,t)).filter(e=>!!e).sort((e,t)=>t.dateKey.localeCompare(e.dateKey))},G=(e,t)=>V(H(decodeURIComponent(e)),z(t)),K={class:`w-full max-w-[1080px] min-h-[calc(100vh-3.5rem)] mx-auto px-4 md:px-8 pt-[112px] md:pt-[148px] pb-[120px] relative z-10`},q={key:0,class:`flex flex-col gap-12`},J={class:`max-w-[760px] flex flex-col gap-5`},Y={class:`inline-flex w-fit items-center gap-2 rounded-md border border-border bg-background px-3 py-1.5 text-xs font-medium text-muted-foreground`},X={class:`flex flex-col gap-4`},Z={class:`text-4xl md:text-6xl font-semibold tracking-tight text-foreground leading-[1.05]`},Q={class:`text-base md:text-lg text-muted-foreground leading-relaxed max-w-[680px]`},ne={class:`p-6 md:p-8 flex flex-col gap-6`},re={class:`flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted-foreground`},ie={class:`inline-flex items-center gap-1.5`},ae={class:`inline-flex items-center gap-1.5`},oe={class:`inline-flex items-center gap-1.5`},se={class:`flex flex-col gap-3`},ce={class:`text-xs font-medium uppercase tracking-[0.16em] text-primary`},le={class:`text-2xl md:text-3xl font-semibold tracking-tight text-foreground leading-tight`},ue={class:`text-sm md:text-base text-muted-foreground leading-relaxed`},de={class:`inline-flex items-center gap-2 text-sm font-medium text-foreground`},fe=[`src`],pe={key:1,class:`w-full font-mono text-xs text-muted-foreground leading-relaxed`},me={class:`grid grid-cols-1 md:grid-cols-2 gap-4`},he={class:`flex flex-col gap-4`},ge={class:`flex items-center justify-between gap-3 text-xs text-muted-foreground`},_e={class:`flex flex-col gap-3`},ve={class:`text-lg font-semibold tracking-tight text-foreground leading-snug`},ye={class:`text-sm text-muted-foreground leading-relaxed`},be={class:`mt-8 inline-flex items-center gap-2 text-sm font-medium text-foreground`},xe={key:1,class:`mx-auto max-w-[820px]`},Se={class:`mb-10 flex flex-col gap-5 border-b border-border pb-8`},Ce={class:`flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted-foreground`},we={class:`inline-flex items-center gap-1.5`},Te={class:`inline-flex items-center gap-1.5`},Ee={class:`inline-flex items-center gap-1.5`},De={class:`text-3xl md:text-5xl font-semibold tracking-tight text-foreground leading-tight`},$={class:`text-base md:text-lg text-muted-foreground leading-relaxed`},Oe={key:0,class:`rounded-xl border border-border bg-background p-6 text-sm text-muted-foreground`},ke=[`innerHTML`],Ae={key:2,class:`mt-14 border-t border-border pt-8`},je={class:`mb-4 text-lg font-semibold tracking-tight text-foreground`},Me={class:`grid grid-cols-1 md:grid-cols-3 gap-4`},Ne={class:`mb-2 text-xs text-muted-foreground`},Pe={class:`text-sm font-medium leading-snug text-foreground`},Fe={key:2,class:`mx-auto flex max-w-[640px] flex-col items-center gap-5 py-24 text-center`},Ie={class:`rounded-xl border border-border bg-muted p-3 text-muted-foreground`},Le={class:`text-3xl font-semibold tracking-tight text-foreground`},Re={class:`text-muted-foreground`},ze=w(t({__name:`BlogsPage`,setup(t){let h=C(),w=T(),{t:A,locale:j}=p(),M=v(()=>{let e=h.params.slug;return typeof e==`string`?e:``}),N=v(()=>M.value.length>0),P=v(()=>W(j.value)),F=v(()=>M.value?G(M.value,j.value):void 0),I=v(()=>P.value[0]),L=v(()=>P.value.filter(e=>e.slug!==F.value?.slug).slice(0,3)),R=m(``),z=m(!1),B=0,V=v(()=>F.value?A(`blog.seoPostTitle`,{title:F.value.title}):N.value?A(`blog.seoNotFoundTitle`):A(`blog.seoTitle`)),H=v(()=>F.value?.excerpt||A(`blog.seoDescription`));return u({htmlAttrs:{lang:v(()=>j.value)}}),te({title:()=>V.value,description:()=>H.value,ogTitle:()=>V.value,ogDescription:()=>H.value,ogType:`article`,ogUrl:()=>`https://memoh.ai${h.path}`,twitterCard:`summary_large_image`,twitterTitle:()=>V.value,twitterDescription:()=>H.value}),l(F,async e=>{let t=++B;if(R.value=``,!e){z.value=!1;return}z.value=!0;let{renderMarkdown:n}=await D(async()=>{let{renderMarkdown:e}=await import(`./markdown-DQ9J172c.js`);return{renderMarkdown:e}},__vite__mapDeps([0,1,2,3,4,5])),r=await n(e.body);t===B&&(R.value=r,z.value=!1)},{immediate:!0}),(t,l)=>(c(),o(`main`,K,[N.value?F.value?(c(),o(`article`,xe,[d(f(E),{to:`/blogs`,class:`mb-8 inline-flex items-center gap-2 rounded-md px-0 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2`},{default:e(()=>[d(f(y),{class:`w-4 h-4`}),i(` `+r(t.$t(`blog.back`)),1)]),_:1}),a(`header`,Se,[a(`div`,Ce,[a(`span`,we,[d(f(x),{class:`w-3.5 h-3.5`}),i(` `+r(f(U)(F.value.dateKey,f(j))),1)]),a(`span`,Te,[d(f(k),{class:`w-3.5 h-3.5`}),i(` `+r(F.value.author),1)]),a(`span`,Ee,[d(f(S),{class:`w-3.5 h-3.5`}),i(` `+r(t.$t(`blog.minRead`,{n:F.value.readingMinutes})),1)])]),a(`h1`,De,r(F.value.title),1),a(`p`,$,r(F.value.excerpt),1)]),z.value?(c(),o(`div`,Oe,r(t.$t(`blog.rendering`)),1)):(c(),o(`div`,{key:1,class:`blog-body`,innerHTML:R.value},null,8,ke)),L.value.length?(c(),o(`section`,Ae,[a(`h2`,je,r(t.$t(`blog.more`)),1),a(`div`,Me,[(c(!0),o(g,null,s(L.value,t=>(c(),n(f(E),{key:t.slug,to:`/blogs/${t.slug}`,class:`group rounded-xl border border-border bg-background p-4 transition-all hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2`},{default:e(()=>[a(`p`,Ne,r(f(U)(t.dateKey,f(j))),1),a(`h3`,Pe,r(t.title),1)]),_:2},1032,[`to`]))),128))])])):_(``,!0)])):(c(),o(`section`,Fe,[a(`div`,Ie,[d(f(O),{class:`w-6 h-6`})]),a(`h1`,Le,r(t.$t(`blog.notFoundTitle`)),1),a(`p`,Re,r(t.$t(`blog.notFoundDescription`)),1),a(`button`,{type:`button`,class:`inline-flex items-center justify-center rounded-full bg-foreground px-5 py-2.5 text-sm font-medium text-background transition-colors hover:bg-foreground/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2`,onClick:l[0]||=e=>f(w).push(`/blogs`)},r(t.$t(`blog.back`)),1)])):(c(),o(`section`,q,[a(`header`,J,[a(`div`,Y,[d(f(O),{class:`w-3.5 h-3.5`}),i(` `+r(t.$t(`blog.badge`)),1)]),a(`div`,X,[a(`h1`,Z,r(t.$t(`blog.indexTitle`)),1),a(`p`,Q,r(t.$t(`blog.indexDescription`)),1)])]),I.value?(c(),n(f(E),{key:0,to:`/blogs/${I.value.slug}`,class:`group grid grid-cols-1 md:grid-cols-[1.1fr_0.9fr] overflow-hidden rounded-xl border border-border bg-background transition-all duration-300 hover:-translate-y-1 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2`},{default:e(()=>[a(`div`,ne,[a(`div`,re,[a(`span`,ie,[d(f(x),{class:`w-3.5 h-3.5`}),i(` `+r(f(U)(I.value.dateKey,f(j))),1)]),a(`span`,ae,[d(f(k),{class:`w-3.5 h-3.5`}),i(` `+r(I.value.author),1)]),a(`span`,oe,[d(f(S),{class:`w-3.5 h-3.5`}),i(` `+r(t.$t(`blog.minRead`,{n:I.value.readingMinutes})),1)])]),a(`div`,se,[a(`span`,ce,r(t.$t(`blog.latest`)),1),a(`h2`,le,r(I.value.title),1),a(`p`,ue,r(I.value.excerpt),1)]),a(`span`,de,[i(r(t.$t(`blog.readArticle`))+` `,1),d(f(b),{class:`w-4 h-4 transition-transform group-hover:translate-x-0.5`})])]),a(`div`,{class:ee([`border-t md:border-t-0 md:border-l border-border bg-muted/35 p-6 md:p-8 flex`,I.value.cover?`items-center`:`items-end`])},[I.value.cover?(c(),o(`img`,{key:0,src:I.value.cover,alt:``,class:`w-full h-auto rounded-lg border border-border`},null,8,fe)):(c(),o(`div`,pe,[...l[1]||=[a(`div`,{class:`mb-4 flex items-center gap-1.5`},[a(`span`,{class:`h-2.5 w-2.5 rounded-full bg-red-400/80`}),a(`span`,{class:`h-2.5 w-2.5 rounded-full bg-yellow-400/80`}),a(`span`,{class:`h-2.5 w-2.5 rounded-full bg-green-400/80`})],-1),a(`p`,null,`agent.workspace.boot()`,-1),a(`p`,{class:`text-foreground`},`container.isolated = true`,-1),a(`p`,null,`memory.local_first = true`,-1),a(`p`,null,`status = "always-on"`,-1)]]))],2)]),_:1},8,[`to`])):_(``,!0),a(`section`,me,[(c(!0),o(g,null,s(P.value.slice(1),o=>(c(),n(f(E),{key:o.slug,to:`/blogs/${o.slug}`,class:`group flex min-h-[260px] flex-col justify-between rounded-xl border border-border bg-background p-5 transition-all duration-300 hover:-translate-y-1 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2`},{default:e(()=>[a(`div`,he,[a(`div`,ge,[a(`span`,null,r(f(U)(o.dateKey,f(j))),1),a(`span`,null,r(t.$t(`blog.min`,{n:o.readingMinutes})),1)]),a(`div`,_e,[a(`h2`,ve,r(o.title),1),a(`p`,ye,r(o.excerpt),1)])]),a(`span`,be,[i(r(t.$t(`blog.readArticle`))+` `,1),d(f(b),{class:`w-4 h-4 transition-transform group-hover:translate-x-0.5`})])]),_:2},1032,[`to`]))),128))])]))]))}}),[[`__scopeId`,`data-v-daa9916a`]]);export{ze as default};
+`}),M={"2026-02-16":`introduction-to-memoh`,"2026-05-02":`discuss-mode`,"2026-05-15":`workspace-desktop`,"2026-09-11":`cloud-computer-for-every-agent`,"2026-09-11-en":`cloud-computer-for-every-agent`,"2026-09-15":`cloud-computer-for-every-agent`},N=e=>{let t=/^---\n([\s\S]*?)\n---\n?/.exec(e);return t?{meta:Object.fromEntries(t[1].split(`
+`).map(e=>{let t=e.indexOf(`:`);if(t!==-1)return[e.slice(0,t).trim(),e.slice(t+1).trim().replace(/^["']|["']$/g,``)]}).filter(e=>!!e)),body:e.slice(t[0].length)}:{meta:{},body:e}},P=e=>e.replace(/!\[[^\]]*]\([^)]+\)/g,``).replace(/\[([^\]]+)]\([^)]+\)/g,`$1`).replace(/[`*_>#|:-]/g,``).replace(/\s+/g,` `).trim(),F=e=>{let t=P(e.split(`
+`).find(e=>{let t=e.trim();return t&&!t.startsWith(`#`)&&!t.startsWith(`:::`)&&!t.startsWith(`![`)&&!t.startsWith(`- `)&&!t.startsWith(`|`)&&!t.startsWith("```")})??``);return t.length>180?`${t.slice(0,177)}...`:t},I=e=>{let t=P(e.replace(/```[\s\S]*?```/g,``)).match(/[\u4e00-\u9fff]|[A-Za-z0-9]+/g)?.length??0;return Math.max(2,Math.round(t/320))},L=e=>{let t=e.replace(/\\/g,`/`).split(`/`),n=t.pop()?.replace(/\.md$/,``),r=t.pop();if(!(!n||n===`index`)&&!(r!==`en`&&r!==`zh`))return{slug:n,locale:r}},R=(e,t)=>{let n=L(e);if(!n)return;let{meta:r,body:i}=N(t),a=i.replace(/^\s*#\s+.+\n+/,``),o=/^(\d{4}-\d{2}-\d{2})/.exec(n.slug);return{slug:n.slug,locale:n.locale,title:r.title||n.slug,author:r.author||`Team Memoh`,dateKey:r.date||o?.[1]||n.slug,excerpt:r.excerpt||F(a),readingMinutes:I(a),cover:r.cover||void 0,body:a}},z=new Map;for(let[e,t]of Object.entries(j)){let n=R(e,t);if(!n)continue;let r=z.get(n.slug)??{};r[n.locale]=n,z.set(n.slug,r)}var B=e=>e===`zh`?`zh`:`en`,V={zh:`zh-CN`,ja:`ja`},H=(e,t)=>{let n=z.get(e);if(n)return n[t]??n.en??n.zh},U=e=>M[e]??e,W=(e,t)=>{let n=/^(\d{4}-\d{2}-\d{2})$/.exec(e);return n?new Intl.DateTimeFormat(V[t]??`en`,{month:`short`,day:`numeric`,year:`numeric`}).format(new Date(`${n[1]}T00:00:00Z`)):e},G=e=>{let t=B(e);return[...z.keys()].filter(e=>!(e in M)).map(e=>H(e,t)).filter(e=>!!e).sort((e,t)=>t.dateKey.localeCompare(e.dateKey))},K=(e,t)=>H(U(decodeURIComponent(e)),B(t)),q={class:`w-full max-w-[1080px] min-h-[calc(100vh-3.5rem)] mx-auto px-4 md:px-8 pt-[112px] md:pt-[148px] pb-[120px] relative z-10`},J={key:0,class:`flex flex-col gap-12`},Y={class:`max-w-[760px] flex flex-col gap-5`},X={class:`inline-flex w-fit items-center gap-2 rounded-md border border-border bg-background px-3 py-1.5 text-xs font-medium text-muted-foreground`},Z={class:`flex flex-col gap-4`},re={class:`text-4xl md:text-6xl font-semibold tracking-tight text-foreground leading-[1.05]`},ie={class:`text-base md:text-lg text-muted-foreground leading-relaxed max-w-[680px]`},ae={class:`p-6 md:p-8 flex flex-col gap-6`},oe={class:`flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted-foreground`},se={class:`inline-flex items-center gap-1.5`},ce={class:`inline-flex items-center gap-1.5`},le={class:`inline-flex items-center gap-1.5`},ue={class:`flex flex-col gap-3`},de={class:`text-xs font-medium uppercase tracking-[0.16em] text-primary`},fe={class:`text-2xl md:text-3xl font-semibold tracking-tight text-foreground leading-tight`},pe={class:`text-sm md:text-base text-muted-foreground leading-relaxed`},me={class:`inline-flex items-center gap-2 text-sm font-medium text-foreground`},he=[`src`],ge={key:1,class:`w-full font-mono text-xs text-muted-foreground leading-relaxed`},_e={class:`grid grid-cols-1 md:grid-cols-2 gap-4`},ve={class:`flex flex-col gap-4`},ye={class:`flex items-center justify-between gap-3 text-xs text-muted-foreground`},be={class:`flex flex-col gap-3`},xe={class:`text-lg font-semibold tracking-tight text-foreground leading-snug`},Se={class:`text-sm text-muted-foreground leading-relaxed`},Ce={class:`mt-8 inline-flex items-center gap-2 text-sm font-medium text-foreground`},we={key:1,class:`mx-auto max-w-[820px]`},Te={class:`mb-10 flex flex-col gap-5 border-b border-border pb-8`},Ee={class:`flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted-foreground`},De={class:`inline-flex items-center gap-1.5`},Oe={class:`inline-flex items-center gap-1.5`},ke={class:`inline-flex items-center gap-1.5`},Ae={class:`text-3xl md:text-5xl font-semibold tracking-tight text-foreground leading-tight`},je={class:`text-base md:text-lg text-muted-foreground leading-relaxed`},Me={key:0,class:`rounded-xl border border-border bg-background p-6 text-sm text-muted-foreground`},Ne=[`innerHTML`],Pe={key:2,class:`mt-14 border-t border-border pt-8`},Fe={class:`mb-4 text-lg font-semibold tracking-tight text-foreground`},Q={class:`grid grid-cols-1 md:grid-cols-3 gap-4`},Ie={class:`mb-2 text-xs text-muted-foreground`},Le={class:`text-sm font-medium leading-snug text-foreground`},Re={key:2,class:`mx-auto flex max-w-[640px] flex-col items-center gap-5 py-24 text-center`},ze={class:`rounded-xl border border-border bg-muted p-3 text-muted-foreground`},Be={class:`text-3xl font-semibold tracking-tight text-foreground`},Ve={class:`text-muted-foreground`},$=E(t({__name:`BlogsPage`,setup(t){let v=T(),E=D(),{t:j,locale:M}=ee(),N=x(()=>{let e=v.params.slug;return typeof e==`string`?e:``}),P=x(()=>N.value.length>0),F=x(()=>G(M.value)),I=x(()=>N.value?K(N.value,M.value):void 0),L=x(()=>F.value[0]),R=x(()=>F.value.filter(e=>e.slug!==I.value?.slug).slice(0,3)),z=_(``),B=_(!1),V=0,H=x(()=>I.value?j(`blog.seoPostTitle`,{title:I.value.title}):P.value?j(`blog.seoNotFoundTitle`):j(`blog.seoTitle`)),U=x(()=>I.value?.excerpt||j(`blog.seoDescription`));m({htmlAttrs:{lang:x(()=>M.value)}}),p({title:()=>H.value,description:()=>U.value,ogTitle:()=>H.value,ogDescription:()=>U.value,ogType:`article`,ogUrl:()=>`https://memoh.ai${v.path}`,twitterCard:`summary_large_image`,twitterTitle:()=>H.value,twitterDescription:()=>U.value}),f(I,async e=>{let t=++V;if(z.value=``,!e){B.value=!1;return}B.value=!0;let{renderMarkdown:n}=await ne(async()=>{let{renderMarkdown:e}=await import(`./markdown-Ck19L_2n.js`);return{renderMarkdown:e}},__vite__mapDeps([0,1,2,3,4,5])),r=await n(e.body);t===V&&(z.value=r,B.value=!1)},{immediate:!0});let $=e=>{if(e.origin!==window.location.origin)return;let t=e.data;if(!t||t.type!==`memoh-blog-embed`||typeof t.height!=`number`)return;let n=Math.min(Math.max(Math.ceil(t.height),120),2400);for(let t of document.querySelectorAll(`.blog-body iframe`))t.contentWindow===e.source&&(t.style.height=`${n}px`)};return o(()=>window.addEventListener(`message`,$)),i(()=>window.removeEventListener(`message`,$)),(t,i)=>(d(),c(`main`,q,[P.value?I.value?(d(),c(`article`,we,[h(g(O),{to:`/blogs`,class:`mb-8 inline-flex items-center gap-2 rounded-md px-0 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2`},{default:e(()=>[h(g(te),{class:`w-4 h-4`}),a(` `+r(t.$t(`blog.back`)),1)]),_:1}),s(`header`,Te,[s(`div`,Ee,[s(`span`,De,[h(g(C),{class:`w-3.5 h-3.5`}),a(` `+r(g(W)(I.value.dateKey,g(M))),1)]),s(`span`,Oe,[h(g(A),{class:`w-3.5 h-3.5`}),a(` `+r(I.value.author),1)]),s(`span`,ke,[h(g(w),{class:`w-3.5 h-3.5`}),a(` `+r(t.$t(`blog.minRead`,{n:I.value.readingMinutes})),1)])]),s(`h1`,Ae,r(I.value.title),1),s(`p`,je,r(I.value.excerpt),1)]),B.value?(d(),c(`div`,Me,r(t.$t(`blog.rendering`)),1)):(d(),c(`div`,{key:1,class:`blog-body`,innerHTML:z.value},null,8,Ne)),R.value.length?(d(),c(`section`,Pe,[s(`h2`,Fe,r(t.$t(`blog.more`)),1),s(`div`,Q,[(d(!0),c(y,null,u(R.value,t=>(d(),n(g(O),{key:t.slug,to:`/blogs/${t.slug}`,class:`group rounded-xl border border-border bg-background p-4 transition-all hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2`},{default:e(()=>[s(`p`,Ie,r(g(W)(t.dateKey,g(M))),1),s(`h3`,Le,r(t.title),1)]),_:2},1032,[`to`]))),128))])])):b(``,!0)])):(d(),c(`section`,Re,[s(`div`,ze,[h(g(k),{class:`w-6 h-6`})]),s(`h1`,Be,r(t.$t(`blog.notFoundTitle`)),1),s(`p`,Ve,r(t.$t(`blog.notFoundDescription`)),1),s(`button`,{type:`button`,class:`inline-flex items-center justify-center rounded-full bg-foreground px-5 py-2.5 text-sm font-medium text-background transition-colors hover:bg-foreground/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2`,onClick:i[0]||=e=>g(E).push(`/blogs`)},r(t.$t(`blog.back`)),1)])):(d(),c(`section`,J,[s(`header`,Y,[s(`div`,X,[h(g(k),{class:`w-3.5 h-3.5`}),a(` `+r(t.$t(`blog.badge`)),1)]),s(`div`,Z,[s(`h1`,re,r(t.$t(`blog.indexTitle`)),1),s(`p`,ie,r(t.$t(`blog.indexDescription`)),1)])]),L.value?(d(),n(g(O),{key:0,to:`/blogs/${L.value.slug}`,class:`group grid grid-cols-1 md:grid-cols-[1.1fr_0.9fr] overflow-hidden rounded-xl border border-border bg-background transition-all duration-300 hover:-translate-y-1 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2`},{default:e(()=>[s(`div`,ae,[s(`div`,oe,[s(`span`,se,[h(g(C),{class:`w-3.5 h-3.5`}),a(` `+r(g(W)(L.value.dateKey,g(M))),1)]),s(`span`,ce,[h(g(A),{class:`w-3.5 h-3.5`}),a(` `+r(L.value.author),1)]),s(`span`,le,[h(g(w),{class:`w-3.5 h-3.5`}),a(` `+r(t.$t(`blog.minRead`,{n:L.value.readingMinutes})),1)])]),s(`div`,ue,[s(`span`,de,r(t.$t(`blog.latest`)),1),s(`h2`,fe,r(L.value.title),1),s(`p`,pe,r(L.value.excerpt),1)]),s(`span`,me,[a(r(t.$t(`blog.readArticle`))+` `,1),h(g(S),{class:`w-4 h-4 transition-transform group-hover:translate-x-0.5`})])]),s(`div`,{class:l([`border-t md:border-t-0 md:border-l border-border bg-muted/35 p-6 md:p-8 flex`,L.value.cover?`items-center`:`items-end`])},[L.value.cover?(d(),c(`img`,{key:0,src:L.value.cover,alt:``,class:`w-full h-auto rounded-lg border border-border`},null,8,he)):(d(),c(`div`,ge,[...i[1]||=[s(`div`,{class:`mb-4 flex items-center gap-1.5`},[s(`span`,{class:`h-2.5 w-2.5 rounded-full bg-red-400/80`}),s(`span`,{class:`h-2.5 w-2.5 rounded-full bg-yellow-400/80`}),s(`span`,{class:`h-2.5 w-2.5 rounded-full bg-green-400/80`})],-1),s(`p`,null,`agent.workspace.boot()`,-1),s(`p`,{class:`text-foreground`},`container.isolated = true`,-1),s(`p`,null,`memory.local_first = true`,-1),s(`p`,null,`status = "always-on"`,-1)]]))],2)]),_:1},8,[`to`])):b(``,!0),s(`section`,_e,[(d(!0),c(y,null,u(F.value.slice(1),i=>(d(),n(g(O),{key:i.slug,to:`/blogs/${i.slug}`,class:`group flex min-h-[260px] flex-col justify-between rounded-xl border border-border bg-background p-5 transition-all duration-300 hover:-translate-y-1 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2`},{default:e(()=>[s(`div`,ve,[s(`div`,ye,[s(`span`,null,r(g(W)(i.dateKey,g(M))),1),s(`span`,null,r(t.$t(`blog.min`,{n:i.readingMinutes})),1)]),s(`div`,be,[s(`h2`,xe,r(i.title),1),s(`p`,Se,r(i.excerpt),1)])]),s(`span`,Ce,[a(r(t.$t(`blog.readArticle`))+` `,1),h(g(S),{class:`w-4 h-4 transition-transform group-hover:translate-x-0.5`})])]),_:2},1032,[`to`]))),128))])]))]))}}),[[`__scopeId`,`data-v-7bc212e4`]]);export{$ as default};

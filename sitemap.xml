@@ -20,9 +20,15 @@
   </url>
   <url>
     <loc>https://memoh.ai/blogs</loc>
-    <lastmod>2026-10-29</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://memoh.ai/blogs/memoh-1-5</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
   </url>
   <url>
     <loc>https://memoh.ai/blogs/user-interview-yayoi</loc>

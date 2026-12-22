@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light">
+<title>Memoh 1.5 demos</title>
+<!--
+  Working examples for the blog post /blogs/memoh-1-5. The post embeds this page three times as an
+  iframe, one demo each: index.html?d=answers, ?d=faces and ?d=teams. Without ?d all three show.
+
+  Everything here is a simulation that runs in the browser. Nothing is sent anywhere, and the
+  people, emails, notifications and prices are made up.
+  - The estimate card follows the "Print Run Estimate" example in Memoh's Generative UI prompt.
+  - The Bot avatars use avatar-engine.js (avatarEngine.ts + avatarPalettes.ts from the v2 branch of
+    felinics/Memoh, bundled unchanged) and avatar-render.js (a port of Avatar3D.tsx from the same
+    branch). Both are AGPLv3; their headers give the source commit.
+  - Team and inbox wording comes from packages/portal/messages/en-US.json on that branch.
+  Colours and radii follow packages/ui/src/tokens/tokens.css (light theme).
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="demo.css">
+</head>
+<body>
+<figure class="stage" data-demo="answers" hidden>
+  <div class="chat">
+    <p class="bubble mine">How much for 500 copies?</p>
+    <div class="botrow">
+      <span class="bot-slot" id="mo-chat" aria-hidden="true"></span>
+      <div class="botmsg">
+        <p class="botname">Mo</p>
+        <p class="bottext">Here's an estimate you can adjust.</p>
+        <div class="gcard" role="group" aria-label="Print run estimate">
+          <div class="gc-head">
+            <div><p class="gc-title">Print Run Estimate</p><p class="gc-desc">Fixed $45 plate setup, USD</p></div>
+            <span class="badge">Estimate</span>
+          </div>
+          <div class="gc-field">
+            <p class="gc-label" id="stock-label">Paper Stock</p>
+            <div class="seg" id="stock" role="radiogroup" aria-labelledby="stock-label">
+              <button type="button" role="radio" aria-checked="true" data-rate="0.18">120g Standard</button>
+              <button type="button" role="radio" aria-checked="false" data-rate="0.28">200g Matte</button>
+              <button type="button" role="radio" aria-checked="false" data-rate="0.38">300g Textured</button>
+            </div>
+          </div>
+          <div class="gc-field">
+            <label class="gc-row" for="qty"><span class="gc-label">Quantity</span><output id="qty-out" for="qty">500 pcs</output></label>
+            <input id="qty" type="range" min="100" max="2000" step="100" value="500">
+          </div>
+          <div class="gc-metrics">
+            <div><p class="gc-ml">Estimated Total</p><p class="gc-mv" id="m-total">$135</p><p class="gc-ms">Includes $45 setup</p></div>
+            <div><p class="gc-ml">Effective Unit Cost</p><p class="gc-mv"><span id="m-unit">$0.27</span><small> / pc</small></p><p class="gc-ms" id="m-batch">500 pcs batch</p></div>
+          </div>
+          <div class="gc-split">
+            <p class="gc-label">Cost Breakdown</p>
+            <div class="gc-bar" aria-hidden="true"><i id="bar-setup"></i><i id="bar-press"></i></div>
+            <ul class="gc-legend">
+              <li><i class="dot dot-n"></i><span>Plate Setup</span><b>$45</b><em id="p-setup">33%</em></li>
+              <li><i class="dot dot-b"></i><span>Press &amp; Paper</span><b id="v-press">$90</b><em id="p-press">67%</em></li>
+            </ul>
+          </div>
+          <p class="gc-status" id="approval" data-state="ok" aria-live="polite">
+            <span class="gc-si" aria-hidden="true">
+              <svg class="si-ok" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5 10 18 19.5 7"/></svg>
+              <svg class="si-warn" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 2.8 19.500h18.400L12 4Z"/><path d="M12 10v4.500M12 17.200v.300"/></svg>
+            </span>
+            <span class="gc-sl">Purchase Approval</span><span class="gc-sm">≤ $250 PO cap</span><span class="gc-sv" id="approval-text">Auto-approved</span>
+          </p>
+          <div class="gc-foot">
+            <button type="button" class="btn secondary sm" id="reset">Reset to 500 pcs</button>
+            <button type="button" class="btn primary sm" id="ship">Check shipping weight</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="followups" class="followups" aria-live="polite"></div>
+  </div>
+</figure>
+
+<figure class="stage" data-demo="faces" hidden>
+  <div class="builder">
+    <div class="b-side">
+      <div class="b-hero" id="b-hero" role="img" aria-label="Preview of your Bot"></div>
+      <button type="button" class="btn secondary sm" id="shuffle">Shuffle</button>
+    </div>
+    <div class="b-controls">
+      <div class="b-row"><p class="b-lab" id="lab-shape">Shape</p><div class="chips" role="radiogroup" aria-labelledby="lab-shape" data-k="shape"></div></div>
+      <div class="b-row"><p class="b-lab" id="lab-color">Color</p><div class="chips" role="radiogroup" aria-labelledby="lab-color" data-k="color"></div></div>
+      <div class="b-row"><p class="b-lab" id="lab-eyes">Eyes</p><div class="chips" role="radiogroup" aria-labelledby="lab-eyes" data-k="eyes"></div></div>
+      <div class="b-row"><p class="b-lab" id="lab-hw">Headwear</p><div class="chips" role="radiogroup" aria-labelledby="lab-hw" data-k="hw"></div></div>
+      <div class="b-foot">
+        <p class="bubble mine" id="b-bubble">Morning. What's on today?</p>
+        <span class="send" id="b-send" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5.5 11.500 12 5l6.500 6.500"/></svg></span>
+      </div>
+    </div>
+  </div>
+</figure>
+
+<figure class="stage" data-demo="teams" hidden>
+  <div class="team-grid">
+    <div class="tcol">
+      <div class="card">
+        <p class="card-h">Members</p>
+        <ul class="members" id="members">
+          <li><span class="initials" aria-hidden="true">AC</span><span class="who"><b>Ava Chen <i class="badge">You</i></b><em>ava@example.com</em></span><span class="role">Owner</span></li>
+          <li><span class="initials" aria-hidden="true">LP</span><span class="who"><b>Leo Park</b><em>leo@example.com</em></span><span class="role">Admin</span></li>
+        </ul>
+        <form class="invite" id="invite" novalidate>
+          <label class="sr" for="inv-email">Email address</label>
+          <input id="inv-email" type="email" inputmode="email" placeholder="teammate@example.com" autocomplete="off" spellcheck="false">
+          <label class="sr" for="inv-role">Role</label>
+          <select id="inv-role"><option>Member</option><option>Admin</option></select>
+          <button class="btn primary" type="submit">Invite member</button>
+        </form>
+        <p class="form-msg" id="inv-msg" role="status"></p>
+      </div>
+      <div class="card">
+        <p class="card-h">Pending invitations</p>
+        <ul class="pending" id="pending"></ul>
+        <p class="empty" id="pending-empty">No pending invitations.</p>
+      </div>
+    </div>
+    <div class="card inbox">
+      <div class="inbox-head">
+        <div class="seg seg-sm" id="inbox-filter" role="radiogroup" aria-label="Show">
+          <button type="button" role="radio" aria-checked="true" data-f="all">All</button>
+          <button type="button" role="radio" aria-checked="false" data-f="unread">Unread</button>
+        </div>
+        <button type="button" class="btn secondary sm" id="markall">Mark all read</button>
+      </div>
+      <ul class="notes" id="inbox">
+        <li data-unread="true"><button type="button" class="note"><i class="udot" aria-hidden="true"></i><span><b>New sign-in from Chrome on macOS</b><em>Security, 2 min ago</em></span></button></li>
+        <li data-unread="true"><button type="button" class="note"><i class="udot" aria-hidden="true"></i><span><b>Leo Park joined Tidewater Press</b><em>Team, 1 hr ago</em></span></button></li>
+        <li data-unread="true"><button type="button" class="note"><i class="udot" aria-hidden="true"></i><span><b>Access token created: CLI workstation</b><em>Account, 3 hr ago</em></span></button></li>
+      </ul>
+      <p class="empty" id="inbox-empty" hidden>No unread notifications.</p>
+    </div>
+  </div>
+</figure>
+
+<script src="avatar-engine.js"></script>
+<script src="avatar-render.js"></script>
+<script src="demo.js"></script>
+</body>
+</html>

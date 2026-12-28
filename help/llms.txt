@@ -16,6 +16,7 @@ What Memoh is, how to create your first Bot, and where to use it.
 - [What can I actually do with Memoh?](https://memoh.ai/help/getting-started/what-can-memoh-do.md)
 - [How is this different from renting a VPS?](https://memoh.ai/help/getting-started/vs-vps.md)
 - [How do I bring my existing accounts and files?](https://memoh.ai/help/getting-started/bring-accounts-files.md)
+- [How do I group, sort and filter the chat list?](https://memoh.ai/help/getting-started/organize-chat-list.md)
 
 ### Cloud computer & workspace
 
@@ -116,6 +117,7 @@ Data storage, isolation, authorization and deletion.
 - [Memoh 具体能做什么？](https://memoh.ai/zh/help/getting-started/what-can-memoh-do.md)
 - [云电脑和自己买的 VPS 有什么区别？](https://memoh.ai/zh/help/getting-started/vs-vps.md)
 - [怎么接入我已有的账号和文件？](https://memoh.ai/zh/help/getting-started/bring-accounts-files.md)
+- [如何给会话列表分组、排序和筛选？](https://memoh.ai/zh/help/getting-started/organize-chat-list.md)
 
 ### 云电脑与工作区
 
@@ -216,6 +218,7 @@ Memoh の概要と、最初の Bot の作り方。
 - [Memoh で具体的に何ができますか？](https://memoh.ai/ja/help/getting-started/what-can-memoh-do.md)
 - [クラウドコンピューターと VPS の違いは？](https://memoh.ai/ja/help/getting-started/vs-vps.md)
 - [既存のアカウントやファイルを持ち込むには？](https://memoh.ai/ja/help/getting-started/bring-accounts-files.md)
+- [会話リストのグループ化・並び替え・絞り込みは？](https://memoh.ai/ja/help/getting-started/organize-chat-list.md)
 
 ### クラウドコンピューターとワークスペース
 

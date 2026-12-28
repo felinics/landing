@@ -590,6 +590,51 @@ When the agent starts a dev server, it hands you a localhost link; click it to o
         },
       },
       {
+        id: 'public-ip-ssh',
+        question: { en: 'Does the cloud computer have a public IP? Can I SSH into it or reach it from outside?', zh: '云电脑有公网 IP 吗？可以 SSH 或从外部访问吗？', ja: 'クラウドコンピューターにパブリック IP はありますか？SSH や外部からのアクセスはできますか？' },
+        answer: {
+          zh: `云电脑不分配独立的公网 IP，也不开放入站端口，因此无法从外部直接通过 SSH 登录，也无法直接访问运行在其上的服务。出站访问不受此影响：Agent 可以正常访问网页、调用外部接口，流量经平台的共享出口发出。
+
+日常操作不需要 SSH，以下入口均在客户端内提供：
+
+- **终端与文件**：在 Bot 的工作区面板中打开终端执行命令、浏览和上传下载文件；
+- **桌面**：在桌面面板中实时查看画面，并可随时接管键盘和鼠标；
+- **应用预览**：Agent 启动开发服务器后给出的 localhost 链接，可直接在 Memoh 的标签页中打开。
+
+如果确实需要让云电脑上的服务被外部访问，可以使用由云电脑主动向外建立连接的隧道方案，例如 Cloudflare Tunnel。使用时请注意：
+
+- 隧道地址对外公开后，访问控制与鉴权由你自行负责；
+- 工作区停止运行时，隧道随之中断；
+- 该方式适用于临时演示、调试和个人自用。长期对外提供公共服务，或搭建代理、VPN 等网络穿透服务，属于[服务协议](/legal/terms)禁止的用途。`,
+          en: `A cloud computer is not assigned a dedicated public IP and exposes no inbound ports, so you cannot SSH into it from outside or reach services running on it directly. Outbound access is unaffected: the agent can browse the web and call external APIs, with traffic leaving through the platform's shared egress.
+
+Day-to-day work does not require SSH. The client provides the following:
+
+- **Terminal and files**: open a terminal in the Bot's workspace panel to run commands, and browse, upload or download files.
+- **Desktop**: watch the screen live in the desktop panel and take over the keyboard and mouse at any time.
+- **App preview**: the localhost link the agent returns after starting a dev server opens directly in a Memoh tab.
+
+If a service on the cloud computer does need to be reachable from outside, use a tunnel that the cloud computer initiates outbound, such as Cloudflare Tunnel. Keep in mind:
+
+- Once the tunnel address is public, access control and authentication are your responsibility.
+- The tunnel goes down whenever the workspace stops.
+- This approach suits temporary demos, debugging and personal use. Hosting long-lived public-facing services, or running proxies, VPNs or other tunneling services, is prohibited by the [Terms of Service](/legal/terms).`,
+          ja: `クラウドコンピューターには専用のパブリック IP が割り当てられず、インバウンドのポートも開放されていません。そのため、外部から SSH で直接ログインしたり、その上で動いているサービスに直接アクセスしたりすることはできません。アウトバウンドの通信には影響しません。エージェントは通常どおり Web を閲覧し、外部 API を呼び出せます。通信はプラットフォームの共有出口を経由します。
+
+日常の操作に SSH は必要ありません。次の機能はすべてクライアント内で利用できます。
+
+- **ターミナルとファイル**：Bot のワークスペースパネルでターミナルを開いてコマンドを実行し、ファイルの閲覧・アップロード・ダウンロードができます。
+- **デスクトップ**：デスクトップパネルで画面をリアルタイムに確認し、いつでもキーボードとマウスの操作を引き継げます。
+- **アプリのプレビュー**：エージェントが開発サーバーを起動した後に返す localhost のリンクは、Memoh のタブでそのまま開けます。
+
+クラウドコンピューター上のサービスを外部からアクセス可能にする必要がある場合は、クラウドコンピューター側から外向きに接続を確立するトンネル（例：Cloudflare Tunnel）を利用できます。その際は次の点にご注意ください。
+
+- トンネルのアドレスを公開した後のアクセス制御と認証は、ご自身の責任となります。
+- ワークスペースが停止すると、トンネルも切断されます。
+- この方法は、一時的なデモ、デバッグ、個人利用に適しています。長期的な公開サービスのホスティングや、プロキシ・VPN などのトンネリングサービスの運用は、[利用規約](/legal/terms)で禁止されています。`,
+        },
+      },
+      {
         id: 'always-on',
         question: { en: 'Is the cloud computer always on?', zh: '云电脑会一直开着吗？', ja: 'クラウドコンピューターは常に稼働していますか？' },
         answer: {
@@ -661,6 +706,51 @@ All agents share the same cloud computer and the same workspace files — switch
 どのエージェントも同じクラウドコンピューターと同じワークスペースのファイルを共有しているので、切り替えてもコンテキストや成果物は失われません。`,
         },
       },
+      {
+        id: 'claude-code-credentials',
+        question: { en: 'Where do I set Claude Code credentials, and why do they stop working?', zh: 'Claude Code 的凭据在哪里设置？为什么会失效？', ja: 'Claude Code の認証情報はどこで設定しますか？なぜ無効になるのですか？' },
+        answer: {
+          zh: `凭据在 Bot 的 **Agents** 标签页中设置：
+
+1. 打开 Bot 的 **Agents** 标签页，开启 **Claude Code**；
+2. 进入它的设置，选择登录方式：填写 **Anthropic API Key**，或使用 **Claude 账号**登录（打开授权页完成登录后，将授权码粘贴回来）；
+3. 保存。出现绿点表示 Agent 已就绪；显示 **Needs setup** 表示尚缺凭据。
+
+凭据失效通常有以下几种原因：
+
+- **登录是在终端里手动完成的。** 由 Memoh 运行的 Claude Code 为每个 Agent 使用独立的配置目录，与你在工作区终端里直接运行 Claude Code 时使用的目录不同。在终端里登录或手动写入的凭据不会被 Agent 读取，Agent 仍会提示缺少凭据。请始终通过 Agents 设置完成登录；
+- **账号授权已过期或被撤销。** 使用 Claude 账号登录时，授权由 Anthropic 签发和管理，存在有效期，也可能因账号侧的安全策略而失效；
+- **版本升级后登录方式发生调整。** 如果凭据是在较早的版本中配置的，升级后可能需要在 Agents 设置中重新登录一次。
+
+出现失效提示时，回到 **Agents** 标签页重新登录即可，工作区文件与历史会话不受影响。对于定时任务等需要长期无人值守运行的场景，建议使用 API Key，它不依赖账号登录会话的有效期。`,
+          en: `Credentials are set in the Bot's **Agents** tab:
+
+1. Open the Bot's **Agents** tab and turn on **Claude Code**.
+2. Open its settings and choose a sign-in method: enter an **Anthropic API key**, or sign in with a **Claude account** (complete sign-in on the authorization page, then paste the authorization code back).
+3. Save. A green dot means the agent is ready; **Needs setup** means credentials are still missing.
+
+Credentials usually stop working for one of these reasons:
+
+- **You signed in from the terminal.** The Claude Code that Memoh runs uses a separate configuration directory for each agent, different from the one used when you run Claude Code yourself in the workspace terminal. A sign-in done in the terminal, or credentials written by hand, are not read by the agent, which keeps reporting missing credentials. Always sign in through the Agents settings.
+- **The account authorization expired or was revoked.** With Claude account sign-in, the authorization is issued and managed by Anthropic. It has a limited lifetime and can also be invalidated by security policies on the account side.
+- **The sign-in flow changed in a newer version.** If the credentials were configured on an earlier version, you may need to sign in once more in the Agents settings after upgrading.
+
+When you see an expired-credentials notice, sign in again from the **Agents** tab. Workspace files and past sessions are not affected. For scheduled tasks and other long-running unattended work, an API key is recommended, because it does not depend on the lifetime of an account sign-in session.`,
+          ja: `認証情報は Bot の **Agents** タブで設定します。
+
+1. Bot の **Agents** タブを開き、**Claude Code** を有効にします。
+2. 設定を開き、ログイン方法を選びます。**Anthropic API キー**を入力するか、**Claude アカウント**でログインします（認可ページでログインを完了し、認可コードを貼り付けます）。
+3. 保存します。緑の点はエージェントが利用可能であることを示し、**Needs setup** は認証情報が不足していることを示します。
+
+認証情報が無効になる主な原因は次のとおりです。
+
+- **ターミナルから手動でログインした場合。** Memoh が実行する Claude Code は、エージェントごとに専用の設定ディレクトリを使用します。これは、ワークスペースのターミナルで Claude Code を直接実行するときのディレクトリとは別のものです。ターミナルでのログインや手動で書き込んだ認証情報はエージェントからは読み込まれず、認証情報の不足が引き続き表示されます。必ず Agents の設定からログインしてください。
+- **アカウントの認可が期限切れになった、または取り消された場合。** Claude アカウントでログインする場合、認可は Anthropic が発行・管理します。有効期限があり、アカウント側のセキュリティポリシーによって無効になることもあります。
+- **バージョンアップでログイン方式が変更された場合。** 以前のバージョンで設定した認証情報は、アップグレード後に Agents の設定で一度ログインし直す必要がある場合があります。
+
+無効の通知が表示されたら、**Agents** タブからログインし直してください。ワークスペースのファイルや過去のセッションには影響しません。スケジュールタスクなど、長時間の無人実行には API キーの利用をおすすめします。アカウントのログインセッションの有効期限に左右されないためです。`,
+        },
+      },
     ],
   },
   {
@@ -710,6 +800,66 @@ Reminders, quick tasks and questions all work in chat — say "remind me to pick
           ja: `Bot の設定で**プラットフォーム → Telegram** を開き、案内に従って連携すれば、そのまま Telegram でエージェントと話せます。
 
 リマインダー、ちょっとした依頼、質問 — すべてチャットで完結します。「18 時に荷物の受け取りをリマインドして」と言えば、時間どおりに知らせてくれます。`,
+        },
+      },
+      {
+        id: 'telegram-group-behavior',
+        question: { en: 'In a Telegram group, why does the Bot speak without being mentioned, and why can it not see other members’ messages?', zh: 'Bot 加入 Telegram 群后，为什么不 @ 也会发言？为什么读不到其他成员的消息？', ja: 'Telegram グループで、Bot がメンションなしで発言するのはなぜですか？ほかのメンバーのメッセージを読めないのはなぜですか？' },
+        answer: {
+          zh: `这两种情况分别由 Memoh 的会话模式和 Telegram 的隐私设置决定。
+
+### 不 @ 也会发言
+
+群聊中的会话默认采用 **Discuss 模式**：Bot 会持续关注群内对话，并自行判断何时发言；多数时候保持安静属于正常表现。私聊和应用内会话则默认采用 Chat 模式，即每条消息都会得到回复。
+
+如果希望 Bot 在群里更克制，可以直接向它说明规则，例如"只有被 @、被直接提问，或有人说了事实错误的内容时才发言"。
+
+### 读不到其他成员的消息
+
+Telegram 默认为 Bot 开启隐私模式（Privacy Mode）。在该模式下，Bot 在群里只能收到命令、@ 它的消息以及对它消息的回复，其余消息不会送达。这是 Telegram 平台的限制，与 Memoh 的设置无关。
+
+要让 Bot 接收群内全部消息，以下两种方式任选其一：
+
+- 在群里将 Bot 设为**管理员**；
+- 在 @BotFather 中发送 \`/setprivacy\`，选择该 Bot 并设为 **Disable**，然后将 Bot 移出群聊并重新加入，使设置生效。
+
+如果调整后 Bot 仍然没有响应，请在 Bot 的 **Access** 标签页确认该群具有聊天权限（白名单模式下需要手动添加）。也可以在群里发送 \`/access\`，查看 Bot 对当前会话的识别结果。`,
+          en: `These two behaviors come from Memoh's session mode and Telegram's privacy setting respectively.
+
+### Speaking without being mentioned
+
+Group sessions use **Discuss mode** by default: the Bot follows the conversation and decides for itself when to speak, and staying quiet most of the time is normal. Direct messages and in-app sessions use Chat mode by default, where every message gets a reply.
+
+If you want the Bot to be more reserved in a group, tell it the rule directly, for example "Only speak when you are mentioned, asked a direct question, or when someone states something factually wrong."
+
+### Not seeing other members' messages
+
+Telegram enables Privacy Mode for bots by default. In this mode a bot in a group receives only commands, messages that mention it, and replies to its own messages; everything else is never delivered. This is a Telegram platform restriction, not a Memoh setting.
+
+To let the Bot receive all messages in a group, do either of the following:
+
+- Make the Bot an **administrator** of the group.
+- Send \`/setprivacy\` to @BotFather, select the Bot and choose **Disable**, then remove the Bot from the group and add it again so the change takes effect.
+
+If the Bot still does not respond, check in the Bot's **Access** tab that the group has chat permission (in allowlist mode it must be added manually). You can also send \`/access\` in the group to see how the Bot identifies the current conversation.`,
+          ja: `この 2 つの挙動は、それぞれ Memoh のセッションモードと Telegram のプライバシー設定によるものです。
+
+### メンションなしで発言する
+
+グループのセッションは既定で **Discuss モード**になります。Bot は会話の流れを追い、発言するタイミングを自分で判断します。ほとんどの時間を静かにしているのは正常な動作です。ダイレクトメッセージとアプリ内のセッションは既定で Chat モードとなり、すべてのメッセージに返信します。
+
+グループでの発言を控えめにしたい場合は、Bot にルールを直接伝えてください。例：「メンションされたとき、直接質問されたとき、または誰かが事実と異なることを述べたときだけ発言する」。
+
+### ほかのメンバーのメッセージを読めない
+
+Telegram は既定で Bot のプライバシーモード（Privacy Mode）を有効にしています。このモードでは、グループ内の Bot に届くのはコマンド、Bot へのメンション、Bot のメッセージへの返信のみで、それ以外のメッセージは配信されません。これは Telegram プラットフォームの制限であり、Memoh の設定によるものではありません。
+
+グループ内のすべてのメッセージを Bot に受信させるには、次のいずれかを行ってください。
+
+- グループで Bot を**管理者**に設定する。
+- @BotFather に \`/setprivacy\` を送信し、対象の Bot を選んで **Disable** に設定する。その後、設定を反映させるために Bot をグループから一度削除し、再度追加する。
+
+それでも Bot が応答しない場合は、Bot の **Access** タブでそのグループにチャット権限があることを確認してください（ホワイトリストモードでは手動での追加が必要です）。グループで \`/access\` を送信すると、Bot が現在の会話をどのように識別しているかを確認できます。`,
         },
       },
       {
@@ -849,6 +999,54 @@ Ask for something on Telegram, then open the desktop app to check progress and k
           ja: `はい。チャンネルは「入口」にすぎず、その先にいるのは同じエージェント、同じクラウドコンピューター、同じ記憶です。
 
 Telegram で頼んだことは、デスクトップアプリを開けばそのまま進捗を確認して続きを話せます。逆も同じです。チャンネルをまたいで文脈を説明し直す必要はありません。`,
+        },
+      },
+      {
+        id: 'slash-command-permissions',
+        question: { en: 'Who can use slash commands such as /new and /model?', zh: '/new、/model 等斜杠命令谁可以使用？', ja: '/new や /model などのスラッシュコマンドは誰が使えますか？' },
+        answer: {
+          zh: `斜杠命令按操作性质划分权限：
+
+- **查看类命令**：能够与 Bot 对话的成员均可使用，例如 \`/help\`、\`/status\`、\`/model list\`、\`/model current\`、\`/schedule list\`；
+- **会话类命令**：\`/new\`（开启新会话）和 \`/stop\`（停止当前生成）同样对能够与 Bot 对话的成员开放；
+- **修改类命令**：仅限所有者（owner）和具有管理权限的成员使用，包括 \`/model set\`、\`/settings update\`，以及 \`/schedule\` 的 \`create\`、\`update\`、\`delete\`、\`enable\`、\`disable\` 等会改变 Bot 配置的操作。
+
+因此在群聊中，任何成员都可以用 \`/model current\` 查看当前模型，但只有所有者和管理者能够用 \`/model set\` 切换模型。发送 \`/help\` 可以查看当前可用的全部命令，其中仅限所有者的命令带有 \`[owner]\` 标记。
+
+如需让其他人也能在聊天平台上执行修改类命令：
+
+- 在 Bot 的 **Access** 标签页的渠道成员中，为对方勾选**管理**；
+- 或者在工作区成员中授予对方**可管理**权限，并由对方通过 \`/link\` 绑定自己的聊天账号。
+
+不确定自己的权限时，在对应的聊天中发送 \`/access\`，即可查看 Bot 识别到的身份、角色，以及修改类命令是否被允许。`,
+          en: `Slash-command permissions follow the kind of operation:
+
+- **Read-only commands**: available to anyone who can chat with the Bot, for example \`/help\`, \`/status\`, \`/model list\`, \`/model current\` and \`/schedule list\`.
+- **Session commands**: \`/new\` (start a new session) and \`/stop\` (stop the current generation) are likewise open to anyone who can chat with the Bot.
+- **Write commands**: limited to the owner and members with manage permission. These include \`/model set\`, \`/settings update\`, and the \`create\`, \`update\`, \`delete\`, \`enable\` and \`disable\` actions of \`/schedule\`, along with other operations that change the Bot's configuration.
+
+In a group chat, any member can therefore check the current model with \`/model current\`, but only the owner or a manager can switch it with \`/model set\`. Send \`/help\` to list every command currently available; owner-only commands are marked \`[owner]\`.
+
+To let someone else run write commands from a chat platform:
+
+- In the Bot's **Access** tab, under channel members, enable **Manage** for that person.
+- Or grant them **Can manage** under workspace members, and have them link their chat account with \`/link\`.
+
+If you are unsure about your own permissions, send \`/access\` in the chat in question to see the identity and role the Bot recognizes and whether write commands are allowed.`,
+          ja: `スラッシュコマンドの権限は、操作の種類によって分かれています。
+
+- **参照系コマンド**：Bot と会話できるメンバーであれば誰でも使えます。例：\`/help\`、\`/status\`、\`/model list\`、\`/model current\`、\`/schedule list\`。
+- **セッション系コマンド**：\`/new\`（新しいセッションの開始）と \`/stop\`（現在の生成の停止）も、Bot と会話できるメンバーに開放されています。
+- **変更系コマンド**：オーナー（owner）と管理権限を持つメンバーのみが使えます。\`/model set\`、\`/settings update\`、および \`/schedule\` の \`create\`、\`update\`、\`delete\`、\`enable\`、\`disable\` など、Bot の設定を変更する操作が該当します。
+
+そのため、グループチャットでは誰でも \`/model current\` で現在のモデルを確認できますが、\`/model set\` でモデルを切り替えられるのはオーナーと管理者だけです。\`/help\` を送信すると、現在利用できるすべてのコマンドを確認できます。オーナー専用のコマンドには \`[owner]\` と表示されます。
+
+ほかの人にもチャットプラットフォームから変更系コマンドを実行させたい場合は、次のいずれかを行ってください。
+
+- Bot の **Access** タブのチャンネルメンバーで、対象者の**管理**を有効にする。
+- ワークスペースメンバーで対象者に**管理可能**の権限を付与し、対象者が \`/link\` で自分のチャットアカウントを連携する。
+
+自分の権限がわからない場合は、該当のチャットで \`/access\` を送信してください。Bot が認識している ID とロール、変更系コマンドが許可されているかどうかを確認できます。`,
         },
       },
     ],

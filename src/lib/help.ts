@@ -372,6 +372,46 @@ If all you want is a bare server, a VPS is still the right tool. If you want a c
 - **チャットアカウント**：Bot の**プラットフォーム**タブで、お使いの Telegram・WeChat・Lark などを連携できます。`,
         },
       },
+      {
+        id: 'organize-chat-list',
+        question: {
+          en: 'How do I group, sort and filter the chat list?',
+          zh: '如何给会话列表分组、排序和筛选？',
+          ja: '会話リストのグループ化・並び替え・絞り込みは？',
+        },
+        answer: {
+          zh: `会话多了以后，可以用列表显示选项把它们整理清楚：点击会话列表顶部的**列表选项**按钮（滑块图标，在"新建会话"按钮旁边），会弹出以下设置：
+
+- **分组方式** —— 选择会话按什么维度归类，例如按**类型**分组；
+- **排序方式** —— 选择列表的排列顺序，默认按**最近更新**；
+- **高级**：
+  - **仅看未读** —— 只显示有未读消息的会话；
+  - **紧凑列表** —— 收窄行高，一屏显示更多会话；
+  - **显示 Bot 头像** —— 在列表中显示或隐藏 Bot 的头像。
+
+所有设置即时生效，只影响列表的显示方式，不会改动会话本身。`,
+          en: `Once you have a lot of conversations, the list options help keep them tidy: click the **list options** button (the sliders icon next to the new-chat button) at the top of the chat list to open these settings:
+
+- **Group by** — choose how conversations are grouped, e.g. by **type**.
+- **Sort by** — choose the list order; the default is **recently updated**.
+- **Advanced**:
+  - **Unread only** — show only conversations with unread messages.
+  - **Compact list** — tighter rows so more conversations fit on screen.
+  - **Show Bot avatars** — show or hide Bot avatars in the list.
+
+Everything applies instantly and only changes how the list is displayed — the conversations themselves are untouched.`,
+          ja: `会話が増えてきたら、リスト表示オプションで整理できます。会話リスト上部の**リストオプション**ボタン（新規会話ボタンの隣にあるスライダーアイコン）をクリックすると、次の設定が開きます：
+
+- **グループ化** — 会話の分類方法を選びます。例えば**タイプ**ごとにまとめられます。
+- **並び替え** — リストの並び順を選びます。デフォルトは**最近の更新順**です。
+- **詳細設定**：
+  - **未読のみ表示** — 未読メッセージのある会話だけを表示します。
+  - **コンパクトリスト** — 行の高さを詰めて、より多くの会話を一画面に表示します。
+  - **Bot アバターを表示** — リスト内の Bot アバターの表示／非表示を切り替えます。
+
+設定はすぐに反映され、リストの見た目だけが変わります。会話そのものには影響しません。`,
+        },
+      },
     ],
   },
   {

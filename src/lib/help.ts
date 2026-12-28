@@ -718,7 +718,7 @@ All agents share the same cloud computer and the same workspace files — switch
 
 凭据失效通常有以下几种原因：
 
-- **凭据是手动写入工作区文件的。** Claude Code 的登录配置由平台统一管理，直接在云电脑内创建或修改凭据文件，会在之后被平台配置覆盖。请始终通过 Agents 设置完成登录；
+- **登录是在终端里手动完成的。** 由 Memoh 运行的 Claude Code 为每个 Agent 使用独立的配置目录，与你在工作区终端里直接运行 Claude Code 时使用的目录不同。在终端里登录或手动写入的凭据不会被 Agent 读取，Agent 仍会提示缺少凭据。请始终通过 Agents 设置完成登录；
 - **账号授权已过期或被撤销。** 使用 Claude 账号登录时，授权由 Anthropic 签发和管理，存在有效期，也可能因账号侧的安全策略而失效；
 - **版本升级后登录方式发生调整。** 如果凭据是在较早的版本中配置的，升级后可能需要在 Agents 设置中重新登录一次。
 
@@ -731,7 +731,7 @@ All agents share the same cloud computer and the same workspace files — switch
 
 Credentials usually stop working for one of these reasons:
 
-- **They were written into workspace files by hand.** Claude Code's sign-in configuration is managed by the platform. Credential files created or edited directly on the cloud computer are later overwritten by the platform's configuration. Always sign in through the Agents settings.
+- **You signed in from the terminal.** The Claude Code that Memoh runs uses a separate configuration directory for each agent, different from the one used when you run Claude Code yourself in the workspace terminal. A sign-in done in the terminal, or credentials written by hand, are not read by the agent, which keeps reporting missing credentials. Always sign in through the Agents settings.
 - **The account authorization expired or was revoked.** With Claude account sign-in, the authorization is issued and managed by Anthropic. It has a limited lifetime and can also be invalidated by security policies on the account side.
 - **The sign-in flow changed in a newer version.** If the credentials were configured on an earlier version, you may need to sign in once more in the Agents settings after upgrading.
 
@@ -744,7 +744,7 @@ When you see an expired-credentials notice, sign in again from the **Agents** ta
 
 認証情報が無効になる主な原因は次のとおりです。
 
-- **ワークスペースのファイルに手動で書き込んだ場合。** Claude Code のログイン設定はプラットフォームが一元管理しています。クラウドコンピューター内で認証情報ファイルを直接作成・編集しても、後からプラットフォームの設定で上書きされます。必ず Agents の設定からログインしてください。
+- **ターミナルから手動でログインした場合。** Memoh が実行する Claude Code は、エージェントごとに専用の設定ディレクトリを使用します。これは、ワークスペースのターミナルで Claude Code を直接実行するときのディレクトリとは別のものです。ターミナルでのログインや手動で書き込んだ認証情報はエージェントからは読み込まれず、認証情報の不足が引き続き表示されます。必ず Agents の設定からログインしてください。
 - **アカウントの認可が期限切れになった、または取り消された場合。** Claude アカウントでログインする場合、認可は Anthropic が発行・管理します。有効期限があり、アカウント側のセキュリティポリシーによって無効になることもあります。
 - **バージョンアップでログイン方式が変更された場合。** 以前のバージョンで設定した認証情報は、アップグレード後に Agents の設定で一度ログインし直す必要がある場合があります。
 
@@ -1009,9 +1009,9 @@ Telegram で頼んだことは、デスクトップアプリを開けばその�
 
 - **查看类命令**：能够与 Bot 对话的成员均可使用，例如 \`/help\`、\`/status\`、\`/model list\`、\`/model current\`、\`/schedule list\`；
 - **会话类命令**：\`/new\`（开启新会话）和 \`/stop\`（停止当前生成）同样对能够与 Bot 对话的成员开放；
-- **修改类命令**：仅限所有者（owner）使用，包括 \`/model set\`、\`/settings update\`，以及 \`/schedule\` 的 \`create\`、\`update\`、\`delete\`、\`enable\`、\`disable\` 等会改变 Bot 配置的操作。
+- **修改类命令**：仅限所有者（owner）和具有管理权限的成员使用，包括 \`/model set\`、\`/settings update\`，以及 \`/schedule\` 的 \`create\`、\`update\`、\`delete\`、\`enable\`、\`disable\` 等会改变 Bot 配置的操作。
 
-因此在群聊中，任何成员都可以用 \`/model current\` 查看当前模型，但只有所有者能够用 \`/model set\` 切换模型。发送 \`/help\` 可以查看当前可用的全部命令，其中仅限所有者的命令带有 \`[owner]\` 标记。
+因此在群聊中，任何成员都可以用 \`/model current\` 查看当前模型，但只有所有者和管理者能够用 \`/model set\` 切换模型。发送 \`/help\` 可以查看当前可用的全部命令，其中仅限所有者的命令带有 \`[owner]\` 标记。
 
 如需让其他人也能在聊天平台上执行修改类命令：
 
@@ -1023,9 +1023,9 @@ Telegram で頼んだことは、デスクトップアプリを開けばその�
 
 - **Read-only commands**: available to anyone who can chat with the Bot, for example \`/help\`, \`/status\`, \`/model list\`, \`/model current\` and \`/schedule list\`.
 - **Session commands**: \`/new\` (start a new session) and \`/stop\` (stop the current generation) are likewise open to anyone who can chat with the Bot.
-- **Write commands**: owner only. These include \`/model set\`, \`/settings update\`, and the \`create\`, \`update\`, \`delete\`, \`enable\` and \`disable\` actions of \`/schedule\`, along with other operations that change the Bot's configuration.
+- **Write commands**: limited to the owner and members with manage permission. These include \`/model set\`, \`/settings update\`, and the \`create\`, \`update\`, \`delete\`, \`enable\` and \`disable\` actions of \`/schedule\`, along with other operations that change the Bot's configuration.
 
-In a group chat, any member can therefore check the current model with \`/model current\`, but only the owner can switch it with \`/model set\`. Send \`/help\` to list every command currently available; owner-only commands are marked \`[owner]\`.
+In a group chat, any member can therefore check the current model with \`/model current\`, but only the owner or a manager can switch it with \`/model set\`. Send \`/help\` to list every command currently available; owner-only commands are marked \`[owner]\`.
 
 To let someone else run write commands from a chat platform:
 
@@ -1037,9 +1037,9 @@ If you are unsure about your own permissions, send \`/access\` in the chat in qu
 
 - **参照系コマンド**：Bot と会話できるメンバーであれば誰でも使えます。例：\`/help\`、\`/status\`、\`/model list\`、\`/model current\`、\`/schedule list\`。
 - **セッション系コマンド**：\`/new\`（新しいセッションの開始）と \`/stop\`（現在の生成の停止）も、Bot と会話できるメンバーに開放されています。
-- **変更系コマンド**：オーナー（owner）のみが使えます。\`/model set\`、\`/settings update\`、および \`/schedule\` の \`create\`、\`update\`、\`delete\`、\`enable\`、\`disable\` など、Bot の設定を変更する操作が該当します。
+- **変更系コマンド**：オーナー（owner）と管理権限を持つメンバーのみが使えます。\`/model set\`、\`/settings update\`、および \`/schedule\` の \`create\`、\`update\`、\`delete\`、\`enable\`、\`disable\` など、Bot の設定を変更する操作が該当します。
 
-そのため、グループチャットでは誰でも \`/model current\` で現在のモデルを確認できますが、\`/model set\` でモデルを切り替えられるのはオーナーだけです。\`/help\` を送信すると、現在利用できるすべてのコマンドを確認できます。オーナー専用のコマンドには \`[owner]\` と表示されます。
+そのため、グループチャットでは誰でも \`/model current\` で現在のモデルを確認できますが、\`/model set\` でモデルを切り替えられるのはオーナーと管理者だけです。\`/help\` を送信すると、現在利用できるすべてのコマンドを確認できます。オーナー専用のコマンドには \`[owner]\` と表示されます。
 
 ほかの人にもチャットプラットフォームから変更系コマンドを実行させたい場合は、次のいずれかを行ってください。
 

@@ -10,6 +10,7 @@ const HelpPage = () => import('./pages/HelpPage.vue')
 const GuidesPage = () => import('./pages/GuidesPage.vue')
 const GuideDetailPage = () => import('./pages/GuideDetailPage.vue')
 const HelpCollectionPage = () => import('./pages/HelpCollectionPage.vue')
+const ChangelogPage = () => import('./pages/ChangelogPage.vue')
 
 export const router = createRouter({
   history: createWebHistory(),
@@ -28,6 +29,7 @@ export const router = createRouter({
     { path: '/blogs/:slug', name: 'blog-post', component: BlogsPage },
     { path: '/guides', name: 'guides', component: GuidesPage },
     { path: '/guides/:slug', name: 'guide', component: GuideDetailPage },
+    { path: '/changelog', name: 'changelog', component: ChangelogPage },
     { path: '/help', name: 'help', component: HelpPage },
     { path: '/help/:collectionId', name: 'help-collection', component: HelpCollectionPage },
     // Answers expand in place on the collection page; keep old article URLs alive.

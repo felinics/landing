@@ -259,6 +259,7 @@
   },
   "footer": {
     "selfHosting": "自部署",
+    "changelog": "更新日志",
     "releases": "版本更新",
     "contributing": "贡献指南",
     "community": "社区",

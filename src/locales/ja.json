@@ -274,6 +274,7 @@
   },
   "footer": {
     "selfHosting": "セルフホスティング",
+    "changelog": "更新履歴",
     "releases": "リリース",
     "contributing": "コントリビュート",
     "community": "コミュニティ",

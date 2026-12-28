@@ -1,4 +1,4 @@
-import{A as e,Dt as t,O as n,S as r,T as i,V as a,k as o,lt as s,r as c,t as l,x as u}from"./createLucideIcon-B_c09OFa.js";import{t as d}from"./clock-3-Bq8TAr9R.js";import{t as f}from"./mail-9KfWEgkS.js";import{t as p}from"./shield-check-BHdYOJjP.js";import{i as m}from"./index-CAk7CSca.js";var h=l(`bot`,[[`path`,{d:`M12 8V4H8`,key:`hb8ula`}],[`rect`,{width:`16`,height:`12`,x:`4`,y:`8`,rx:`2`,key:`enze0r`}],[`path`,{d:`M2 14h2`,key:`vft8re`}],[`path`,{d:`M20 14h2`,key:`4cs60a`}],[`path`,{d:`M15 13v2`,key:`1xurst`}],[`path`,{d:`M9 13v2`,key:`rq6x2g`}]]),g=l(`credit-card`,[[`rect`,{width:`20`,height:`14`,x:`2`,y:`5`,rx:`2`,key:`ynyp8z`}],[`line`,{x1:`2`,x2:`22`,y1:`10`,y2:`10`,key:`1b3vmo`}]]),_=l(`laptop`,[[`path`,{d:`M18 5a2 2 0 0 1 2 2v8.526a2 2 0 0 0 .212.897l1.068 2.127a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45l1.068-2.127A2 2 0 0 0 4 15.526V7a2 2 0 0 1 2-2z`,key:`1pdavp`}],[`path`,{d:`M20.054 15.987H3.946`,key:`14rxg9`}]]),v=l(`monitor-play`,[[`path`,{d:`M15.033 9.44a.647.647 0 0 1 0 1.12l-4.065 2.352a.645.645 0 0 1-.968-.56V7.648a.645.645 0 0 1 .967-.56z`,key:`vbtd3f`}],[`path`,{d:`M12 17v4`,key:`1riwvh`}],[`path`,{d:`M8 21h8`,key:`1ev6f3`}],[`rect`,{x:`2`,y:`3`,width:`20`,height:`14`,rx:`2`,key:`x3v2xh`}]]),y=l(`rocket`,[[`path`,{d:`M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5`,key:`qeys4`}],[`path`,{d:`M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09`,key:`u4xsad`}],[`path`,{d:`M9 12a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.4 22.4 0 0 1-4 2z`,key:`676m9`}],[`path`,{d:`M9 12H4s.55-3.03 2-4c1.62-1.08 5 .05 5 .05`,key:`92ym6u`}]]),b=l(`send`,[[`path`,{d:`M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z`,key:`1ffxy3`}],[`path`,{d:`m21.854 2.147-10.94 10.939`,key:`12cjpa`}]]),x=e=>e===`zh`?`zh`:e===`ja`?`ja`:`en`,S={title:{en:`Help Center`,zh:`帮助中心`,ja:`ヘルプセンター`},subtitle:{en:`How can we help?`,zh:`有什么可以帮忙的？`,ja:`何かお困りですか？`},searchPlaceholder:{en:`Search for articles…`,zh:`搜索帮助文章…`,ja:`記事を検索…`},searchResults:{en:`{n} results for “{q}”`,zh:`“{q}” 的 {n} 条结果`,ja:`「{q}」の検索結果 {n} 件`},searchEmptyTitle:{en:`No articles found`,zh:`没有找到相关文章`,ja:`記事が見つかりません`},searchEmptyDesc:{en:`Try a different keyword, or reach out to us directly.`,zh:`换个关键词试试，或直接联系我们。`,ja:`別のキーワードでお試しいただくか、直接お問い合わせください。`},clearSearch:{en:`Clear search`,zh:`清除搜索`,ja:`検索をクリア`},articleCount:{en:`{n} articles`,zh:`{n} 篇文章`,ja:`記事 {n} 件`},breadcrumbRoot:{en:`Help Center`,zh:`帮助中心`,ja:`ヘルプセンター`},collectionsTitle:{en:`Browse by topic`,zh:`按主题浏览`,ja:`トピックから探す`},loadingAnswer:{en:`Loading…`,zh:`正在加载…`,ja:`読み込み中…`},moreCollections:{en:`Browse other topics`,zh:`浏览其他主题`,ja:`ほかのトピック`},contactTitle:{en:`Can’t find what you need?`,zh:`没有找到答案？`,ja:`解決しませんでしたか？`},contactDesc:{en:`Reach the Memoh team — we usually reply within one business day.`,zh:`联系 Memoh 团队，我们通常会在一个工作日内回复。`,ja:`Memoh チームまでご連絡ください。通常 1 営業日以内にご返信します。`},contactEmail:{en:`Email support`,zh:`邮件联系`,ja:`メールで問い合わせ`},contactTelegram:{en:`Telegram community`,zh:`Telegram 社群`,ja:`Telegram コミュニティ`},notFoundTitle:{en:`Article not found`,zh:`文章不存在`,ja:`記事が存在しません`},notFoundDesc:{en:`The help article you opened is not on this site.`,zh:`你打开的帮助文章不在这个站点里。`,ja:`お探しのヘルプ記事はこのサイトにありません。`},backToHelp:{en:`Back to Help Center`,zh:`返回帮助中心`,ja:`ヘルプセンターへ戻る`},seoTitle:{en:`Memoh Help Center`,zh:`Memoh 帮助中心`,ja:`Memoh ヘルプセンター`},seoDescription:{en:`Answers about Memoh: cloud computers for agents, channels, scheduled tasks, plans and billing, desktop apps, privacy and security.`,zh:`关于 Memoh 的常见问题：Agent 云电脑、消息渠道、定时任务、订阅计费、桌面版、隐私与安全。`,ja:`Memoh に関するよくある質問：エージェントのクラウドコンピューター、チャンネル、スケジュールタスク、料金、デスクトップアプリ、プライバシーとセキュリティ。`}},C=e=>{let t=x(e);return(e,n)=>{let r=S[e][t];if(n)for(let[e,t]of Object.entries(n))r=r.replaceAll(`{${e}}`,String(t));return r}},w=[{id:`getting-started`,icon:`rocket`,title:{en:`Getting started`,zh:`开始使用`,ja:`スタートガイド`},description:{en:`What Memoh is, how to create your first Bot, and where to use it.`,zh:`了解 Memoh 的基本概念，创建你的第一个 Bot。`,ja:`Memoh の概要と、最初の Bot の作り方。`},articles:[{id:`what-is-memoh`,question:{en:`What is Memoh?`,zh:`Memoh 是什么？`,ja:`Memoh とは？`},answer:{zh:`Memoh 是一个云优先的多 Agent 平台。你可以把它理解为：**给每个 AI Agent 配一台真正的云电脑**。
+import{A as e,Dt as t,O as n,S as r,T as i,V as a,k as o,lt as s,r as c,t as l,x as u}from"./createLucideIcon-B_c09OFa.js";import{t as d}from"./clock-3-Bq8TAr9R.js";import{t as f}from"./mail-9KfWEgkS.js";import{t as p}from"./shield-check-BHdYOJjP.js";import{i as m}from"./index-DK7t1bDk.js";var h=l(`bot`,[[`path`,{d:`M12 8V4H8`,key:`hb8ula`}],[`rect`,{width:`16`,height:`12`,x:`4`,y:`8`,rx:`2`,key:`enze0r`}],[`path`,{d:`M2 14h2`,key:`vft8re`}],[`path`,{d:`M20 14h2`,key:`4cs60a`}],[`path`,{d:`M15 13v2`,key:`1xurst`}],[`path`,{d:`M9 13v2`,key:`rq6x2g`}]]),g=l(`credit-card`,[[`rect`,{width:`20`,height:`14`,x:`2`,y:`5`,rx:`2`,key:`ynyp8z`}],[`line`,{x1:`2`,x2:`22`,y1:`10`,y2:`10`,key:`1b3vmo`}]]),_=l(`laptop`,[[`path`,{d:`M18 5a2 2 0 0 1 2 2v8.526a2 2 0 0 0 .212.897l1.068 2.127a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45l1.068-2.127A2 2 0 0 0 4 15.526V7a2 2 0 0 1 2-2z`,key:`1pdavp`}],[`path`,{d:`M20.054 15.987H3.946`,key:`14rxg9`}]]),v=l(`monitor-play`,[[`path`,{d:`M15.033 9.44a.647.647 0 0 1 0 1.12l-4.065 2.352a.645.645 0 0 1-.968-.56V7.648a.645.645 0 0 1 .967-.56z`,key:`vbtd3f`}],[`path`,{d:`M12 17v4`,key:`1riwvh`}],[`path`,{d:`M8 21h8`,key:`1ev6f3`}],[`rect`,{x:`2`,y:`3`,width:`20`,height:`14`,rx:`2`,key:`x3v2xh`}]]),y=l(`rocket`,[[`path`,{d:`M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5`,key:`qeys4`}],[`path`,{d:`M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09`,key:`u4xsad`}],[`path`,{d:`M9 12a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.4 22.4 0 0 1-4 2z`,key:`676m9`}],[`path`,{d:`M9 12H4s.55-3.03 2-4c1.62-1.08 5 .05 5 .05`,key:`92ym6u`}]]),b=l(`send`,[[`path`,{d:`M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z`,key:`1ffxy3`}],[`path`,{d:`m21.854 2.147-10.94 10.939`,key:`12cjpa`}]]),x=e=>e===`zh`?`zh`:e===`ja`?`ja`:`en`,S={title:{en:`Help Center`,zh:`帮助中心`,ja:`ヘルプセンター`},subtitle:{en:`How can we help?`,zh:`有什么可以帮忙的？`,ja:`何かお困りですか？`},searchPlaceholder:{en:`Search for articles…`,zh:`搜索帮助文章…`,ja:`記事を検索…`},searchResults:{en:`{n} results for “{q}”`,zh:`“{q}” 的 {n} 条结果`,ja:`「{q}」の検索結果 {n} 件`},searchEmptyTitle:{en:`No articles found`,zh:`没有找到相关文章`,ja:`記事が見つかりません`},searchEmptyDesc:{en:`Try a different keyword, or reach out to us directly.`,zh:`换个关键词试试，或直接联系我们。`,ja:`別のキーワードでお試しいただくか、直接お問い合わせください。`},clearSearch:{en:`Clear search`,zh:`清除搜索`,ja:`検索をクリア`},articleCount:{en:`{n} articles`,zh:`{n} 篇文章`,ja:`記事 {n} 件`},breadcrumbRoot:{en:`Help Center`,zh:`帮助中心`,ja:`ヘルプセンター`},collectionsTitle:{en:`Browse by topic`,zh:`按主题浏览`,ja:`トピックから探す`},loadingAnswer:{en:`Loading…`,zh:`正在加载…`,ja:`読み込み中…`},moreCollections:{en:`Browse other topics`,zh:`浏览其他主题`,ja:`ほかのトピック`},contactTitle:{en:`Can’t find what you need?`,zh:`没有找到答案？`,ja:`解決しませんでしたか？`},contactDesc:{en:`Reach the Memoh team — we usually reply within one business day.`,zh:`联系 Memoh 团队，我们通常会在一个工作日内回复。`,ja:`Memoh チームまでご連絡ください。通常 1 営業日以内にご返信します。`},contactEmail:{en:`Email support`,zh:`邮件联系`,ja:`メールで問い合わせ`},contactTelegram:{en:`Telegram community`,zh:`Telegram 社群`,ja:`Telegram コミュニティ`},notFoundTitle:{en:`Article not found`,zh:`文章不存在`,ja:`記事が存在しません`},notFoundDesc:{en:`The help article you opened is not on this site.`,zh:`你打开的帮助文章不在这个站点里。`,ja:`お探しのヘルプ記事はこのサイトにありません。`},backToHelp:{en:`Back to Help Center`,zh:`返回帮助中心`,ja:`ヘルプセンターへ戻る`},seoTitle:{en:`Memoh Help Center`,zh:`Memoh 帮助中心`,ja:`Memoh ヘルプセンター`},seoDescription:{en:`Answers about Memoh: cloud computers for agents, channels, scheduled tasks, plans and billing, desktop apps, privacy and security.`,zh:`关于 Memoh 的常见问题：Agent 云电脑、消息渠道、定时任务、订阅计费、桌面版、隐私与安全。`,ja:`Memoh に関するよくある質問：エージェントのクラウドコンピューター、チャンネル、スケジュールタスク、料金、デスクトップアプリ、プライバシーとセキュリティ。`}},C=e=>{let t=x(e);return(e,n)=>{let r=S[e][t];if(n)for(let[e,t]of Object.entries(n))r=r.replaceAll(`{${e}}`,String(t));return r}},w=[{id:`getting-started`,icon:`rocket`,title:{en:`Getting started`,zh:`开始使用`,ja:`スタートガイド`},description:{en:`What Memoh is, how to create your first Bot, and where to use it.`,zh:`了解 Memoh 的基本概念，创建你的第一个 Bot。`,ja:`Memoh の概要と、最初の Bot の作り方。`},articles:[{id:`what-is-memoh`,question:{en:`What is Memoh?`,zh:`Memoh 是什么？`,ja:`Memoh とは？`},answer:{zh:`Memoh 是一个云优先的多 Agent 平台。你可以把它理解为：**给每个 AI Agent 配一台真正的云电脑**。
 
 每个 Agent 都拥有：
 
@@ -280,7 +280,43 @@ Agent 启动开发服务器后会给你一个 localhost 链接，点击即可在
 
 When the agent starts a dev server, it hands you a localhost link; click it to open a live preview in a new Memoh tab that updates as the code changes.`,ja:`できます。コードを書く、依存をインストールする、開発サーバーを動かす — すべてクラウドコンピューター上で完結し、手元のマシンには何も構築しません。
 
-エージェントが開発サーバーを起動すると localhost のリンクを渡してくれます。クリックすると Memoh の新しいタブでライブプレビューが開き、コードの変更に合わせて更新されます。`}},{id:`always-on`,question:{en:`Is the cloud computer always on?`,zh:`云电脑会一直开着吗？`,ja:`クラウドコンピューターは常に稼働していますか？`},answer:{zh:`对任务而言，它一直可用：定时任务照常触发，长任务持续推进，渠道消息随时可达。
+エージェントが開発サーバーを起動すると localhost のリンクを渡してくれます。クリックすると Memoh の新しいタブでライブプレビューが開き、コードの変更に合わせて更新されます。`}},{id:`public-ip-ssh`,question:{en:`Does the cloud computer have a public IP? Can I SSH into it or reach it from outside?`,zh:`云电脑有公网 IP 吗？可以 SSH 或从外部访问吗？`,ja:`クラウドコンピューターにパブリック IP はありますか？SSH や外部からのアクセスはできますか？`},answer:{zh:`云电脑不分配独立的公网 IP，也不开放入站端口，因此无法从外部直接通过 SSH 登录，也无法直接访问运行在其上的服务。出站访问不受此影响：Agent 可以正常访问网页、调用外部接口，流量经平台的共享出口发出。
+
+日常操作不需要 SSH，以下入口均在客户端内提供：
+
+- **终端与文件**：在 Bot 的工作区面板中打开终端执行命令、浏览和上传下载文件；
+- **桌面**：在桌面面板中实时查看画面，并可随时接管键盘和鼠标；
+- **应用预览**：Agent 启动开发服务器后给出的 localhost 链接，可直接在 Memoh 的标签页中打开。
+
+如果确实需要让云电脑上的服务被外部访问，可以使用由云电脑主动向外建立连接的隧道方案，例如 Cloudflare Tunnel。使用时请注意：
+
+- 隧道地址对外公开后，访问控制与鉴权由你自行负责；
+- 工作区停止运行时，隧道随之中断；
+- 该方式适用于临时演示、调试和个人自用。长期对外提供公共服务，或搭建代理、VPN 等网络穿透服务，属于[服务协议](/legal/terms)禁止的用途。`,en:`A cloud computer is not assigned a dedicated public IP and exposes no inbound ports, so you cannot SSH into it from outside or reach services running on it directly. Outbound access is unaffected: the agent can browse the web and call external APIs, with traffic leaving through the platform's shared egress.
+
+Day-to-day work does not require SSH. The client provides the following:
+
+- **Terminal and files**: open a terminal in the Bot's workspace panel to run commands, and browse, upload or download files.
+- **Desktop**: watch the screen live in the desktop panel and take over the keyboard and mouse at any time.
+- **App preview**: the localhost link the agent returns after starting a dev server opens directly in a Memoh tab.
+
+If a service on the cloud computer does need to be reachable from outside, use a tunnel that the cloud computer initiates outbound, such as Cloudflare Tunnel. Keep in mind:
+
+- Once the tunnel address is public, access control and authentication are your responsibility.
+- The tunnel goes down whenever the workspace stops.
+- This approach suits temporary demos, debugging and personal use. Hosting long-lived public-facing services, or running proxies, VPNs or other tunneling services, is prohibited by the [Terms of Service](/legal/terms).`,ja:`クラウドコンピューターには専用のパブリック IP が割り当てられず、インバウンドのポートも開放されていません。そのため、外部から SSH で直接ログインしたり、その上で動いているサービスに直接アクセスしたりすることはできません。アウトバウンドの通信には影響しません。エージェントは通常どおり Web を閲覧し、外部 API を呼び出せます。通信はプラットフォームの共有出口を経由します。
+
+日常の操作に SSH は必要ありません。次の機能はすべてクライアント内で利用できます。
+
+- **ターミナルとファイル**：Bot のワークスペースパネルでターミナルを開いてコマンドを実行し、ファイルの閲覧・アップロード・ダウンロードができます。
+- **デスクトップ**：デスクトップパネルで画面をリアルタイムに確認し、いつでもキーボードとマウスの操作を引き継げます。
+- **アプリのプレビュー**：エージェントが開発サーバーを起動した後に返す localhost のリンクは、Memoh のタブでそのまま開けます。
+
+クラウドコンピューター上のサービスを外部からアクセス可能にする必要がある場合は、クラウドコンピューター側から外向きに接続を確立するトンネル（例：Cloudflare Tunnel）を利用できます。その際は次の点にご注意ください。
+
+- トンネルのアドレスを公開した後のアクセス制御と認証は、ご自身の責任となります。
+- ワークスペースが停止すると、トンネルも切断されます。
+- この方法は、一時的なデモ、デバッグ、個人利用に適しています。長期的な公開サービスのホスティングや、プロキシ・VPN などのトンネリングサービスの運用は、[利用規約](/legal/terms)で禁止されています。`}},{id:`always-on`,question:{en:`Is the cloud computer always on?`,zh:`云电脑会一直开着吗？`,ja:`クラウドコンピューターは常に稼働していますか？`},answer:{zh:`对任务而言，它一直可用：定时任务照常触发，长任务持续推进，渠道消息随时可达。
 
 使用额度随套餐规格而定，月付套餐一般没有每日硬性时长限制，但长期满载等极端用法受公平使用政策约束，详见[定价](/#pricing)。`,en:`For your work, it's always available: schedules fire on time, long-running tasks keep moving, and channel messages always get through.
 
@@ -304,7 +340,43 @@ Prefer not to bring one? Use Memoh's built-in agent with platform-provided model
 
 All agents share the same cloud computer and the same workspace files — switching agents never loses your context or artifacts.`,ja:`新しいセッションで、入力欄の下にある**エージェントメニュー**を開くと、Memoh、Claude Code、Codex などインストール済みのエージェントを切り替えられます。
 
-どのエージェントも同じクラウドコンピューターと同じワークスペースのファイルを共有しているので、切り替えてもコンテキストや成果物は失われません。`}}]},{id:`channels`,icon:`send`,title:{en:`Messaging channels`,zh:`消息渠道`,ja:`メッセージチャンネル`},description:{en:`Reach your agent from Telegram, Slack, WeChat, Feishu and more.`,zh:`在 Telegram、Slack、微信、飞书等常用工具里找到你的 Agent。`,ja:`Telegram、Slack、WeChat、Lark など、いつものアプリからエージェントへ。`},articles:[{id:`supported-channels`,question:{en:`Which chat channels does Memoh support?`,zh:`Memoh 支持哪些聊天渠道？`,ja:`どのチャットチャンネルに対応していますか？`},answer:{zh:`Memoh 内置网页与桌面端对话入口，并支持接入以下聊天平台：
+どのエージェントも同じクラウドコンピューターと同じワークスペースのファイルを共有しているので、切り替えてもコンテキストや成果物は失われません。`}},{id:`claude-code-credentials`,question:{en:`Where do I set Claude Code credentials, and why do they stop working?`,zh:`Claude Code 的凭据在哪里设置？为什么会失效？`,ja:`Claude Code の認証情報はどこで設定しますか？なぜ無効になるのですか？`},answer:{zh:`凭据在 Bot 的 **Agents** 标签页中设置：
+
+1. 打开 Bot 的 **Agents** 标签页，开启 **Claude Code**；
+2. 进入它的设置，选择登录方式：填写 **Anthropic API Key**，或使用 **Claude 账号**登录（打开授权页完成登录后，将授权码粘贴回来）；
+3. 保存。出现绿点表示 Agent 已就绪；显示 **Needs setup** 表示尚缺凭据。
+
+凭据失效通常有以下几种原因：
+
+- **登录是在终端里手动完成的。** 由 Memoh 运行的 Claude Code 为每个 Agent 使用独立的配置目录，与你在工作区终端里直接运行 Claude Code 时使用的目录不同。在终端里登录或手动写入的凭据不会被 Agent 读取，Agent 仍会提示缺少凭据。请始终通过 Agents 设置完成登录；
+- **账号授权已过期或被撤销。** 使用 Claude 账号登录时，授权由 Anthropic 签发和管理，存在有效期，也可能因账号侧的安全策略而失效；
+- **版本升级后登录方式发生调整。** 如果凭据是在较早的版本中配置的，升级后可能需要在 Agents 设置中重新登录一次。
+
+出现失效提示时，回到 **Agents** 标签页重新登录即可，工作区文件与历史会话不受影响。对于定时任务等需要长期无人值守运行的场景，建议使用 API Key，它不依赖账号登录会话的有效期。`,en:`Credentials are set in the Bot's **Agents** tab:
+
+1. Open the Bot's **Agents** tab and turn on **Claude Code**.
+2. Open its settings and choose a sign-in method: enter an **Anthropic API key**, or sign in with a **Claude account** (complete sign-in on the authorization page, then paste the authorization code back).
+3. Save. A green dot means the agent is ready; **Needs setup** means credentials are still missing.
+
+Credentials usually stop working for one of these reasons:
+
+- **You signed in from the terminal.** The Claude Code that Memoh runs uses a separate configuration directory for each agent, different from the one used when you run Claude Code yourself in the workspace terminal. A sign-in done in the terminal, or credentials written by hand, are not read by the agent, which keeps reporting missing credentials. Always sign in through the Agents settings.
+- **The account authorization expired or was revoked.** With Claude account sign-in, the authorization is issued and managed by Anthropic. It has a limited lifetime and can also be invalidated by security policies on the account side.
+- **The sign-in flow changed in a newer version.** If the credentials were configured on an earlier version, you may need to sign in once more in the Agents settings after upgrading.
+
+When you see an expired-credentials notice, sign in again from the **Agents** tab. Workspace files and past sessions are not affected. For scheduled tasks and other long-running unattended work, an API key is recommended, because it does not depend on the lifetime of an account sign-in session.`,ja:`認証情報は Bot の **Agents** タブで設定します。
+
+1. Bot の **Agents** タブを開き、**Claude Code** を有効にします。
+2. 設定を開き、ログイン方法を選びます。**Anthropic API キー**を入力するか、**Claude アカウント**でログインします（認可ページでログインを完了し、認可コードを貼り付けます）。
+3. 保存します。緑の点はエージェントが利用可能であることを示し、**Needs setup** は認証情報が不足していることを示します。
+
+認証情報が無効になる主な原因は次のとおりです。
+
+- **ターミナルから手動でログインした場合。** Memoh が実行する Claude Code は、エージェントごとに専用の設定ディレクトリを使用します。これは、ワークスペースのターミナルで Claude Code を直接実行するときのディレクトリとは別のものです。ターミナルでのログインや手動で書き込んだ認証情報はエージェントからは読み込まれず、認証情報の不足が引き続き表示されます。必ず Agents の設定からログインしてください。
+- **アカウントの認可が期限切れになった、または取り消された場合。** Claude アカウントでログインする場合、認可は Anthropic が発行・管理します。有効期限があり、アカウント側のセキュリティポリシーによって無効になることもあります。
+- **バージョンアップでログイン方式が変更された場合。** 以前のバージョンで設定した認証情報は、アップグレード後に Agents の設定で一度ログインし直す必要がある場合があります。
+
+無効の通知が表示されたら、**Agents** タブからログインし直してください。ワークスペースのファイルや過去のセッションには影響しません。スケジュールタスクなど、長時間の無人実行には API キーの利用をおすすめします。アカウントのログインセッションの有効期限に左右されないためです。`}}]},{id:`channels`,icon:`send`,title:{en:`Messaging channels`,zh:`消息渠道`,ja:`メッセージチャンネル`},description:{en:`Reach your agent from Telegram, Slack, WeChat, Feishu and more.`,zh:`在 Telegram、Slack、微信、飞书等常用工具里找到你的 Agent。`,ja:`Telegram、Slack、WeChat、Lark など、いつものアプリからエージェントへ。`},articles:[{id:`supported-channels`,question:{en:`Which chat channels does Memoh support?`,zh:`Memoh 支持哪些聊天渠道？`,ja:`どのチャットチャンネルに対応していますか？`},answer:{zh:`Memoh 内置网页与桌面端对话入口，并支持接入以下聊天平台：
 
 - **社交与协作**：Telegram、Discord、Slack、LINE；
 - **国内平台**：微信、微信公众号、企业微信、QQ、飞书、钉钉。
@@ -325,7 +397,58 @@ One agent can be connected to several channels at once, with conversations and m
 
 Reminders, quick tasks and questions all work in chat — say "remind me to pick up the package at 6" and it will ping you on time.`,ja:`Bot の設定で**プラットフォーム → Telegram** を開き、案内に従って連携すれば、そのまま Telegram でエージェントと話せます。
 
-リマインダー、ちょっとした依頼、質問 — すべてチャットで完結します。「18 時に荷物の受け取りをリマインドして」と言えば、時間どおりに知らせてくれます。`}},{id:`connect-discord`,question:{en:`How do I connect Memoh to Discord?`,zh:`如何把 Memoh 接入 Discord？`,ja:`Discord と連携するには？`},answer:{zh:`在**平台 → Discord** 中完成授权，并把 Bot 邀请进你的服务器。
+リマインダー、ちょっとした依頼、質問 — すべてチャットで完結します。「18 時に荷物の受け取りをリマインドして」と言えば、時間どおりに知らせてくれます。`}},{id:`telegram-group-behavior`,question:{en:`In a Telegram group, why does the Bot speak without being mentioned, and why can it not see other members’ messages?`,zh:`Bot 加入 Telegram 群后，为什么不 @ 也会发言？为什么读不到其他成员的消息？`,ja:`Telegram グループで、Bot がメンションなしで発言するのはなぜですか？ほかのメンバーのメッセージを読めないのはなぜですか？`},answer:{zh:`这两种情况分别由 Memoh 的会话模式和 Telegram 的隐私设置决定。
+
+### 不 @ 也会发言
+
+群聊中的会话默认采用 **Discuss 模式**：Bot 会持续关注群内对话，并自行判断何时发言；多数时候保持安静属于正常表现。私聊和应用内会话则默认采用 Chat 模式，即每条消息都会得到回复。
+
+如果希望 Bot 在群里更克制，可以直接向它说明规则，例如"只有被 @、被直接提问，或有人说了事实错误的内容时才发言"。
+
+### 读不到其他成员的消息
+
+Telegram 默认为 Bot 开启隐私模式（Privacy Mode）。在该模式下，Bot 在群里只能收到命令、@ 它的消息以及对它消息的回复，其余消息不会送达。这是 Telegram 平台的限制，与 Memoh 的设置无关。
+
+要让 Bot 接收群内全部消息，以下两种方式任选其一：
+
+- 在群里将 Bot 设为**管理员**；
+- 在 @BotFather 中发送 \`/setprivacy\`，选择该 Bot 并设为 **Disable**，然后将 Bot 移出群聊并重新加入，使设置生效。
+
+如果调整后 Bot 仍然没有响应，请在 Bot 的 **Access** 标签页确认该群具有聊天权限（白名单模式下需要手动添加）。也可以在群里发送 \`/access\`，查看 Bot 对当前会话的识别结果。`,en:`These two behaviors come from Memoh's session mode and Telegram's privacy setting respectively.
+
+### Speaking without being mentioned
+
+Group sessions use **Discuss mode** by default: the Bot follows the conversation and decides for itself when to speak, and staying quiet most of the time is normal. Direct messages and in-app sessions use Chat mode by default, where every message gets a reply.
+
+If you want the Bot to be more reserved in a group, tell it the rule directly, for example "Only speak when you are mentioned, asked a direct question, or when someone states something factually wrong."
+
+### Not seeing other members' messages
+
+Telegram enables Privacy Mode for bots by default. In this mode a bot in a group receives only commands, messages that mention it, and replies to its own messages; everything else is never delivered. This is a Telegram platform restriction, not a Memoh setting.
+
+To let the Bot receive all messages in a group, do either of the following:
+
+- Make the Bot an **administrator** of the group.
+- Send \`/setprivacy\` to @BotFather, select the Bot and choose **Disable**, then remove the Bot from the group and add it again so the change takes effect.
+
+If the Bot still does not respond, check in the Bot's **Access** tab that the group has chat permission (in allowlist mode it must be added manually). You can also send \`/access\` in the group to see how the Bot identifies the current conversation.`,ja:`この 2 つの挙動は、それぞれ Memoh のセッションモードと Telegram のプライバシー設定によるものです。
+
+### メンションなしで発言する
+
+グループのセッションは既定で **Discuss モード**になります。Bot は会話の流れを追い、発言するタイミングを自分で判断します。ほとんどの時間を静かにしているのは正常な動作です。ダイレクトメッセージとアプリ内のセッションは既定で Chat モードとなり、すべてのメッセージに返信します。
+
+グループでの発言を控えめにしたい場合は、Bot にルールを直接伝えてください。例：「メンションされたとき、直接質問されたとき、または誰かが事実と異なることを述べたときだけ発言する」。
+
+### ほかのメンバーのメッセージを読めない
+
+Telegram は既定で Bot のプライバシーモード（Privacy Mode）を有効にしています。このモードでは、グループ内の Bot に届くのはコマンド、Bot へのメンション、Bot のメッセージへの返信のみで、それ以外のメッセージは配信されません。これは Telegram プラットフォームの制限であり、Memoh の設定によるものではありません。
+
+グループ内のすべてのメッセージを Bot に受信させるには、次のいずれかを行ってください。
+
+- グループで Bot を**管理者**に設定する。
+- @BotFather に \`/setprivacy\` を送信し、対象の Bot を選んで **Disable** に設定する。その後、設定を反映させるために Bot をグループから一度削除し、再度追加する。
+
+それでも Bot が応答しない場合は、Bot の **Access** タブでそのグループにチャット権限があることを確認してください（ホワイトリストモードでは手動での追加が必要です）。グループで \`/access\` を送信すると、Bot が現在の会話をどのように識別しているかを確認できます。`}},{id:`connect-discord`,question:{en:`How do I connect Memoh to Discord?`,zh:`如何把 Memoh 接入 Discord？`,ja:`Discord と連携するには？`},answer:{zh:`在**平台 → Discord** 中完成授权，并把 Bot 邀请进你的服务器。
 
 在频道里 **@ 它**即可对话，比如让它总结今天频道里聊了什么；私信也同样可用。`,en:`Authorize under **Platforms → Discord** and invite the Bot into your server.
 
@@ -397,7 +520,7 @@ Each channel can be enabled or disabled independently.`,ja:`これらのチャ�
 
 Ask for something on Telegram, then open the desktop app to check progress and keep the discussion going — and vice versa. No context ever needs repeating between channels.`,ja:`はい。チャンネルは「入口」にすぎず、その先にいるのは同じエージェント、同じクラウドコンピューター、同じ記憶です。
 
-Telegram で頼んだことは、デスクトップアプリを開けばそのまま進捗を確認して続きを話せます。逆も同じです。チャンネルをまたいで文脈を説明し直す必要はありません。`}}]},{id:`tasks-and-proactive`,icon:`clock`,title:{en:`Scheduled tasks & proactive messages`,zh:`定时任务与主动消息`,ja:`スケジュールタスクとプロアクティブ通知`},description:{en:`Let your agent run on its own and reach out when it matters.`,zh:`让 Agent 自己跑起来，有事主动来找你。`,ja:`エージェントが自律的に動き、必要なときに連絡してくれます。`},articles:[{id:`create-scheduled-task`,question:{en:`How do I create a scheduled task?`,zh:`如何创建定时任务？`,ja:`スケジュールタスクを作るには？`},answer:{zh:`用自然语言直接吩咐即可，例如：
+Telegram で頼んだことは、デスクトップアプリを開けばそのまま進捗を確認して続きを話せます。逆も同じです。チャンネルをまたいで文脈を説明し直す必要はありません。`}},{id:`slash-command-permissions`,question:{en:`Who can use slash commands such as /new and /model?`,zh:`/new、/model 等斜杠命令谁可以使用？`,ja:`/new や /model などのスラッシュコマンドは誰が使えますか？`},answer:{zh:"斜杠命令按操作性质划分权限：\n\n- **查看类命令**：能够与 Bot 对话的成员均可使用，例如 `/help`、`/status`、`/model list`、`/model current`、`/schedule list`；\n- **会话类命令**：`/new`（开启新会话）和 `/stop`（停止当前生成）同样对能够与 Bot 对话的成员开放；\n- **修改类命令**：仅限所有者（owner）和具有管理权限的成员使用，包括 `/model set`、`/settings update`，以及 `/schedule` 的 `create`、`update`、`delete`、`enable`、`disable` 等会改变 Bot 配置的操作。\n\n因此在群聊中，任何成员都可以用 `/model current` 查看当前模型，但只有所有者和管理者能够用 `/model set` 切换模型。发送 `/help` 可以查看当前可用的全部命令，其中仅限所有者的命令带有 `[owner]` 标记。\n\n如需让其他人也能在聊天平台上执行修改类命令：\n\n- 在 Bot 的 **Access** 标签页的渠道成员中，为对方勾选**管理**；\n- 或者在工作区成员中授予对方**可管理**权限，并由对方通过 `/link` 绑定自己的聊天账号。\n\n不确定自己的权限时，在对应的聊天中发送 `/access`，即可查看 Bot 识别到的身份、角色，以及修改类命令是否被允许。",en:"Slash-command permissions follow the kind of operation:\n\n- **Read-only commands**: available to anyone who can chat with the Bot, for example `/help`, `/status`, `/model list`, `/model current` and `/schedule list`.\n- **Session commands**: `/new` (start a new session) and `/stop` (stop the current generation) are likewise open to anyone who can chat with the Bot.\n- **Write commands**: limited to the owner and members with manage permission. These include `/model set`, `/settings update`, and the `create`, `update`, `delete`, `enable` and `disable` actions of `/schedule`, along with other operations that change the Bot's configuration.\n\nIn a group chat, any member can therefore check the current model with `/model current`, but only the owner or a manager can switch it with `/model set`. Send `/help` to list every command currently available; owner-only commands are marked `[owner]`.\n\nTo let someone else run write commands from a chat platform:\n\n- In the Bot's **Access** tab, under channel members, enable **Manage** for that person.\n- Or grant them **Can manage** under workspace members, and have them link their chat account with `/link`.\n\nIf you are unsure about your own permissions, send `/access` in the chat in question to see the identity and role the Bot recognizes and whether write commands are allowed.",ja:"スラッシュコマンドの権限は、操作の種類によって分かれています。\n\n- **参照系コマンド**：Bot と会話できるメンバーであれば誰でも使えます。例：`/help`、`/status`、`/model list`、`/model current`、`/schedule list`。\n- **セッション系コマンド**：`/new`（新しいセッションの開始）と `/stop`（現在の生成の停止）も、Bot と会話できるメンバーに開放されています。\n- **変更系コマンド**：オーナー（owner）と管理権限を持つメンバーのみが使えます。`/model set`、`/settings update`、および `/schedule` の `create`、`update`、`delete`、`enable`、`disable` など、Bot の設定を変更する操作が該当します。\n\nそのため、グループチャットでは誰でも `/model current` で現在のモデルを確認できますが、`/model set` でモデルを切り替えられるのはオーナーと管理者だけです。`/help` を送信すると、現在利用できるすべてのコマンドを確認できます。オーナー専用のコマンドには `[owner]` と表示されます。\n\nほかの人にもチャットプラットフォームから変更系コマンドを実行させたい場合は、次のいずれかを行ってください。\n\n- Bot の **Access** タブのチャンネルメンバーで、対象者の**管理**を有効にする。\n- ワークスペースメンバーで対象者に**管理可能**の権限を付与し、対象者が `/link` で自分のチャットアカウントを連携する。\n\n自分の権限がわからない場合は、該当のチャットで `/access` を送信してください。Bot が認識している ID とロール、変更系コマンドが許可されているかどうかを確認できます。"}}]},{id:`tasks-and-proactive`,icon:`clock`,title:{en:`Scheduled tasks & proactive messages`,zh:`定时任务与主动消息`,ja:`スケジュールタスクとプロアクティブ通知`},description:{en:`Let your agent run on its own and reach out when it matters.`,zh:`让 Agent 自己跑起来，有事主动来找你。`,ja:`エージェントが自律的に動き、必要なときに連絡してくれます。`},articles:[{id:`create-scheduled-task`,question:{en:`How do I create a scheduled task?`,zh:`如何创建定时任务？`,ja:`スケジュールタスクを作るには？`},answer:{zh:`用自然语言直接吩咐即可，例如：
 
 - "每天早上 9 点给我发晨间简报"
 - "工作日盯着这个仓库的发版"

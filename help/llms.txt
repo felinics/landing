@@ -29,6 +29,7 @@ Desktop, files, packages, and developing in the cloud.
 - [Can I use the rootfs as persistent storage?](https://memoh.ai/help/cloud-computer/rootfs-persistence.md)
 - [Can I add more resources to a Bot's workspace?](https://memoh.ai/help/cloud-computer/scale-up-bot.md)
 - [Can I develop and preview apps on the cloud computer?](https://memoh.ai/help/cloud-computer/develop-and-preview.md)
+- [Does the cloud computer have a public IP? Can I SSH into it or reach it from outside?](https://memoh.ai/help/cloud-computer/public-ip-ssh.md)
 - [Is the cloud computer always on?](https://memoh.ai/help/cloud-computer/always-on.md)
 - [Where are the cloud computers hosted?](https://memoh.ai/help/cloud-computer/server-locations.md)
 
@@ -38,6 +39,7 @@ Bring your own agent, switch models, and how they work.
 
 - [Can I bring my own agent?](https://memoh.ai/help/agents-and-models/bring-your-own-agent.md)
 - [How do I switch agents in a session?](https://memoh.ai/help/agents-and-models/switch-agents.md)
+- [Where do I set Claude Code credentials, and why do they stop working?](https://memoh.ai/help/agents-and-models/claude-code-credentials.md)
 
 ### Messaging channels
 
@@ -45,6 +47,7 @@ Reach your agent from Telegram, Slack, WeChat, Feishu and more.
 
 - [Which chat channels does Memoh support?](https://memoh.ai/help/channels/supported-channels.md)
 - [How do I connect Memoh to Telegram?](https://memoh.ai/help/channels/connect-telegram.md)
+- [In a Telegram group, why does the Bot speak without being mentioned, and why can it not see other members’ messages?](https://memoh.ai/help/channels/telegram-group-behavior.md)
 - [How do I connect Memoh to Discord?](https://memoh.ai/help/channels/connect-discord.md)
 - [How do I connect Memoh to WeChat?](https://memoh.ai/help/channels/connect-wechat.md)
 - [How do I connect Memoh to Feishu (Lark)?](https://memoh.ai/help/channels/connect-feishu.md)
@@ -52,6 +55,7 @@ Reach your agent from Telegram, Slack, WeChat, Feishu and more.
 - [How do I connect Memoh to Slack?](https://memoh.ai/help/channels/connect-slack.md)
 - [How do I connect QQ or LINE?](https://memoh.ai/help/channels/connect-other-channels.md)
 - [Do conversations sync across channels?](https://memoh.ai/help/channels/cross-channel-sync.md)
+- [Who can use slash commands such as /new and /model?](https://memoh.ai/help/channels/slash-command-permissions.md)
 
 ### Scheduled tasks & proactive messages
 
@@ -125,6 +129,7 @@ Data storage, isolation, authorization and deletion.
 - [rootfs 可以当持久空间用吗？](https://memoh.ai/zh/help/cloud-computer/rootfs-persistence.md)
 - [可以给 Bot 的工作空间增加配置吗？](https://memoh.ai/zh/help/cloud-computer/scale-up-bot.md)
 - [可以在云电脑上开发并预览应用吗？](https://memoh.ai/zh/help/cloud-computer/develop-and-preview.md)
+- [云电脑有公网 IP 吗？可以 SSH 或从外部访问吗？](https://memoh.ai/zh/help/cloud-computer/public-ip-ssh.md)
 - [云电脑会一直开着吗？](https://memoh.ai/zh/help/cloud-computer/always-on.md)
 - [云电脑的服务器在哪里？](https://memoh.ai/zh/help/cloud-computer/server-locations.md)
 
@@ -134,6 +139,7 @@ Data storage, isolation, authorization and deletion.
 
 - [可以带自己的 Agent 吗？](https://memoh.ai/zh/help/agents-and-models/bring-your-own-agent.md)
 - [如何在会话中切换 Agent？](https://memoh.ai/zh/help/agents-and-models/switch-agents.md)
+- [Claude Code 的凭据在哪里设置？为什么会失效？](https://memoh.ai/zh/help/agents-and-models/claude-code-credentials.md)
 
 ### 消息渠道
 
@@ -141,6 +147,7 @@ Data storage, isolation, authorization and deletion.
 
 - [Memoh 支持哪些聊天渠道？](https://memoh.ai/zh/help/channels/supported-channels.md)
 - [如何把 Memoh 接入 Telegram？](https://memoh.ai/zh/help/channels/connect-telegram.md)
+- [Bot 加入 Telegram 群后，为什么不 @ 也会发言？为什么读不到其他成员的消息？](https://memoh.ai/zh/help/channels/telegram-group-behavior.md)
 - [如何把 Memoh 接入 Discord？](https://memoh.ai/zh/help/channels/connect-discord.md)
 - [如何把 Memoh 接入微信？](https://memoh.ai/zh/help/channels/connect-wechat.md)
 - [如何把 Memoh 接入飞书？](https://memoh.ai/zh/help/channels/connect-feishu.md)
@@ -148,6 +155,7 @@ Data storage, isolation, authorization and deletion.
 - [如何把 Memoh 接入 Slack？](https://memoh.ai/zh/help/channels/connect-slack.md)
 - [QQ、LINE 如何接入？](https://memoh.ai/zh/help/channels/connect-other-channels.md)
 - [多个渠道的对话会同步吗？](https://memoh.ai/zh/help/channels/cross-channel-sync.md)
+- [/new、/model 等斜杠命令谁可以使用？](https://memoh.ai/zh/help/channels/slash-command-permissions.md)
 
 ### 定时任务与主动消息
 
@@ -221,6 +229,7 @@ Memoh の概要と、最初の Bot の作り方。
 - [rootfs を永続ストレージとして使えますか？](https://memoh.ai/ja/help/cloud-computer/rootfs-persistence.md)
 - [Bot のワークスペースのスペックを上げられますか？](https://memoh.ai/ja/help/cloud-computer/scale-up-bot.md)
 - [クラウドコンピューター上で開発とプレビューはできますか？](https://memoh.ai/ja/help/cloud-computer/develop-and-preview.md)
+- [クラウドコンピューターにパブリック IP はありますか？SSH や外部からのアクセスはできますか？](https://memoh.ai/ja/help/cloud-computer/public-ip-ssh.md)
 - [クラウドコンピューターは常に稼働していますか？](https://memoh.ai/ja/help/cloud-computer/always-on.md)
 - [サーバーはどこにありますか？](https://memoh.ai/ja/help/cloud-computer/server-locations.md)
 
@@ -230,6 +239,7 @@ Memoh の概要と、最初の Bot の作り方。
 
 - [自分のエージェントを持ち込めますか？](https://memoh.ai/ja/help/agents-and-models/bring-your-own-agent.md)
 - [セッションでエージェントを切り替えるには？](https://memoh.ai/ja/help/agents-and-models/switch-agents.md)
+- [Claude Code の認証情報はどこで設定しますか？なぜ無効になるのですか？](https://memoh.ai/ja/help/agents-and-models/claude-code-credentials.md)
 
 ### メッセージチャンネル
 
@@ -237,6 +247,7 @@ Telegram、Slack、WeChat、Lark など、いつものアプリからエージ�
 
 - [どのチャットチャンネルに対応していますか？](https://memoh.ai/ja/help/channels/supported-channels.md)
 - [Telegram と連携するには？](https://memoh.ai/ja/help/channels/connect-telegram.md)
+- [Telegram グループで、Bot がメンションなしで発言するのはなぜですか？ほかのメンバーのメッセージを読めないのはなぜですか？](https://memoh.ai/ja/help/channels/telegram-group-behavior.md)
 - [Discord と連携するには？](https://memoh.ai/ja/help/channels/connect-discord.md)
 - [WeChat と連携するには？](https://memoh.ai/ja/help/channels/connect-wechat.md)
 - [Lark（飛書）と連携するには？](https://memoh.ai/ja/help/channels/connect-feishu.md)
@@ -244,6 +255,7 @@ Telegram、Slack、WeChat、Lark など、いつものアプリからエージ�
 - [Slack と連携するには？](https://memoh.ai/ja/help/channels/connect-slack.md)
 - [QQ や LINE と連携するには？](https://memoh.ai/ja/help/channels/connect-other-channels.md)
 - [会話はチャンネル間で同期されますか？](https://memoh.ai/ja/help/channels/cross-channel-sync.md)
+- [/new や /model などのスラッシュコマンドは誰が使えますか？](https://memoh.ai/ja/help/channels/slash-command-permissions.md)
 
 ### スケジュールタスクとプロアクティブ通知
 

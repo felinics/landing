@@ -1,16 +1,28 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { RouterLink } from 'vue-router'
+import { RouterLink, useRoute } from 'vue-router'
 import { useSeoMeta } from '@unhead/vue'
 import { useI18n } from 'vue-i18n'
 import { ArrowRight, ArrowUpRight } from 'lucide-vue-next'
 import MemohMascot from '../components/MemohMascot.vue'
-import { getChangelogEntries, getChangelogUi } from '../lib/changelog'
+import { getChangelogEntries, getChangelogTags, getChangelogUi, isChangelogTagId } from '../lib/changelog'
 
 const { locale } = useI18n()
+const route = useRoute()
 
 const ui = computed(() => getChangelogUi(locale.value))
+const tags = computed(() => getChangelogTags(locale.value))
 const entries = computed(() => getChangelogEntries(locale.value))
+
+// Area filter lives in the query string (?tag=channels) so it is linkable.
+const activeTag = computed(() => {
+  const raw = route.query.tag
+  return isChangelogTagId(raw) ? raw : null
+})
+
+const visibleEntries = computed(() =>
+  activeTag.value ? entries.value.filter((e) => e.tags.some((t) => t.id === activeTag.value)) : entries.value,
+)
 
 const dateLocale = computed(() => (locale.value === 'zh' ? 'zh-CN' : locale.value === 'ja' ? 'ja-JP' : 'en-US'))
 
@@ -18,6 +30,13 @@ const formatDate = (iso: string) =>
   new Intl.DateTimeFormat(dateLocale.value, { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' }).format(
     new Date(`${iso}T00:00:00Z`),
   )
+
+const chipClass = (active: boolean) => [
+  'inline-flex h-8 items-center rounded-full border px-3.5 text-sm whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+  active
+    ? 'border-foreground bg-foreground text-background'
+    : 'border-border text-muted-foreground hover:bg-accent hover:text-foreground',
+]
 
 useSeoMeta({
   title: () => ui.value('seoTitle'),
@@ -42,9 +61,24 @@ useSeoMeta({
       <MemohMascot class="w-[120px] shrink-0 md:mr-6 md:w-[200px]" />
     </header>
 
-    <div class="mt-16 flex flex-col">
+    <!-- Area filter, linkable via ?tag= -->
+    <nav :aria-label="ui('categoriesLabel')" class="no-scrollbar -mx-4 mt-10 flex gap-2 overflow-x-auto px-4 md:mx-0 md:flex-wrap md:px-0">
+      <RouterLink :to="{ path: '/changelog' }" :class="chipClass(activeTag === null)">
+        {{ ui('allCategories') }}
+      </RouterLink>
+      <RouterLink
+        v-for="tag in tags"
+        :key="tag.id"
+        :to="{ path: '/changelog', query: { tag: tag.id } }"
+        :class="chipClass(activeTag === tag.id)"
+      >
+        {{ tag.label }}
+      </RouterLink>
+    </nav>
+
+    <div class="mt-12 flex flex-col">
       <article
-        v-for="entry in entries"
+        v-for="entry in visibleEntries"
         :id="entry.id"
         :key="entry.id"
         class="group relative border-t border-border py-10 first:border-t-0 first:pt-0 scroll-mt-28"
@@ -54,13 +88,14 @@ useSeoMeta({
           <time :datetime="entry.date" class="font-medium tabular-nums text-foreground/70">{{ formatDate(entry.date) }}</time>
           <span aria-hidden="true" class="text-border">·</span>
           <span class="flex flex-wrap gap-1.5">
-            <span
+            <RouterLink
               v-for="tag in entry.tags"
               :key="tag.id"
-              class="inline-flex items-center rounded-full border border-border px-2.5 py-0.5 text-xs text-muted-foreground"
+              :to="{ path: '/changelog', query: { tag: tag.id } }"
+              class="inline-flex items-center rounded-full border border-border px-2.5 py-0.5 text-xs text-muted-foreground hover:bg-accent hover:text-foreground"
             >
               {{ tag.label }}
-            </span>
+            </RouterLink>
           </span>
         </div>
 
@@ -103,6 +138,11 @@ useSeoMeta({
           </a>
         </div>
       </article>
+
+      <!-- Empty state for a filter with no entries (should not happen, but linkable URLs can) -->
+      <p v-if="!visibleEntries.length" class="border-t border-border py-16 text-center text-sm text-muted-foreground">
+        {{ ui('emptyCategory') }}
+      </p>
     </div>
 
     <footer class="mt-6 border-t border-border pt-10 text-sm text-muted-foreground">

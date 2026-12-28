@@ -1,11 +1,13 @@
-// Changelog content for /changelog — what shipped in Memoh, month by month.
+// Changelog content for /changelog — what shipped in Memoh, entry by entry.
 //
 // Self-contained like src/lib/guides.ts: UI strings and entries live here
 // (keyed by locale) so the changelog never conflicts with in-flight locale-file
 // work and can be moved out as a unit later.
 //
-// Entries are distilled from the release notes of github.com/felinics/Memoh
-// (v0.1.0 … v1.0.3) plus product launches announced on the blog. Newest first.
+// Instabox-style granularity: one entry per user-visible feature, several
+// entries may share a release date. Distilled from the release notes of
+// github.com/felinics/Memoh (v0.1.0 … v1.0.3) plus launches announced on the
+// blog. Newest first.
 
 export const changelogLocales = ['en', 'zh', 'ja'] as const
 export type ChangelogLocale = (typeof changelogLocales)[number]
@@ -31,6 +33,13 @@ const ui = {
     en: 'What shipped in Memoh, from the first commit to now.',
     zh: '从第一条提交到现在，Memoh 发布过的每一步。',
     ja: '最初のコミットから現在まで、Memoh がリリースしてきたすべて。',
+  },
+  categoriesLabel: { en: 'Filter by area', zh: '按领域筛选', ja: 'カテゴリで絞り込む' },
+  allCategories: { en: 'All', zh: '全部', ja: 'すべて' },
+  emptyCategory: {
+    en: 'No entries in this area yet.',
+    zh: '这个领域下还没有条目。',
+    ja: 'このカテゴリにはまだ項目がありません。',
   },
   release: { en: 'Release notes', zh: '发布说明', ja: 'リリースノート' },
   readPost: { en: 'Read the post', zh: '阅读博客', ja: 'ブログを読む' },
@@ -66,8 +75,18 @@ const tags = {
 
 export type ChangelogTagId = keyof typeof tags
 
+const tagIds = Object.keys(tags) as ChangelogTagId[]
+
+export const isChangelogTagId = (value: unknown): value is ChangelogTagId =>
+  typeof value === 'string' && (tagIds as string[]).includes(value)
+
+export const getChangelogTags = (locale: string): { id: ChangelogTagId; label: string }[] => {
+  const resolved = resolveLocale(locale)
+  return tagIds.map((id) => ({ id, label: tags[id][resolved] }))
+}
+
 // ---------------------------------------------------------------------------
-// Entries
+// Entries — one per user-visible change; several may share a release date
 // ---------------------------------------------------------------------------
 
 type ChangelogEntrySource = {
@@ -86,6 +105,7 @@ type ChangelogEntrySource = {
 }
 
 const entries: readonly ChangelogEntrySource[] = [
+  // --- 2026-12-22 · Memoh 1.5 -------------------------------------------
   {
     id: 'memoh-1-5',
     date: '2026-12-22',
@@ -115,77 +135,140 @@ const entries: readonly ChangelogEntrySource[] = [
       },
     ],
   },
+
+  // --- 2026-12-08 · v1.0.3 ----------------------------------------------
   {
-    id: 'generative-ui',
+    id: 'generative-answers',
     date: '2026-12-08',
-    tags: ['web', 'workspace'],
+    tags: ['web', 'agents'],
     version: 'v1.0.3',
     title: {
-      en: 'Inline generative UI and file previews',
-      zh: '行内生成式界面与文件预览',
-      ja: 'インライン生成 UI とファイルプレビュー',
+      en: 'Answers become interfaces',
+      zh: '回答变成界面',
+      ja: '回答がインターフェースに',
     },
     summary: {
-      en: 'Conversations gain inline generative interfaces, and the workspace file viewer learns to preview documents in place.',
-      zh: '对话里可以生成行内界面，工作区文件查看器也能原地预览文档了。',
-      ja: '会話にインラインの生成インターフェースが加わり、ワークスペースのファイルビューアーでドキュメントをその場でプレビューできます。',
+      en: 'Conversations gain inline generative UI: the agent can build small interfaces and draw on a declarative SVG canvas right inside its reply.',
+      zh: '对话里有了行内生成式界面：Agent 可以在回复里直接搭出小界面，或在声明式 SVG 画板上作图。',
+      ja: '会話にインライン生成 UI が登場：エージェントが返信の中に小さなインターフェースを組み立てたり、宣言的 SVG キャンバスに描画したりできます。',
     },
-    highlights: [
-      {
-        en: 'Inline generative UI components and a declarative SVG canvas for answers.',
-        zh: '行内生成式界面组件，以及用于回答的声明式 SVG 画板。',
-        ja: 'インライン生成 UI コンポーネントと、回答用の宣言的 SVG キャンバス。',
-      },
-      {
-        en: 'PDF and DOCX preview inside the file viewer and attachment panel.',
-        zh: '文件查看器与附件面板支持 PDF、DOCX 内联预览。',
-        ja: 'ファイルビューアーと添付パネルで PDF・DOCX をインラインプレビュー。',
-      },
-      {
-        en: 'A rebuilt launch screen with progress, and provider errors passed through verbatim so failures are explainable.',
-        zh: '重做的启动画面带上了进度提示；模型服务商的报错原样透传，失败不再没来由。',
-        ja: '進捗付きに作り直された起動画面。プロバイダーのエラーはそのまま表示され、失敗の理由が分かります。',
-      },
-      {
-        en: 'Faster first paint: the login page no longer waits for chat code, and panels load on demand.',
-        zh: '首屏更快：登录页不再等待聊天代码，面板按需加载。',
-        ja: '初期表示が高速化：ログインページはチャットのコードを待たず、パネルはオンデマンドで読み込み。',
-      },
-    ],
   },
+  {
+    id: 'document-previews',
+    date: '2026-12-08',
+    tags: ['workspace', 'web'],
+    version: 'v1.0.3',
+    title: {
+      en: 'PDF and DOCX previews',
+      zh: 'PDF 与 DOCX 预览',
+      ja: 'PDF・DOCX プレビュー',
+    },
+    summary: {
+      en: 'The workspace file viewer and the attachment panel preview PDF and DOCX documents in place — no download needed.',
+      zh: '工作区文件查看器与附件面板可以原地预览 PDF 和 DOCX 文档，不用再下载。',
+      ja: 'ワークスペースのファイルビューアーと添付パネルで、PDF と DOCX をその場でプレビュー。ダウンロード不要です。',
+    },
+  },
+  {
+    id: 'new-launch-screen',
+    date: '2026-12-08',
+    tags: ['web'],
+    version: 'v1.0.3',
+    title: {
+      en: 'A launch screen that tells the truth',
+      zh: '说实话的启动画面',
+      ja: '正直なローディング画面',
+    },
+    summary: {
+      en: 'The loading screen is rebuilt with a progress line, a hint when things are slow, and a proper failure state instead of an endless spinner.',
+      zh: '启动加载画面重做：有进度线、加载慢时的提示，失败时也有明确状态，不再是转不完的圈。',
+      ja: 'ローディング画面を刷新：進捗ライン、遅いときのヒント、そして明確な失敗状態。終わらないスピナーはもうありません。',
+    },
+  },
+  {
+    id: 'faster-first-paint',
+    date: '2026-12-08',
+    tags: ['web'],
+    version: 'v1.0.3',
+    title: {
+      en: 'Faster first paint',
+      zh: '更快的首屏',
+      ja: '初期表示の高速化',
+    },
+    summary: {
+      en: 'The login page no longer waits for the chat code to download, and panels and language packs load on demand.',
+      zh: '登录页不再等待聊天界面代码下载完成，面板与语言包改为按需加载。',
+      ja: 'ログインページはチャットコードのダウンロードを待たず、パネルと言語パックはオンデマンドで読み込まれます。',
+    },
+  },
+  {
+    id: 'provider-errors-verbatim',
+    date: '2026-12-08',
+    tags: ['models'],
+    version: 'v1.0.3',
+    title: {
+      en: 'Provider errors, verbatim',
+      zh: '服务商报错原样可见',
+      ja: 'プロバイダーエラーをそのまま表示',
+    },
+    summary: {
+      en: 'When a model provider fails, Memoh passes the upstream error through and shows it — so you can tell a bad key from a rate limit at a glance.',
+      zh: '模型服务商出错时，上游报错原样透传并展示 —— 是密钥错了还是被限流，一眼就能分辨。',
+      ja: 'モデルプロバイダーの障害時、上流のエラーをそのまま表示。キーの問題かレート制限か、ひと目で分かります。',
+    },
+  },
+
+  // --- 2026-11-08 · v1.0.2 ----------------------------------------------
   {
     id: 'schedule-reminders',
     date: '2026-11-08',
     tags: ['agents', 'channels'],
     version: 'v1.0.2',
     title: {
-      en: 'Scheduled-task reminders and editing in place',
-      zh: '定时任务提醒与原位编辑',
-      ja: '定期タスクのリマインダーとその場編集',
+      en: 'Scheduled tasks can remind you',
+      zh: '定时任务会提醒你了',
+      ja: '定期タスクのリマインダー',
     },
     summary: {
-      en: 'Scheduled tasks can now remind you in the app and on your chat platforms, and sent messages can be edited where they are.',
-      zh: '定时任务可以在应用内和社交平台上提醒你；已发送的消息可以原位编辑。',
-      ja: '定期タスクがアプリ内とチャットプラットフォームでリマインドできるようになり、送信済みメッセージはその場で編集できます。',
+      en: 'Each scheduled task can notify you when it runs — in the app, or through the IM channels you have connected.',
+      zh: '每个定时任务都可以在运行时提醒你 —— 走应用内通知，或你已接入的 IM 渠道。',
+      ja: '各定期タスクが実行時に通知できます。アプリ内でも、接続済みの IM チャンネル経由でも。',
     },
-    highlights: [
-      {
-        en: 'Per-task reminders, in-app or through your connected IM channels.',
-        zh: '按任务配置提醒，走应用内或已接入的 IM 渠道。',
-        ja: 'タスクごとのリマインダーを、アプリ内または接続済みの IM チャンネルで。',
-      },
-      {
-        en: 'Claude Code accounts sign in inside the workspace, with quota shown.',
-        zh: 'Claude Code 账号在工作区内登录，额度直接可见。',
-        ja: 'Claude Code アカウントはワークスペース内でログインし、残り枠が表示されます。',
-      },
-      {
-        en: 'Edit your messages in place, and pick which key sends.',
-        zh: '用户消息原位编辑，发送键可以自己选。',
-        ja: 'メッセージをその場で編集でき、送信キーも選べます。',
-      },
-    ],
   },
+  {
+    id: 'claude-code-quota',
+    date: '2026-11-08',
+    tags: ['agents'],
+    version: 'v1.0.2',
+    title: {
+      en: 'Claude Code signs in, quota visible',
+      zh: 'Claude Code 登录可见额度',
+      ja: 'Claude Code ログインと残り枠の表示',
+    },
+    summary: {
+      en: 'Claude Code accounts sign in inside the workspace, and the remaining quota shows right there.',
+      zh: 'Claude Code 账号在工作区内完成登录，剩余额度就显示在旁边。',
+      ja: 'Claude Code アカウントはワークスペース内でログインし、残り枠がその場に表示されます。',
+    },
+  },
+  {
+    id: 'edit-in-place',
+    date: '2026-11-08',
+    tags: ['web'],
+    version: 'v1.0.2',
+    title: {
+      en: 'Edit your messages in place',
+      zh: '消息原位编辑',
+      ja: 'メッセージをその場で編集',
+    },
+    summary: {
+      en: 'Edit a sent message where it sits, with smooth repositioning on save and retry. The composer also lets you pick which key sends.',
+      zh: '已发送的消息可以原地编辑，保存与重试时平滑定位。输入框还支持自己选发送键。',
+      ja: '送信済みメッセージをその場で編集でき、保存とリトライ時はスムーズに位置調整。送信キーも選べます。',
+    },
+  },
+
+  // --- 2026-11-01 · v1.0.1 — Memoh 1.0 -----------------------------------
   {
     id: 'memoh-1-0',
     date: '2026-11-01',
@@ -197,163 +280,479 @@ const entries: readonly ChangelogEntrySource[] = [
       zh: '第一个正式大版本 —— 距第一条提交十个月。',
       ja: '最初の安定版メジャーリリース。最初のコミットから 10 か月。',
     },
-    highlights: [
-      {
-        en: 'Unread states and system notifications for sessions.',
-        zh: '会话未读状态与系统通知。',
-        ja: 'セッションの未読状態とシステム通知。',
-      },
-      {
-        en: 'Add Memoh to your phone home screen (PWA).',
-        zh: '手机端可添加到主屏幕（PWA）。',
-        ja: 'スマートフォンのホーム画面に追加可能（PWA）。',
-      },
-      {
-        en: 'Import models from a server-managed models.dev catalog.',
-        zh: '从服务端管理的 models.dev 目录导入模型。',
-        ja: 'サーバー管理の models.dev カタログからモデルをインポート。',
-      },
-      {
-        en: 'Smarter long sessions: in-run compaction with history checkpoints, reusing the provider prefix cache.',
-        zh: '长会话更聪明：run 内压缩配合 history checkpoint，复用服务商前缀缓存。',
-        ja: '長いセッションがより賢く：履歴チェックポイント付きの実行中圧縮で、プロバイダーのプレフィックスキャッシュを再利用。',
-      },
-      {
-        en: 'Publish images and files through Markdown references; Telegram topic groups keep each topic its own session.',
-        zh: '通过 Markdown 引用发布图片和文件；Telegram 话题群按话题区分会话。',
-        ja: 'Markdown 参照で画像やファイルを配信。Telegram のトピックグループはトピックごとにセッションを分離。',
-      },
-    ],
   },
   {
-    id: 'help-skill-and-inspector',
+    id: 'unread-and-notifications',
+    date: '2026-11-01',
+    tags: ['web'],
+    version: 'v1.0.1',
+    title: {
+      en: 'Unread sessions and system notifications',
+      zh: '会话未读与系统通知',
+      ja: 'セッションの未読とシステム通知',
+    },
+    summary: {
+      en: 'Sessions track an unread state, and finished work can raise a system notification so you do not have to keep the tab open.',
+      zh: '会话有了未读状态，完成的工作可以弹系统通知 —— 不用一直盯着标签页。',
+      ja: 'セッションが未読状態を持ち、完了した作業はシステム通知でお知らせ。タブを開きっぱなしにする必要はありません。',
+    },
+  },
+  {
+    id: 'add-to-home-screen',
+    date: '2026-11-01',
+    tags: ['web'],
+    version: 'v1.0.1',
+    title: {
+      en: 'Add Memoh to your home screen',
+      zh: '添加到手机主屏幕',
+      ja: 'ホーム画面に追加',
+    },
+    summary: {
+      en: 'With a PWA manifest and icons, Memoh installs to your phone home screen and opens like a native app.',
+      zh: '有了 PWA manifest 与图标，Memoh 可以装到手机主屏幕，像原生应用一样打开。',
+      ja: 'PWA マニフェストとアイコンにより、Memoh をスマートフォンのホーム画面に追加して、ネイティブアプリのように開けます。',
+    },
+  },
+  {
+    id: 'models-dev-import',
+    date: '2026-11-01',
+    tags: ['models'],
+    version: 'v1.0.1',
+    title: {
+      en: 'Import models from models.dev',
+      zh: '从 models.dev 导入模型',
+      ja: 'models.dev からモデルをインポート',
+    },
+    summary: {
+      en: 'The server manages a models.dev catalog, so adding a model is picking it from a list instead of typing its parameters by hand.',
+      zh: '服务端托管 models.dev 目录：加模型变成从列表里挑，而不是手填参数。',
+      ja: 'サーバーが models.dev カタログを管理。モデルの追加はパラメータの手入力ではなく、リストから選ぶだけに。',
+    },
+  },
+  {
+    id: 'in-run-compaction',
+    date: '2026-11-01',
+    tags: ['agents'],
+    version: 'v1.0.1',
+    title: {
+      en: 'Long sessions, compacted in place',
+      zh: '长会话原位压缩',
+      ja: '長いセッションをその場で圧縮',
+    },
+    summary: {
+      en: 'Compaction now happens inside a run at step boundaries, with history checkpoints instead of overlays — and it reuses the provider prefix cache, so it is cheap.',
+      zh: '压缩改在 run 内的步骤边界进行，用 history checkpoint 取代覆盖层，还能复用服务商的前缀缓存，又快又省。',
+      ja: '圧縮は実行中のステップ境界で行われ、オーバーレイの代わりに履歴チェックポイントを使用。プロバイダーのプレフィックスキャッシュも再利用するため低コストです。',
+    },
+  },
+  {
+    id: 'markdown-publishing',
+    date: '2026-11-01',
+    tags: ['agents', 'web'],
+    version: 'v1.0.1',
+    title: {
+      en: 'Publish files straight from Markdown',
+      zh: '用 Markdown 引用直接发布文件',
+      ja: 'Markdown からファイルを直接配信',
+    },
+    summary: {
+      en: 'Agents publish images and files by referencing them in Markdown — the file lands in the chat, not in a path you have to go find.',
+      zh: 'Agent 在 Markdown 里引用图片和文件就能发布出来 —— 文件直接出现在聊天里，而不是一个要你自己去找的路径。',
+      ja: 'エージェントは Markdown で参照するだけで画像やファイルを配信。ファイルは探しに行くパスではなく、チャットに直接届きます。',
+    },
+  },
+  {
+    id: 'telegram-topics',
+    date: '2026-11-01',
+    tags: ['channels'],
+    version: 'v1.0.1',
+    title: {
+      en: 'Telegram topic groups',
+      zh: 'Telegram 话题群',
+      ja: 'Telegram トピックグループ',
+    },
+    summary: {
+      en: 'Topic groups keep each topic as its own session, and replies are delivered back to the topic they came from.',
+      zh: '话题群按话题区分会话，回复会投递回它来自的那个话题。',
+      ja: 'トピックグループではトピックごとにセッションを分離し、返信は元のトピックに届けられます。',
+    },
+  },
+
+  // --- 2026-10-19 · v0.22.0 ----------------------------------------------
+  {
+    id: 'memoh-help-skill',
     date: '2026-10-19',
-    tags: ['agents', 'web', 'channels'],
+    tags: ['agents'],
     version: 'v0.22.0',
     title: {
-      en: 'A built-in help skill and a context inspector',
-      zh: '内置帮助 skill 与上下文检查器',
-      ja: '組み込みヘルプスキルとコンテキストインスペクター',
+      en: 'A built-in help skill',
+      zh: '内置帮助 skill',
+      ja: '組み込みヘルプスキル',
     },
     summary: {
-      en: 'Your agent can now answer product questions from the official docs, and you can see exactly what fills its context window.',
-      zh: 'Agent 现在能依据官方文档回答产品问题；上下文窗口里装了什么，也能看得一清二楚。',
-      ja: 'エージェントが公式ドキュメントに基づいて製品の質問に答えられるようになり、コンテキストウィンドウの中身も正確に確認できます。',
+      en: 'Every agent ships with a memoh-help skill: ask it how Memoh works and it answers from the official docs.',
+      zh: '每个 Agent 自带 memoh-help skill：问它 Memoh 怎么用，它会依据官方文档回答。',
+      ja: 'すべてのエージェントに memoh-help スキルが同梱。Memoh の使い方を聞けば、公式ドキュメントに基づいて答えます。',
     },
-    highlights: [
-      {
-        en: 'Built-in memoh-help skill: agents answer product questions from the docs.',
-        zh: '内置 memoh-help skill，让 Agent 依据文档回答产品问题。',
-        ja: '組み込みの memoh-help スキルで、エージェントがドキュメントに基づいて回答。',
-      },
-      {
-        en: 'Context usage redrawn as a grid, with a full Context Inspector.',
-        zh: '上下文用量改为方格图展示，并配上完整的 Context Inspector。',
-        ja: 'コンテキスト使用量をグリッドで再描画し、完全なコンテキストインスペクターを搭載。',
-      },
-      {
-        en: 'Grok Build joins as a direct runtime.',
-        zh: '接入 Grok Build 直连运行时。',
-        ja: 'Grok Build が直接ランタイムとして追加。',
-      },
-      {
-        en: 'Scheduled-task cards expand to show every run; sessions support multi-select and batch delete.',
-        zh: '定时任务卡片展开可看每次运行；会话支持多选与批量删除。',
-        ja: '定期タスクのカードを展開して各実行を確認。セッションの複数選択と一括削除に対応。',
-      },
-      {
-        en: 'Feishu replies stream through CardKit with Markdown cards.',
-        zh: '飞书回复改走 CardKit 流式 Markdown 卡片。',
-        ja: 'Feishu の返信は CardKit 経由のストリーミング Markdown カードに。',
-      },
-    ],
   },
   {
-    id: 'tracing-and-budgets',
+    id: 'context-inspector',
+    date: '2026-10-19',
+    tags: ['web'],
+    version: 'v0.22.0',
+    title: {
+      en: 'The Context Inspector',
+      zh: 'Context Inspector',
+      ja: 'コンテキストインスペクター',
+    },
+    summary: {
+      en: 'Context usage is redrawn as a grid, and a full inspector shows exactly what fills the model’s context window.',
+      zh: '上下文用量改成方格图，配套的 Inspector 能看清模型上下文窗口里到底装了什么。',
+      ja: 'コンテキスト使用量をグリッドで再描画。インスペクターでモデルのコンテキストウィンドウの中身を正確に確認できます。',
+    },
+  },
+  {
+    id: 'grok-runtime',
+    date: '2026-10-19',
+    tags: ['agents'],
+    version: 'v0.22.0',
+    title: {
+      en: 'Grok Build joins as a runtime',
+      zh: 'Grok Build 直连运行时',
+      ja: 'Grok Build ランタイムが参加',
+    },
+    summary: {
+      en: 'Grok Build runs as a direct runtime alongside Codex and Claude Code.',
+      zh: 'Grok Build 作为直连运行时接入，和 Codex、Claude Code 并列。',
+      ja: 'Grok Build が Codex や Claude Code と並ぶ直接ランタイムとして動作します。',
+    },
+  },
+  {
+    id: 'schedule-run-history',
+    date: '2026-10-19',
+    tags: ['web', 'agents'],
+    version: 'v0.22.0',
+    title: {
+      en: 'Every run of a scheduled task',
+      zh: '定时任务的每次运行',
+      ja: '定期タスクの実行履歴',
+    },
+    summary: {
+      en: 'Scheduled-task cards expand to show the session of each run, so you can see what the task actually did last night.',
+      zh: '定时任务卡片展开能看到每次运行的会话 —— 昨晚它到底干了什么，点开就知道。',
+      ja: '定期タスクのカードを展開すると各実行のセッションが見られます。昨夜タスクが何をしたのか、開けば分かります。',
+    },
+  },
+  {
+    id: 'feishu-cardkit',
+    date: '2026-10-19',
+    tags: ['channels'],
+    version: 'v0.22.0',
+    title: {
+      en: 'Feishu replies stream as cards',
+      zh: '飞书流式卡片回复',
+      ja: 'Feishu のカードストリーミング返信',
+    },
+    summary: {
+      en: 'Feishu replies move to JSON 2.0 Markdown card components, streaming through CardKit.',
+      zh: '飞书回复改用 JSON 2.0 Markdown 卡片组件，流式输出走 CardKit。',
+      ja: 'Feishu の返信は JSON 2.0 Markdown カードコンポーネントに移行し、CardKit 経由でストリーミングされます。',
+    },
+  },
+  {
+    id: 'batch-sessions',
+    date: '2026-10-19',
+    tags: ['web'],
+    version: 'v0.22.0',
+    title: {
+      en: 'Clean up sessions in batches',
+      zh: '批量清理会话',
+      ja: 'セッションの一括整理',
+    },
+    summary: {
+      en: 'The session menu supports multi-select and batch delete.',
+      zh: '会话菜单支持多选与批量删除。',
+      ja: 'セッションメニューが複数選択と一括削除に対応しました。',
+    },
+  },
+  {
+    id: 'im-new-agent',
+    date: '2026-10-19',
+    tags: ['channels'],
+    version: 'v0.22.0',
+    title: {
+      en: '/new picks an agent by name',
+      zh: '/new 按名字指定 Agent',
+      ja: '/new で名前からエージェントを指定',
+    },
+    summary: {
+      en: 'In IM channels, /new can name the agent the fresh session should use.',
+      zh: '在 IM 渠道里，/new 可以直接写上新会话要用的 Agent 名字。',
+      ja: 'IM チャンネルの /new で、新しいセッションが使うエージェントを名前で指定できます。',
+    },
+  },
+
+  // --- 2026-10-05 · v0.21.0 ----------------------------------------------
+  {
+    id: 'otel-tracing',
     date: '2026-10-05',
-    tags: ['agents', 'models', 'workspace'],
+    tags: ['workspace'],
     version: 'v0.21.0',
     title: {
-      en: 'Tracing, budgets and runs that survive restarts',
-      zh: '链路追踪、执行预算与可恢复的运行',
-      ja: 'トレーシング、実行予算、再起動に耐える実行',
+      en: 'Tracing, from turn to tool call',
+      zh: '从 turn 到工具调用的链路追踪',
+      ja: 'ターンからツール呼び出しまでのトレーシング',
     },
     summary: {
-      en: 'Operations work: OpenTelemetry tracing, configurable execution budgets, and sessions that resume after a graceful shutdown.',
-      zh: '一版运维向的更新：OpenTelemetry 链路追踪、可配置的执行预算，以及优雅停机后能续跑的会话。',
-      ja: '運用面のアップデート：OpenTelemetry トレーシング、設定可能な実行予算、グレースフルシャットダウン後に再開するセッション。',
+      en: 'OpenTelemetry tracing spans every turn, model call and tool call, with HTTP metrics and Go runtime stats alongside. Off by default.',
+      zh: 'OpenTelemetry 链路覆盖每个 turn、模型调用与工具调用，并配套 HTTP 指标与 Go 运行时指标。默认关闭。',
+      ja: 'OpenTelemetry トレースがすべてのターン・モデル呼び出し・ツール呼び出しをカバー。HTTP メトリクスと Go ランタイム統計も。デフォルトはオフです。',
     },
-    highlights: [
-      {
-        en: 'OpenTelemetry tracing across turns, model calls and tool calls (off by default).',
-        zh: '为 turn、模型调用与工具调用加上 OpenTelemetry 链路（默认关闭）。',
-        ja: 'ターン・モデル呼び出し・ツール呼び出しに OpenTelemetry トレースを追加（デフォルトはオフ）。',
-      },
-      {
-        en: 'Custom memory models, with memory usage recorded.',
-        zh: '支持自定义记忆模型，并记录记忆用量。',
-        ja: 'カスタムメモリーモデルに対応し、メモリー使用量を記録。',
-      },
-      {
-        en: 'Codex quota and reset time shown for ChatGPT accounts; OpenCode joins as a provider.',
-        zh: '显示 ChatGPT 账户的 Codex 额度与重置时间；新增 OpenCode Provider。',
-        ja: 'ChatGPT アカウントの Codex 残量とリセット時刻を表示。OpenCode プロバイダーを追加。',
-      },
-      {
-        en: 'QQ direct messages stream through the official stream_messages API.',
-        zh: 'QQ 单聊接入官方流式消息接口。',
-        ja: 'QQ の DM が公式ストリーミング API に対応。',
-      },
-      {
-        en: 'Browse and pick remote folders when creating a Folder.',
-        zh: '新建 Folder 时可浏览并选择远程设备目录。',
-        ja: 'フォルダー作成時にリモートデバイスのディレクトリを参照して選択可能。',
-      },
-    ],
   },
   {
-    id: 'apps-and-voice',
-    date: '2026-09-15',
-    tags: ['workspace', 'desktop', 'agents'],
-    version: 'v0.20.0',
+    id: 'execution-budgets',
+    date: '2026-10-05',
+    tags: ['agents'],
+    version: 'v0.21.0',
     title: {
-      en: 'Apps, voice input and desktop auto-update',
-      zh: '应用（Apps）、语音输入与桌面端自动更新',
-      ja: 'アプリ、音声入力、デスクトップ自動アップデート',
+      en: 'Execution budgets',
+      zh: '执行预算',
+      ja: '実行予算',
     },
     summary: {
-      en: 'Supermarket resources become one App model you can install from the chat sidebar, the composer learns to listen, and the desktop app updates itself.',
-      zh: 'Supermarket 资源统一为「应用」模型，聊天侧栏即可安装；输入框学会了听写；桌面应用会自己更新了。',
-      ja: 'Supermarket のリソースがひとつのアプリモデルに統合され、チャットのサイドバーからインストール可能に。入力欄は音声を聞き取り、デスクトップアプリは自動で更新されます。',
+      en: 'Set configurable budgets on agent runs, so a loop that got carried away stops before your bill does.',
+      zh: '可以给 Agent 的运行设预算 —— 失控的循环会先于账单停下来。',
+      ja: 'エージェントの実行に予算を設定可能。暴走したループは請求額より先に止まります。',
     },
-    highlights: [
-      {
-        en: 'Connectors, MCP servers and skills unified as Apps, installable from the sidebar, with authorization at install time.',
-        zh: '连接器、MCP 与技能统一为「应用」，侧栏直接安装，安装时完成授权。',
-        ja: 'コネクタ・MCP・スキルがアプリとして統合。サイドバーからインストールでき、インストール時に認可。',
-      },
-      {
-        en: 'Agent credentials move into an encrypted store; Codex gains a direct runtime.',
-        zh: 'Agent 凭据改存加密存储；Codex 增加直连运行时。',
-        ja: 'エージェントの資格情報は暗号化ストアへ。Codex に直接ランタイムを追加。',
-      },
-      {
-        en: 'Voice input with Qwen ASR transcription, replacing the composer line in place.',
-        zh: '语音输入接入 Qwen ASR 转写，就地替换输入行。',
-        ja: 'Qwen ASR による音声入力。入力行をその場で置き換え。',
-      },
-      {
-        en: 'Steer a running session or queue a follow-up without interrupting it.',
-        zh: '运行中的会话可以实时引导（steer），也可以排队追加消息而不打断它。',
-        ja: '実行中のセッションをリアルタイムで誘導したり、中断せずにフォローアップをキューに入れたり。',
-      },
-      {
-        en: 'Desktop updates itself in the background; Telegram animated stickers become visible to models.',
-        zh: '桌面端后台自动更新；Telegram 动画贴纸对模型可见了。',
-        ja: 'デスクトップはバックグラウンドで自動更新。Telegram のアニメーションステッカーがモデルから見えるように。',
-      },
-    ],
   },
+  {
+    id: 'graceful-resume',
+    date: '2026-10-05',
+    tags: ['agents'],
+    version: 'v0.21.0',
+    title: {
+      en: 'Runs survive restarts',
+      zh: '重启不丢运行',
+      ja: '再起動に耐える実行',
+    },
+    summary: {
+      en: 'Interrupted sessions resume after a graceful shutdown — a server upgrade no longer kills the work in flight.',
+      zh: '优雅停机后，被打断的会话可以续跑 —— 服务器升级不再弄丢手头的活。',
+      ja: 'グレースフルシャットダウン後に中断されたセッションが再開。サーバーのアップグレードで進行中の作業が失われることはありません。',
+    },
+  },
+  {
+    id: 'custom-memory-models',
+    date: '2026-10-05',
+    tags: ['models', 'agents'],
+    version: 'v0.21.0',
+    title: {
+      en: 'Pick the model that writes memory',
+      zh: '自定义记忆模型',
+      ja: 'メモリー用モデルの選択',
+    },
+    summary: {
+      en: 'Choose which model forms long-term memory, and see memory usage recorded like any other usage.',
+      zh: '长期记忆用哪个模型生成由你选，记忆的用量也像其他用量一样被记录。',
+      ja: '長期メモリーを生成するモデルを選べるようになり、メモリーの使用量も他と同様に記録されます。',
+    },
+  },
+  {
+    id: 'codex-quota',
+    date: '2026-10-05',
+    tags: ['models'],
+    version: 'v0.21.0',
+    title: {
+      en: 'Codex quota at a glance',
+      zh: 'Codex 额度一目了然',
+      ja: 'Codex の残り枠をひと目で',
+    },
+    summary: {
+      en: 'ChatGPT accounts show their Codex quota and when it resets.',
+      zh: 'ChatGPT 账户显示 Codex 额度与重置时间。',
+      ja: 'ChatGPT アカウントに Codex の残量とリセット時刻が表示されます。',
+    },
+  },
+  {
+    id: 'opencode-provider',
+    date: '2026-10-05',
+    tags: ['models'],
+    version: 'v0.21.0',
+    title: {
+      en: 'OpenCode as a provider',
+      zh: '支持 OpenCode Provider',
+      ja: 'OpenCode プロバイダー対応',
+    },
+    summary: {
+      en: 'OpenCode Go models join the provider lineup, and new models can declare which reasoning efforts they support.',
+      zh: 'OpenCode Go 模型加入服务商阵容；添加模型时可以声明它支持哪些推理强度。',
+      ja: 'OpenCode Go モデルがプロバイダーに加わり、モデル追加時に対応する推論強度を宣言できます。',
+    },
+  },
+  {
+    id: 'qq-streaming',
+    date: '2026-10-05',
+    tags: ['channels'],
+    version: 'v0.21.0',
+    title: {
+      en: 'QQ streams officially',
+      zh: 'QQ 官方流式消息',
+      ja: 'QQ の公式ストリーミング',
+    },
+    summary: {
+      en: 'QQ direct messages stream through the official stream_messages API instead of edit tricks.',
+      zh: 'QQ 单聊改走官方 stream_messages 接口做流式输出，不再靠编辑消息模拟。',
+      ja: 'QQ の DM は編集によるトリックではなく、公式の stream_messages API でストリーミングされます。',
+    },
+  },
+  {
+    id: 'remote-folder-browse',
+    date: '2026-10-05',
+    tags: ['workspace'],
+    version: 'v0.21.0',
+    title: {
+      en: 'Browse remote folders',
+      zh: '浏览远程目录',
+      ja: 'リモートフォルダーの参照',
+    },
+    summary: {
+      en: 'Creating a Folder lets you browse the remote device and pick a directory, instead of typing a path from memory.',
+      zh: '新建 Folder 时可以直接浏览远程设备选目录，不用凭记忆手敲路径。',
+      ja: 'フォルダー作成時にリモートデバイスを参照してディレクトリを選択。記憶を頼りにパスを打つ必要はありません。',
+    },
+  },
+
+  // --- 2026-09-15 · v0.20.0 ----------------------------------------------
+  {
+    id: 'everything-is-an-app',
+    date: '2026-09-15',
+    tags: ['workspace'],
+    version: 'v0.20.0',
+    title: {
+      en: 'Everything is an App',
+      zh: '一切皆应用（App）',
+      ja: 'すべてがアプリに',
+    },
+    summary: {
+      en: 'Connectors, MCP servers and skills unify into one App model. Install them from the chat sidebar, and authorize them right at install time.',
+      zh: '连接器、MCP 与技能统一为「应用」模型：聊天侧栏直接安装，安装时顺手完成授权。',
+      ja: 'コネクタ・MCP・スキルがひとつのアプリモデルに統合。チャットのサイドバーからインストールでき、その場で認可も完了します。',
+    },
+  },
+  {
+    id: 'voice-input',
+    date: '2026-09-15',
+    tags: ['web'],
+    version: 'v0.20.0',
+    title: {
+      en: 'Talk to the composer',
+      zh: '对着输入框说话',
+      ja: '音声でメッセージ入力',
+    },
+    summary: {
+      en: 'Voice input lands with Qwen ASR transcription — the recording bar replaces the composer line in place.',
+      zh: '语音输入上线，转写走 Qwen ASR —— 录音条就地替换输入行。',
+      ja: 'Qwen ASR の文字起こしによる音声入力が登場。録音バーが入力行をその場で置き換えます。',
+    },
+  },
+  {
+    id: 'desktop-auto-update',
+    date: '2026-09-15',
+    tags: ['desktop'],
+    version: 'v0.20.0',
+    title: {
+      en: 'The desktop updates itself',
+      zh: '桌面端自动更新',
+      ja: 'デスクトップの自動アップデート',
+    },
+    summary: {
+      en: 'The desktop app updates in the background, with an update entry in the sidebar when a new version is ready.',
+      zh: '桌面应用在后台自动更新，新版本就绪时侧栏出现更新入口。',
+      ja: 'デスクトップアプリはバックグラウンドで更新され、新バージョンの準備ができるとサイドバーに更新の入口が現れます。',
+    },
+  },
+  {
+    id: 'steer-and-queue',
+    date: '2026-09-15',
+    tags: ['agents'],
+    version: 'v0.20.0',
+    title: {
+      en: 'Steer a running session',
+      zh: '实时引导运行中的会话',
+      ja: '実行中のセッションを誘導',
+    },
+    summary: {
+      en: 'Send live steering input to a session that is already working, or queue a follow-up that runs the moment it finishes — no interrupting either way.',
+      zh: '给正在干活的会话发实时引导，或排队一条等它干完就接着跑的追加消息 —— 两种都不打断它。',
+      ja: '作業中のセッションにリアルタイムの誘導を送るか、完了した瞬間に走るフォローアップをキューに。どちらも中断しません。',
+    },
+  },
+  {
+    id: 'encrypted-credentials',
+    date: '2026-09-15',
+    tags: ['agents'],
+    version: 'v0.20.0',
+    title: {
+      en: 'An encrypted credential store',
+      zh: '加密的凭据存储',
+      ja: '暗号化された資格情報ストア',
+    },
+    summary: {
+      en: 'Agent credentials persist in an encrypted store instead of plain files.',
+      zh: 'Agent 的凭据改存加密存储，而不是明文文件。',
+      ja: 'エージェントの資格情報は平文ファイルではなく、暗号化ストアに保存されます。',
+    },
+  },
+  {
+    id: 'codex-direct-runtime',
+    date: '2026-09-15',
+    tags: ['agents'],
+    version: 'v0.20.0',
+    title: {
+      en: 'A direct Codex runtime',
+      zh: 'Codex 直连运行时',
+      ja: 'Codex 直接ランタイム',
+    },
+    summary: {
+      en: 'Codex gains a direct runtime, skipping the ACP bridge for a tighter integration.',
+      zh: 'Codex 增加直连运行时，绕开 ACP 桥接，集成更紧密。',
+      ja: 'Codex に直接ランタイムが追加。ACP ブリッジを介さない、より密な統合です。',
+    },
+  },
+  {
+    id: 'stickers-visible',
+    date: '2026-09-15',
+    tags: ['channels'],
+    version: 'v0.20.0',
+    title: {
+      en: 'Stickers your model can see',
+      zh: '模型看得见的贴纸',
+      ja: 'モデルが見えるステッカー',
+    },
+    summary: {
+      en: 'Telegram animated stickers render in a WASM sandbox, so the model actually sees what the sticker shows.',
+      zh: 'Telegram 动画贴纸经 WASM 沙箱渲染，模型真的能看到贴纸画的是什么。',
+      ja: 'Telegram のアニメーションステッカーが WASM サンドボックスでレンダリングされ、モデルがステッカーの内容を実際に見られます。',
+    },
+  },
+  {
+    id: 'instant-reopen',
+    date: '2026-09-15',
+    tags: ['web'],
+    version: 'v0.20.0',
+    title: {
+      en: 'Sessions reopen instantly',
+      zh: '会话秒开',
+      ja: 'セッションが一瞬で開く',
+    },
+    summary: {
+      en: 'Revisiting a session shows the cached conversation immediately when nothing changed — no spinner for something you just read.',
+      zh: '重访会话时，内容没变就直接展示缓存 —— 刚读过的东西不用再等圈圈。',
+      ja: 'セッションの再訪時、変更がなければキャッシュされた会話を即座に表示。読んだばかりの内容にスピナーは出ません。',
+    },
+  },
+
+  // --- 2026-09-11 · Memoh Cloud ------------------------------------------
   {
     id: 'memoh-cloud',
     date: '2026-09-11',
@@ -370,136 +769,352 @@ const entries: readonly ChangelogEntrySource[] = [
       ja: 'Memoh Cloud が登場：デスクトップ・ファイルシステム・ネットワークを備えた、エージェントのためのホスト型コンピューター。ノート PC を閉じても常時稼働。月額 5 ドルから。',
     },
   },
+
+  // --- 2026-08-30 · v0.19.0 ----------------------------------------------
   {
     id: 'bot-agents',
     date: '2026-08-30',
-    tags: ['agents', 'web'],
+    tags: ['agents'],
     version: 'v0.19.0',
     title: {
-      en: 'Configurable bot agents',
-      zh: '可配置的 Bot Agent',
-      ja: '設定可能な Bot エージェント',
+      en: 'Agents, configured per bot',
+      zh: '按 Bot 配置 Agent',
+      ja: 'Bot ごとのエージェント設定',
     },
     summary: {
-      en: 'Each bot can carry its own set of agents, and the chat UI gets sharper about what is doing the work.',
-      zh: '每个 Bot 可以带上自己的一组 Agent，聊天界面也更清楚地标出活是谁干的。',
-      ja: '各 Bot が独自のエージェント群を持てるようになり、チャット UI では誰が作業しているかが明確になります。',
+      en: 'Each bot carries its own configurable set of agents, instead of one global lineup.',
+      zh: '每个 Bot 带上自己可配置的一组 Agent，而不是全局一套。',
+      ja: '各 Bot がグローバル共通ではなく、独自に設定できるエージェント群を持ちます。',
     },
-    highlights: [
-      {
-        en: 'Connector tool calls marked with their connector logo.',
-        zh: '连接器的工具调用标上了来源 logo。',
-        ja: 'コネクタのツール呼び出しにコネクタのロゴを表示。',
-      },
-      {
-        en: 'Drag-and-drop file upload for workspace files and chat.',
-        zh: '工作区文件与聊天支持拖拽上传。',
-        ja: 'ワークスペースのファイルとチャットでドラッグ＆ドロップのアップロードに対応。',
-      },
-      {
-        en: 'Instant stream catch-up when you return to a tab.',
-        zh: '切回标签页时，流式输出瞬间追帧到位。',
-        ja: 'タブに戻った瞬間、ストリーミング出力が即座に追いつきます。',
-      },
-    ],
   },
   {
-    id: 'computer-access-and-mobile',
+    id: 'connector-logos',
+    date: '2026-08-30',
+    tags: ['web'],
+    version: 'v0.19.0',
+    title: {
+      en: 'Tool calls wear their logo',
+      zh: '工具调用标上来源 logo',
+      ja: 'ツール呼び出しにロゴを表示',
+    },
+    summary: {
+      en: 'Connector tool calls are marked with the connector’s logo, so you can see at a glance which service the agent just touched.',
+      zh: '连接器的工具调用标上了连接器 logo —— Agent 刚碰了哪个服务，一眼看清。',
+      ja: 'コネクタのツール呼び出しにコネクタのロゴが付き、エージェントがどのサービスに触れたかひと目で分かります。',
+    },
+  },
+  {
+    id: 'drag-and-drop',
+    date: '2026-08-30',
+    tags: ['web'],
+    version: 'v0.19.0',
+    title: {
+      en: 'Drag files in',
+      zh: '拖拽上传',
+      ja: 'ドラッグ＆ドロップでアップロード',
+    },
+    summary: {
+      en: 'Drop files onto the chat or the workspace file tree to upload them.',
+      zh: '把文件拖进聊天或工作区文件树就能上传。',
+      ja: 'チャットやワークスペースのファイルツリーにファイルをドロップするだけでアップロードできます。',
+    },
+  },
+  {
+    id: 'stream-catch-up',
+    date: '2026-08-30',
+    tags: ['web'],
+    version: 'v0.19.0',
+    title: {
+      en: 'Instant catch-up on tab return',
+      zh: '切回标签页瞬间追帧',
+      ja: 'タブに戻った瞬間に追いつく',
+    },
+    summary: {
+      en: 'Come back to a tab and the stream catches up instantly, instead of replaying what you missed.',
+      zh: '切回标签页时流式输出瞬间追到最新，而不是慢慢重放你错过的部分。',
+      ja: 'タブに戻るとストリームが即座に最新へ。見逃した分をゆっくり再生し直すことはありません。',
+    },
+  },
+
+  // --- 2026-08-17 · v0.18.0 ----------------------------------------------
+  {
+    id: 'computer-access',
     date: '2026-08-17',
-    tags: ['workspace', 'web', 'agents'],
+    tags: ['workspace'],
     version: 'v0.18.0',
     title: {
-      en: 'Computer access, a mobile shell and live subagents',
-      zh: 'Computer Access、移动端与可旁观的子代理',
-      ja: 'コンピューターアクセス、モバイルシェル、ライブサブエージェント',
+      en: 'Continue on your computer',
+      zh: '在你的电脑上继续',
+      ja: 'あなたのコンピューターで続行',
     },
     summary: {
-      en: 'Agents can continue work on your computers, Memoh works properly on a phone, and subagent sessions become live — you can watch them and talk to them.',
-      zh: 'Agent 可以接着在你的电脑上干活，手机上也能好好用 Memoh 了；子代理会话变成实时的 —— 可以旁观，也可以直接对话。',
-      ja: 'エージェントがあなたのコンピューターで作業を続けられるようになり、Memoh はスマートフォンでも快適に。サブエージェントのセッションはライブになり、観察も対話もできます。',
+      en: 'Computer Access arrives with a Continue-on picker: hand the task to one of your own machines and the agent keeps working there.',
+      zh: 'Computer Access 上线，配 Continue-on 选择器：把任务交给你自己的某台电脑，Agent 在那儿接着干。',
+      ja: 'Continue-on セレクター付きのコンピューターアクセスが登場。タスクを自分のマシンに渡せば、エージェントはそこで作業を続けます。',
     },
-    highlights: [
-      {
-        en: 'Computer Access with a Continue-on picker: hand a task to one of your machines.',
-        zh: 'Computer Access 配 Continue-on 选择器：把任务交给你的某台电脑接着做。',
-        ja: 'Continue-on セレクター付きコンピューターアクセス：タスクを自分のマシンに引き継ぎ。',
-      },
-      {
-        en: 'A real mobile shell: route depth, stacked settings, touch affordances.',
-        zh: '真正的移动端壳层：路由层级、堆叠式设置与触控交互。',
-        ja: '本格的なモバイルシェル：ルート階層、スタック式設定、タッチ操作。',
-      },
-      {
-        en: 'Live subagent sessions with incremental persistence and direct chat.',
-        zh: '子代理会话实时持久化，可直接与其对话。',
-        ja: 'サブエージェントセッションの増分永続化と直接チャット。',
-      },
-      {
-        en: 'Per-schedule execution parameters and per-bot working directories.',
-        zh: '每个定时任务可单独配置执行参数；每个 Bot 有自己的工作目录。',
-        ja: 'スケジュールごとの実行パラメータと、Bot ごとの作業ディレクトリ。',
-      },
-      {
-        en: 'Settings autosave everywhere; PDFs route natively to file-capable models; the desktop is on by default for new bots.',
-        zh: '设置全面自动保存；PDF 原生交给支持文件输入的模型；新 Bot 默认启用桌面。',
-        ja: '設定はどこでも自動保存。PDF はファイル入力対応モデルへネイティブにルーティング。新しい Bot ではデスクトップがデフォルトで有効。',
-      },
-    ],
   },
   {
-    id: 'split-chats-remote-computers',
-    date: '2026-07-29',
-    tags: ['web', 'agents', 'models'],
-    version: 'v0.17.0',
+    id: 'mobile-shell',
+    date: '2026-08-17',
+    tags: ['web'],
+    version: 'v0.18.0',
     title: {
-      en: 'Side-by-side chats and remote computers',
-      zh: '并排会话与远程电脑',
-      ja: '並列チャットとリモートコンピューター',
+      en: 'Memoh on your phone',
+      zh: '手机上的 Memoh',
+      ja: 'スマートフォンでの Memoh',
     },
     summary: {
-      en: 'Run several chat panels at once, and let agents reach computers beyond their container.',
-      zh: '同时开多个聊天面板；Agent 也能触达容器之外的电脑了。',
-      ja: '複数のチャットパネルを同時に開き、エージェントはコンテナの外のコンピューターにも手が届くように。',
+      en: 'A real mobile shell: a route-depth navigation model, stacked settings pages and touch-sized controls.',
+      zh: '真正的移动端壳层：按路由层级的导航模型、堆叠式设置页和为触控准备的控件。',
+      ja: '本格的なモバイルシェル：ルート階層のナビゲーション、スタック式設定ページ、タッチ向けのコントロール。',
     },
-    highlights: [
-      {
-        en: 'Concurrent chat session panels in one window.',
-        zh: '一个窗口里并排多个会话面板。',
-        ja: 'ひとつのウィンドウで複数のセッションパネルを並列表示。',
-      },
-      {
-        en: 'Remote runtime: host-level access to other computers.',
-        zh: '远程运行时：主机级接入其他电脑。',
-        ja: 'リモートランタイム：ホストレベルで他のコンピューターへアクセス。',
-      },
-      {
-        en: 'OpenAI Codex device authorization and GitHub Copilot on shared OAuth, both with managed model catalogs.',
-        zh: 'OpenAI Codex 设备授权与 GitHub Copilot 共享 OAuth，模型目录统一托管。',
-        ja: 'OpenAI Codex のデバイス認可と GitHub Copilot の共有 OAuth。モデルカタログはマネージド。',
-      },
-      {
-        en: 'ask_user questions adapt to every channel; approvals, command results and errors unify into a composer dock.',
-        zh: 'ask_user 提问适配所有渠道；审批、命令结果与报错统一进输入框 dock。',
-        ja: 'ask_user の質問が全チャンネルに適応。承認・コマンド結果・エラーはコンポーザードックに統合。',
-      },
-    ],
   },
+  {
+    id: 'live-subagents',
+    date: '2026-08-17',
+    tags: ['agents'],
+    version: 'v0.18.0',
+    title: {
+      en: 'Subagents go live',
+      zh: '子代理实时可见',
+      ja: 'サブエージェントがライブに',
+    },
+    summary: {
+      en: 'Subagent sessions persist incrementally and stream in real time — watch one work, or open it and talk to it directly.',
+      zh: '子代理会话增量持久化、实时流式呈现 —— 可以旁观它干活，也可以点开直接和它说话。',
+      ja: 'サブエージェントのセッションが増分永続化され、リアルタイムにストリーミング。作業を眺めることも、開いて直接話すこともできます。',
+    },
+  },
+  {
+    id: 'per-schedule-params',
+    date: '2026-08-17',
+    tags: ['agents'],
+    version: 'v0.18.0',
+    title: {
+      en: 'Schedules with their own settings',
+      zh: '定时任务各有各的设置',
+      ja: 'スケジュールごとの設定',
+    },
+    summary: {
+      en: 'Each scheduled task picks its own session, model or agent, reasoning effort and working directory.',
+      zh: '每个定时任务都能单独选会话、模型或 Agent、推理强度和工作目录。',
+      ja: '各定期タスクが独自にセッション、モデルまたはエージェント、推論強度、作業ディレクトリを選べます。',
+    },
+  },
+  {
+    id: 'per-bot-workdirs',
+    date: '2026-08-17',
+    tags: ['workspace'],
+    version: 'v0.18.0',
+    title: {
+      en: 'Per-bot working directories',
+      zh: '每个 Bot 自己的工作目录',
+      ja: 'Bot ごとの作業ディレクトリ',
+    },
+    summary: {
+      en: 'Bots get their own working directories, with sessions bound immutably to the directory they started in.',
+      zh: 'Bot 有了自己的工作目录，会话与它开始时的目录绑定不变。',
+      ja: 'Bot が独自の作業ディレクトリを持ち、セッションは開始時のディレクトリに不変に束縛されます。',
+    },
+  },
+  {
+    id: 'settings-autosave',
+    date: '2026-08-17',
+    tags: ['web'],
+    version: 'v0.18.0',
+    title: {
+      en: 'Settings save themselves',
+      zh: '设置自动保存',
+      ja: '設定の自動保存',
+    },
+    summary: {
+      en: 'Settings surfaces autosave as you change them — the manual save buttons are gone.',
+      zh: '设置页改了就存，手动保存按钮退休了。',
+      ja: '設定は変更するそばから自動保存。手動の保存ボタンは引退しました。',
+    },
+  },
+  {
+    id: 'native-pdfs',
+    date: '2026-08-17',
+    tags: ['models'],
+    version: 'v0.18.0',
+    title: {
+      en: 'PDFs go to the model natively',
+      zh: 'PDF 原生交给模型',
+      ja: 'PDF をモデルへネイティブに',
+    },
+    summary: {
+      en: 'PDF attachments route natively to models with file input, so the model reads the document itself rather than an extraction.',
+      zh: 'PDF 附件原生路由给支持文件输入的模型 —— 模型读的是文档本身，不是抽取出来的残影。',
+      ja: 'PDF 添付はファイル入力対応モデルへネイティブにルーティング。モデルは抽出物ではなく文書そのものを読みます。',
+    },
+  },
+  {
+    id: 'zero-config-compaction',
+    date: '2026-08-17',
+    tags: ['agents'],
+    version: 'v0.18.0',
+    title: {
+      en: 'Compaction with zero config',
+      zh: '零配置的上下文压缩',
+      ja: 'ゼロ設定のコンテキスト圧縮',
+    },
+    summary: {
+      en: 'Context compaction works dependably out of the box; the manual knobs fold into one model-relative controller.',
+      zh: '上下文压缩开箱即用、表现可靠；手动参数收敛成一个随模型自适应的控制器。',
+      ja: 'コンテキスト圧縮は設定なしで確実に動作。手動の調整項目はモデル相対のコントローラーひとつに集約されました。',
+    },
+  },
+  {
+    id: 'registry-skills',
+    date: '2026-08-17',
+    tags: ['workspace'],
+    version: 'v0.18.0',
+    title: {
+      en: 'Skill packages from the Registry',
+      zh: '来自 Registry 的技能包',
+      ja: 'レジストリのスキルパッケージ',
+    },
+    summary: {
+      en: 'Install and manage Registry skill packages straight from the Supermarket.',
+      zh: '在 Supermarket 里直接安装和管理 Registry 技能包。',
+      ja: 'Supermarket からレジストリのスキルパッケージを直接インストール・管理できます。',
+    },
+  },
+  {
+    id: 'desktop-by-default',
+    date: '2026-08-17',
+    tags: ['workspace'],
+    version: 'v0.18.0',
+    title: {
+      en: 'A desktop for every new bot',
+      zh: '新 Bot 默认带桌面',
+      ja: '新しい Bot にデフォルトでデスクトップ',
+    },
+    summary: {
+      en: 'New bots come with their workspace desktop enabled by default.',
+      zh: '新创建的 Bot 默认启用工作区桌面。',
+      ja: '新規作成の Bot はワークスペースのデスクトップがデフォルトで有効です。',
+    },
+  },
+
+  // --- 2026-07-29 · v0.17.0 ----------------------------------------------
+  {
+    id: 'side-by-side-chats',
+    date: '2026-07-29',
+    tags: ['web'],
+    version: 'v0.17.0',
+    title: {
+      en: 'Chats, side by side',
+      zh: '并排开聊',
+      ja: 'チャットを並べて表示',
+    },
+    summary: {
+      en: 'Run several chat session panels at once in one window.',
+      zh: '一个窗口里同时开多个会话面板。',
+      ja: 'ひとつのウィンドウで複数のチャットパネルを同時に開けます。',
+    },
+  },
+  {
+    id: 'remote-computers',
+    date: '2026-07-29',
+    tags: ['workspace'],
+    version: 'v0.17.0',
+    title: {
+      en: 'Reach computers beyond the container',
+      zh: '触达容器之外的电脑',
+      ja: 'コンテナの外のコンピューターへ',
+    },
+    summary: {
+      en: 'The remote runtime gives agents host-level access to other computers, with per-request execution targets.',
+      zh: '远程运行时让 Agent 能主机级接入其他电脑，每次请求都可指定执行目标。',
+      ja: 'リモートランタイムにより、エージェントが他のコンピューターへホストレベルでアクセス。リクエストごとに実行先を指定できます。',
+    },
+  },
+  {
+    id: 'codex-copilot-oauth',
+    date: '2026-07-29',
+    tags: ['models'],
+    version: 'v0.17.0',
+    title: {
+      en: 'Codex and Copilot, signed in properly',
+      zh: 'Codex 与 Copilot 正经登录',
+      ja: 'Codex と Copilot の正式サインイン',
+    },
+    summary: {
+      en: 'OpenAI Codex gets device authorization and GitHub Copilot shares the same OAuth flow, both with managed model catalogs.',
+      zh: 'OpenAI Codex 支持设备授权，GitHub Copilot 共用同一套 OAuth 流程，模型目录统一托管。',
+      ja: 'OpenAI Codex がデバイス認可に対応し、GitHub Copilot も同じ OAuth フローを共有。モデルカタログはどちらもマネージドです。',
+    },
+  },
+  {
+    id: 'ask-user-everywhere',
+    date: '2026-07-29',
+    tags: ['channels'],
+    version: 'v0.17.0',
+    title: {
+      en: 'Questions that fit every channel',
+      zh: '在哪个渠道都能提问',
+      ja: 'どのチャンネルでも質問できる',
+    },
+    summary: {
+      en: 'When an agent needs your decision, the ask_user interaction adapts to whatever channel you are on — web, Telegram or anywhere else.',
+      zh: 'Agent 需要你拿主意时，ask_user 交互会适配你所在的渠道 —— 网页、Telegram，哪儿都行。',
+      ja: 'エージェントがあなたの判断を必要とするとき、ask_user の対話は Web でも Telegram でも、いるチャンネルに合わせて表示されます。',
+    },
+  },
+  {
+    id: 'composer-dock',
+    date: '2026-07-29',
+    tags: ['web'],
+    version: 'v0.17.0',
+    title: {
+      en: 'The composer dock',
+      zh: '输入框 Dock',
+      ja: 'コンポーザードック',
+    },
+    summary: {
+      en: 'Approvals, command results and errors unify into one dock above the composer, instead of scattering across the page.',
+      zh: '审批、命令结果与报错统一收进输入框上方的 dock，不再散落在页面各处。',
+      ja: '承認・コマンド結果・エラーが入力欄上のドックに統合され、ページのあちこちに散らばらなくなりました。',
+    },
+  },
+
+  // --- 2026-07-11 · v0.16.0 ----------------------------------------------
   {
     id: 'desktop-remote-server',
     date: '2026-07-11',
-    tags: ['desktop', 'web'],
+    tags: ['desktop'],
     version: 'v0.16.0',
     title: {
-      en: 'Point the desktop app at any server',
-      zh: '桌面应用可连接远程服务器',
-      ja: 'デスクトップアプリから任意のサーバーへ接続',
+      en: 'Point the desktop at any server',
+      zh: '桌面端连接任意服务器',
+      ja: 'デスクトップから任意のサーバーへ',
     },
     summary: {
-      en: 'The desktop app connects to remote Memoh servers, and signing in gets a new look.',
-      zh: '桌面应用可以连到远程的 Memoh 服务器；登录界面也换了新装。',
-      ja: 'デスクトップアプリがリモートの Memoh サーバーに接続できるようになり、サインイン画面も一新。',
+      en: 'The desktop app gains a remote server connection flow — run the server wherever you like and bring the app along.',
+      zh: '桌面应用有了远程服务器连接流程 —— 服务器爱放哪放哪，应用跟着你走。',
+      ja: 'デスクトップアプリにリモートサーバー接続フローが追加。サーバーは好きな場所で動かし、アプリを持ち歩けます。',
     },
   },
+  {
+    id: 'new-sign-in',
+    date: '2026-07-11',
+    tags: ['web'],
+    version: 'v0.16.0',
+    title: {
+      en: 'A new sign-in',
+      zh: '新的登录界面',
+      ja: '新しいサインイン画面',
+    },
+    summary: {
+      en: 'Signing in gets a bare form with an animated dot matrix behind it, ported from the SaaS login language.',
+      zh: '登录页换新：极简表单配动态点阵背景，与 SaaS 版登录语言对齐。',
+      ja: 'サインインが刷新：SaaS 版のログイン言語から移植した、アニメーションドットマトリクス背景のシンプルなフォームに。',
+    },
+  },
+
+  // --- 2026-07-08 · v0.15.0 ----------------------------------------------
   {
     id: 'fork-edit-retry',
     date: '2026-07-08',
@@ -515,109 +1130,321 @@ const entries: readonly ChangelogEntrySource[] = [
       zh: '会话历史变成 turn 的有向图：分叉线程、编辑消息、重试回答，什么都不会丢。',
       ja: '会話履歴がターンの DAG に：スレッドをフォークし、メッセージを編集し、回答をリトライ。何も失われません。',
     },
-    highlights: [
-      {
-        en: 'Turn DAG history with fork, edit and retry.',
-        zh: 'Turn DAG 历史，支持 Fork、Edit、Retry。',
-        ja: 'フォーク・編集・リトライ対応のターン DAG 履歴。',
-      },
-      {
-        en: 'Hermes ACP agent support and Codex device-code auth.',
-        zh: '支持 Hermes ACP Agent；Codex 设备码登录。',
-        ja: 'Hermes ACP エージェント対応と Codex デバイスコード認証。',
-      },
-      {
-        en: 'Provider templates, group chats as bot members, and a styled macOS DMG installer.',
-        zh: 'Provider 模板、群聊可作为 Bot 访问成员、macOS DMG 安装器美化。',
-        ja: 'プロバイダーテンプレート、グループチャットの Bot メンバー化、macOS DMG インストーラーの刷新。',
-      },
-      {
-        en: 'Python joins the workspace toolkit; slash quick actions become backend-authoritative.',
-        zh: '工作区工具箱加入 Python；斜杠快捷操作改由后端统一下发。',
-        ja: 'ワークスペースツールキットに Python を追加。スラッシュクイックアクションはバックエンド主導に。',
-      },
-    ],
   },
   {
-    id: 'line-and-rich-messages',
-    date: '2026-06-24',
+    id: 'hermes-acp',
+    date: '2026-07-08',
+    tags: ['agents'],
+    version: 'v0.15.0',
+    title: {
+      en: 'Hermes joins over ACP',
+      zh: 'Hermes 经 ACP 加入',
+      ja: 'Hermes が ACP 経由で参加',
+    },
+    summary: {
+      en: 'The Hermes agent runs in Memoh over ACP, and Codex gains device-code sign-in.',
+      zh: 'Hermes Agent 经 ACP 跑进 Memoh；Codex 支持设备码登录。',
+      ja: 'Hermes エージェントが ACP 経由で Memoh 上で動作。Codex はデバイスコードでのサインインに対応。',
+    },
+  },
+  {
+    id: 'provider-templates',
+    date: '2026-07-08',
+    tags: ['models'],
+    version: 'v0.15.0',
+    title: {
+      en: 'Provider templates',
+      zh: 'Provider 模板',
+      ja: 'プロバイダーテンプレート',
+    },
+    summary: {
+      en: 'Add a provider from a template instead of filling in endpoints by hand; Zhipu AI joins as a preset.',
+      zh: '加服务商改为从模板起步，不用手填 endpoint；智谱 AI 加入预设。',
+      ja: 'プロバイダーの追加はテンプレートから。エンドポイントの手入力は不要です。Zhipu AI がプリセットに加わりました。',
+    },
+  },
+  {
+    id: 'group-members',
+    date: '2026-07-08',
+    tags: ['channels'],
+    version: 'v0.15.0',
+    title: {
+      en: 'Group chats as members',
+      zh: '群聊作为访问成员',
+      ja: 'グループチャットをメンバーに',
+    },
+    summary: {
+      en: 'A whole group chat can be granted bot access as a member, instead of linking each person one by one.',
+      zh: '整个群聊可以作为成员获得 Bot 访问权，不用一个人一个人地关联。',
+      ja: 'グループチャット全体をメンバーとして Bot にアクセス許可。ひとりずつリンクする必要はありません。',
+    },
+  },
+  {
+    id: 'styled-dmg',
+    date: '2026-07-08',
+    tags: ['desktop'],
+    version: 'v0.15.0',
+    title: {
+      en: 'A proper macOS installer',
+      zh: '像样的 macOS 安装器',
+      ja: 'ちゃんとした macOS インストーラー',
+    },
+    summary: {
+      en: 'The macOS DMG gets a styled layout with double-click self-install.',
+      zh: 'macOS DMG 有了设计过的布局，双击即可自助安装。',
+      ja: 'macOS の DMG がデザインされたレイアウトになり、ダブルクリックでセルフインストールできます。',
+    },
+  },
+  {
+    id: 'python-toolkit',
+    date: '2026-07-08',
+    tags: ['workspace'],
+    version: 'v0.15.0',
+    title: {
+      en: 'Python in the toolkit',
+      zh: '工具箱里有了 Python',
+      ja: 'ツールキットに Python',
+    },
+    summary: {
+      en: 'The workspace toolkit ships with a Python runtime, so agents can run scripts without setting anything up.',
+      zh: '工作区工具箱自带 Python 运行时，Agent 跑脚本不用再装环境。',
+      ja: 'ワークスペースツールキットに Python ランタイムが同梱。エージェントはセットアップなしでスクリプトを実行できます。',
+    },
+  },
+  {
+    id: 'slash-quick-actions',
+    date: '2026-07-08',
     tags: ['channels', 'web'],
+    version: 'v0.15.0',
+    title: {
+      en: 'Slash quick actions',
+      zh: '斜杠快捷操作',
+      ja: 'スラッシュクイックアクション',
+    },
+    summary: {
+      en: 'Slash quick actions and skill activation become backend-authoritative, so every client offers the same commands.',
+      zh: '斜杠快捷操作与技能激活改由后端统一下发，各端命令保持一致。',
+      ja: 'スラッシュクイックアクションとスキル起動がバックエンド主導になり、どのクライアントでも同じコマンドが使えます。',
+    },
+  },
+
+  // --- 2026-06-24 · v0.14.0 ----------------------------------------------
+  {
+    id: 'line-channel',
+    date: '2026-06-24',
+    tags: ['channels'],
     version: 'v0.14.0',
     title: {
-      en: 'LINE support and richer IM replies',
-      zh: '支持 LINE 与更丰富的 IM 回复',
-      ja: 'LINE 対応とよりリッチな IM 返信',
+      en: 'LINE support',
+      zh: '支持 LINE',
+      ja: 'LINE 対応',
     },
     summary: {
-      en: 'LINE joins the channel lineup, and outbound IM messages learn rich formatting.',
-      zh: 'LINE 加入渠道阵容；发往 IM 的消息支持富格式渲染。',
-      ja: 'チャンネルに LINE が加わり、IM への送信メッセージがリッチなフォーマットに対応。',
+      en: 'LINE joins the channel lineup.',
+      zh: 'LINE 加入渠道阵容。',
+      ja: 'チャンネルのラインナップに LINE が加わりました。',
     },
-    highlights: [
-      {
-        en: 'LINE channel support.',
-        zh: '新增 LINE 渠道。',
-        ja: 'LINE チャンネルに対応。',
-      },
-      {
-        en: 'Video generation providers.',
-        zh: '新增视频生成服务商。',
-        ja: '動画生成プロバイダーを追加。',
-      },
-      {
-        en: 'VS Code-style preview tabs; localhost links from markdown or terminal open in a browser tab.',
-        zh: 'VS Code 式预览标签页；Markdown 和终端里的 localhost 链接直接在浏览器标签中打开。',
-        ja: 'VS Code 風プレビュータブ。Markdown やターミナルの localhost リンクはブラウザタブで開きます。',
-      },
-      {
-        en: 'Active subagents shown in the session info panel.',
-        zh: '会话信息面板显示正在运行的子代理。',
-        ja: 'セッション情報パネルに実行中のサブエージェントを表示。',
-      },
-    ],
   },
   {
-    id: 'japanese-hooks-patch',
-    date: '2026-06-17',
-    tags: ['web', 'agents', 'channels'],
-    version: 'v0.13.0',
+    id: 'rich-im-replies',
+    date: '2026-06-24',
+    tags: ['channels'],
+    version: 'v0.14.0',
     title: {
-      en: 'Japanese UI, bot hooks and apply_patch',
-      zh: '日语界面、Bot Hooks 与 apply_patch',
-      ja: '日本語 UI、Bot フック、apply_patch',
+      en: 'Richer IM replies',
+      zh: '更丰富的 IM 回复',
+      ja: 'よりリッチな IM 返信',
     },
     summary: {
-      en: 'Memoh speaks Japanese, bots gain hooks, and agents get a proper patch tool.',
-      zh: 'Memoh 会说日语了，Bot 有了 hooks，Agent 拿到了正经的补丁工具。',
-      ja: 'Memoh が日本語に対応。Bot にフックが加わり、エージェントに本格的なパッチツールが登場。',
+      en: 'An outbound rich-message renderer formats replies properly on each IM platform instead of sending plain text everywhere.',
+      zh: '出站富消息渲染器按各 IM 平台的格式排版回复，不再一律发纯文本。',
+      ja: '送信用リッチメッセージレンダラーが各 IM プラットフォームに合わせて返信を整形。どこでもプレーンテキスト、は卒業です。',
     },
-    highlights: [
-      {
-        en: 'Japanese locale across the UI.',
-        zh: '全界面日语支持。',
-        ja: 'UI 全体で日本語ロケールに対応。',
-      },
-      {
-        en: 'Bot hooks and an apply_patch tool; semantic memory compaction.',
-        zh: 'Bot hooks 与 apply_patch 工具；语义化记忆压缩。',
-        ja: 'Bot フックと apply_patch ツール、セマンティックなメモリー圧縮。',
-      },
-      {
-        en: 'Web fetch providers, trusted Supermarket plugin bundles with install scripts.',
-        zh: '网页抓取服务商；受信任的 Supermarket 插件包与安装脚本。',
-        ja: 'Web フェッチプロバイダー、インストールスクリプト付きの信頼済み Supermarket プラグインバンドル。',
-      },
-      {
-        en: 'Keyboard-shortcut settings, font preferences, and a conversation minimap on the scroll rail.',
-        zh: '快捷键设置页、字体偏好，以及滚动条上的会话 minimap。',
-        ja: 'キーボードショートカット設定、フォント設定、スクロールレールの会話ミニマップ。',
-      },
-    ],
   },
+  {
+    id: 'video-generation',
+    date: '2026-06-24',
+    tags: ['models'],
+    version: 'v0.14.0',
+    title: {
+      en: 'Video generation',
+      zh: '视频生成',
+      ja: '動画生成',
+    },
+    summary: {
+      en: 'Video generation providers join image generation — agents can now produce clips, not just stills.',
+      zh: '视频生成服务商加入图像生成的行列 —— Agent 不止能出图，还能出片。',
+      ja: '画像生成に続き動画生成プロバイダーが登場。エージェントは静止画だけでなくクリップも作れます。',
+    },
+  },
+  {
+    id: 'preview-tabs',
+    date: '2026-06-24',
+    tags: ['web'],
+    version: 'v0.14.0',
+    title: {
+      en: 'Preview tabs, like your editor',
+      zh: '编辑器同款预览标签页',
+      ja: 'エディター風プレビュータブ',
+    },
+    summary: {
+      en: 'VS Code-style ephemeral preview tabs, and localhost links from Markdown or the terminal open in an in-workspace browser tab.',
+      zh: 'VS Code 式的临时预览标签页；Markdown 和终端里的 localhost 链接直接在工作区内置浏览器标签中打开。',
+      ja: 'VS Code 風の一時プレビュータブ。Markdown やターミナルの localhost リンクはワークスペース内のブラウザタブで開きます。',
+    },
+  },
+  {
+    id: 'subagent-panel',
+    date: '2026-06-24',
+    tags: ['web'],
+    version: 'v0.14.0',
+    title: {
+      en: 'See who is working',
+      zh: '看清谁在干活',
+      ja: '誰が作業中か見える',
+    },
+    summary: {
+      en: 'The session info panel lists the subagents that are currently running.',
+      zh: '会话信息面板列出当前正在运行的子代理。',
+      ja: 'セッション情報パネルに実行中のサブエージェントが一覧表示されます。',
+    },
+  },
+
+  // --- 2026-06-17 · v0.13.0 ----------------------------------------------
+  {
+    id: 'japanese-ui',
+    date: '2026-06-17',
+    tags: ['web'],
+    version: 'v0.13.0',
+    title: {
+      en: 'Memoh speaks Japanese',
+      zh: 'Memoh 会说日语了',
+      ja: 'Memoh が日本語に対応',
+    },
+    summary: {
+      en: 'The whole interface gains a Japanese locale.',
+      zh: '整个界面支持日语。',
+      ja: 'インターフェース全体が日本語ロケールに対応しました。',
+    },
+  },
+  {
+    id: 'bot-hooks',
+    date: '2026-06-17',
+    tags: ['agents'],
+    version: 'v0.13.0',
+    title: {
+      en: 'Bot hooks',
+      zh: 'Bot Hooks',
+      ja: 'Bot フック',
+    },
+    summary: {
+      en: 'Hooks let you run your own logic at points in a bot’s lifecycle.',
+      zh: 'Hooks 让你在 Bot 生命周期的关键点挂上自己的逻辑。',
+      ja: 'フックを使って、Bot のライフサイクルの要所に独自ロジックを差し込めます。',
+    },
+  },
+  {
+    id: 'apply-patch',
+    date: '2026-06-17',
+    tags: ['agents'],
+    version: 'v0.13.0',
+    title: {
+      en: 'A real patch tool',
+      zh: '正经的补丁工具',
+      ja: '本格的なパッチツール',
+    },
+    summary: {
+      en: 'The apply_patch tool lets agents edit files as diffs instead of rewriting them whole.',
+      zh: 'apply_patch 工具让 Agent 以 diff 的方式改文件，而不是整个重写。',
+      ja: 'apply_patch ツールにより、エージェントはファイルを丸ごと書き直すのではなく diff で編集できます。',
+    },
+  },
+  {
+    id: 'semantic-memory-compact',
+    date: '2026-06-17',
+    tags: ['agents'],
+    version: 'v0.13.0',
+    title: {
+      en: 'Semantic memory compaction',
+      zh: '语义化记忆压缩',
+      ja: 'セマンティックなメモリー圧縮',
+    },
+    summary: {
+      en: 'Long-term memory compacts semantically, merging what belongs together instead of trimming by age.',
+      zh: '长期记忆按语义压缩：该合并的合并，而不是单纯按时间裁剪。',
+      ja: '長期メモリーは意味に基づいて圧縮され、古い順に削るのではなく、関連するものを統合します。',
+    },
+  },
+  {
+    id: 'web-fetch-providers',
+    date: '2026-06-17',
+    tags: ['models'],
+    version: 'v0.13.0',
+    title: {
+      en: 'Web fetch providers',
+      zh: '网页抓取服务商',
+      ja: 'Web フェッチプロバイダー',
+    },
+    summary: {
+      en: 'Pluggable web-fetch providers decide how agents read pages, same as search providers do for search.',
+      zh: '可插拔的网页抓取服务商决定 Agent 怎么读网页，就像搜索服务商之于搜索。',
+      ja: 'プラグイン式の Web フェッチプロバイダーが、検索プロバイダーと同様に、エージェントのページ読み取り方法を決めます。',
+    },
+  },
+  {
+    id: 'plugin-bundles',
+    date: '2026-06-17',
+    tags: ['workspace'],
+    version: 'v0.13.0',
+    title: {
+      en: 'Trusted plugin bundles',
+      zh: '受信任的插件包',
+      ja: '信頼済みプラグインバンドル',
+    },
+    summary: {
+      en: 'Supermarket plugins can ship as trusted bundles with install scripts that run on setup.',
+      zh: 'Supermarket 插件可以打成受信任的 bundle，安装时自动跑安装脚本。',
+      ja: 'Supermarket プラグインを信頼済みバンドルとして配布でき、セットアップ時にインストールスクリプトが実行されます。',
+    },
+  },
+  {
+    id: 'shortcuts-and-fonts',
+    date: '2026-06-17',
+    tags: ['web'],
+    version: 'v0.13.0',
+    title: {
+      en: 'Shortcuts and fonts, your way',
+      zh: '快捷键与字体随你调',
+      ja: 'ショートカットとフォントを自分好みに',
+    },
+    summary: {
+      en: 'A keyboard-shortcuts settings page, font family and size preferences, and a Shiki/Mermaid theme choice.',
+      zh: '快捷键设置页、字体与字号偏好，以及 Shiki/Mermaid 主题选择。',
+      ja: 'キーボードショートカット設定ページ、フォントとサイズの設定、Shiki/Mermaid テーマの選択。',
+    },
+  },
+  {
+    id: 'conversation-minimap',
+    date: '2026-06-17',
+    tags: ['web'],
+    version: 'v0.13.0',
+    title: {
+      en: 'A minimap for long conversations',
+      zh: '长对话的 minimap',
+      ja: '長い会話のミニマップ',
+    },
+    summary: {
+      en: 'The scroll rail gains a minimap outline of the conversation, so you can jump straight to the part you remember.',
+      zh: '滚动条上多了对话的 minimap 大纲，记得哪段就直接跳哪段。',
+      ja: 'スクロールレールに会話のミニマップアウトラインが付き、覚えている箇所へ直接ジャンプできます。',
+    },
+  },
+
+  // --- 2026-06-09 · v0.12.0 ----------------------------------------------
   {
     id: 'plugin-marketplace',
     date: '2026-06-09',
-    tags: ['workspace', 'agents'],
+    tags: ['workspace'],
     version: 'v0.12.0',
     title: {
       en: 'The plugin marketplace',
@@ -625,133 +1452,244 @@ const entries: readonly ChangelogEntrySource[] = [
       ja: 'プラグインマーケットプレイス',
     },
     summary: {
-      en: 'A marketplace for plugins arrives, along with provider presets and resource limits for workspaces.',
-      zh: '插件市场上线，还带来了 Provider 预设选择器与工作区资源限制。',
-      ja: 'プラグインのマーケットプレイスが登場。プロバイダープリセットとワークスペースのリソース制限も。',
+      en: 'A marketplace for plugins opens, with live progress streamed while a bot is being created.',
+      zh: '插件市场开张；创建 Bot 时还能实时看到进度流。',
+      ja: 'プラグインのマーケットプレイスがオープン。Bot 作成中は進捗がライブ配信されます。',
     },
-    highlights: [
-      {
-        en: 'Plugin marketplace system with a provider preset picker.',
-        zh: '插件市场系统，配 Provider 预设选择器。',
-        ja: 'プロバイダープリセットピッカー付きのプラグインマーケット。',
-      },
-      {
-        en: 'Workspace resource limits and Kata container runtime support.',
-        zh: '工作区资源限制，支持 Kata 容器运行时。',
-        ja: 'ワークスペースのリソース制限と Kata コンテナランタイム対応。',
-      },
-      {
-        en: 'Onboarding integrates Codex and Claude Code with bring-your-own-key.',
-        zh: 'Onboarding 集成 Codex 与 Claude Code，自带密钥即可用。',
-        ja: 'オンボーディングに Codex と Claude Code を統合（BYOK）。',
-      },
-    ],
   },
+  {
+    id: 'resource-limits',
+    date: '2026-06-09',
+    tags: ['workspace'],
+    version: 'v0.12.0',
+    title: {
+      en: 'Workspace resource limits',
+      zh: '工作区资源限制',
+      ja: 'ワークスペースのリソース制限',
+    },
+    summary: {
+      en: 'Cap CPU and memory per workspace, with containerd Kata runtime support for stronger isolation.',
+      zh: '按工作区限制 CPU 和内存，并支持 containerd Kata 运行时以获得更强隔离。',
+      ja: 'ワークスペースごとに CPU とメモリを制限。より強い分離のために containerd Kata ランタイムにも対応。',
+    },
+  },
+  {
+    id: 'byok-onboarding',
+    date: '2026-06-09',
+    tags: ['agents'],
+    version: 'v0.12.0',
+    title: {
+      en: 'Bring your own key, from day one',
+      zh: '第一天就能自带密钥',
+      ja: '初日から BYOK',
+    },
+    summary: {
+      en: 'Onboarding integrates Codex and Claude Code with bring-your-own-key, so a fresh install is useful in minutes.',
+      zh: 'Onboarding 集成 Codex 与 Claude Code 的自带密钥流程，新装好的 Memoh 几分钟就能干活。',
+      ja: 'オンボーディングに Codex と Claude Code の BYOK が統合され、インストール直後から数分で使い始められます。',
+    },
+  },
+
+  // --- 2026-06-03 · v0.11.0 ----------------------------------------------
   {
     id: 'claude-code-acp',
     date: '2026-06-03',
-    tags: ['agents', 'web'],
+    tags: ['agents'],
     version: 'v0.11.0',
     title: {
       en: 'Claude Code joins via ACP',
-      zh: 'Claude Code 通过 ACP 加入',
+      zh: 'Claude Code 经 ACP 加入',
       ja: 'Claude Code が ACP 経由で参加',
     },
     summary: {
-      en: 'Claude Code runs inside Memoh over ACP, the workspace gains a browser tab, and agents can pause to ask you a question.',
-      zh: 'Claude Code 经 ACP 跑进了 Memoh；工作区多了浏览器标签页；Agent 可以暂停下来问你问题。',
-      ja: 'Claude Code が ACP 経由で Memoh 内で動作。ワークスペースにブラウザタブが加わり、エージェントは一時停止して質問できます。',
+      en: 'Claude Code runs inside Memoh over the Agent Client Protocol.',
+      zh: 'Claude Code 通过 Agent Client Protocol 跑进 Memoh。',
+      ja: 'Claude Code が Agent Client Protocol 経由で Memoh 内で動作します。',
     },
-    highlights: [
-      {
-        en: 'Claude Code ACP support.',
-        zh: '支持 Claude Code ACP。',
-        ja: 'Claude Code の ACP に対応。',
-      },
-      {
-        en: 'A browser tab inside the workspace.',
-        zh: '工作区内置浏览器标签页。',
-        ja: 'ワークスペース内のブラウザタブ。',
-      },
-      {
-        en: 'ask_user pause-and-resume flow; member access grants on the bot Access page.',
-        zh: 'ask_user 暂停/恢复流程；Bot 访问页支持成员授权。',
-        ja: 'ask_user の一時停止と再開フロー。Bot アクセスページでのメンバー権限付与。',
-      },
-    ],
   },
   {
-    id: 'computer-use-and-backups',
-    date: '2026-05-31',
-    tags: ['agents', 'workspace', 'web'],
-    version: 'v0.10.0',
+    id: 'workspace-browser',
+    date: '2026-06-03',
+    tags: ['workspace'],
+    version: 'v0.11.0',
     title: {
-      en: 'Computer Use and bot backups',
-      zh: 'Computer Use 与 Bot 备份',
-      ja: 'コンピューター操作と Bot バックアップ',
+      en: 'A browser in the workspace',
+      zh: '工作区里的浏览器',
+      ja: 'ワークスペース内のブラウザ',
     },
     summary: {
-      en: 'Agents learn to see and operate their desktop, and a whole bot can be exported and restored.',
-      zh: 'Agent 学会了看屏幕、动鼠标；整个 Bot 可以导出、再导入恢复。',
-      ja: 'エージェントがデスクトップを見て操作できるように。Bot 全体のエクスポートとリストアも可能に。',
+      en: 'The workspace gains a browser tab, so you can watch what the agent is looking at.',
+      zh: '工作区多了浏览器标签页，Agent 在看什么你也能看。',
+      ja: 'ワークスペースにブラウザタブが追加。エージェントが見ているものをあなたも見られます。',
     },
-    highlights: [
-      {
-        en: 'Accessibility-based Computer Use: computer_observe and computer_action.',
-        zh: '基于无障碍接口的 Computer Use：computer_observe 与 computer_action。',
-        ja: 'アクセシビリティベースのコンピューター操作：computer_observe と computer_action。',
-      },
-      {
-        en: 'Codex as an ACP agent with the Memoh tool bridge.',
-        zh: 'Codex 作为 ACP Agent 接入，带 Memoh 工具桥。',
-        ja: 'Memoh ツールブリッジ付きの ACP エージェントとして Codex が参加。',
-      },
-      {
-        en: 'An onboarding flow, workspace people management, and name-based bot URLs.',
-        zh: 'Onboarding 流程、工作区人员管理，以及按名字访问的 Bot URL。',
-        ja: 'オンボーディングフロー、ワークスペースのメンバー管理、名前ベースの Bot URL。',
-      },
-      {
-        en: 'Bot backup export/import with per-section restore.',
-        zh: 'Bot 备份导出/导入，可按模块选择性恢复。',
-        ja: 'セクション単位で復元できる Bot バックアップのエクスポート／インポート。',
-      },
-    ],
   },
+  {
+    id: 'ask-and-wait',
+    date: '2026-06-03',
+    tags: ['agents'],
+    version: 'v0.11.0',
+    title: {
+      en: 'Agents can ask and wait',
+      zh: 'Agent 会问，也会等',
+      ja: 'エージェントが質問して待てる',
+    },
+    summary: {
+      en: 'The ask_user flow pauses the run until you answer, then resumes where it left off.',
+      zh: 'ask_user 流程会暂停运行等你回答，答完从原地继续。',
+      ja: 'ask_user フローは回答があるまで実行を一時停止し、答えると途中から再開します。',
+    },
+  },
+
+  // --- 2026-05-31 · v0.10.0 ----------------------------------------------
+  {
+    id: 'computer-use',
+    date: '2026-05-31',
+    tags: ['agents'],
+    version: 'v0.10.0',
+    title: {
+      en: 'Computer Use',
+      zh: 'Computer Use',
+      ja: 'コンピューター操作',
+    },
+    summary: {
+      en: 'Agents see and operate their desktop through accessibility-based computer_observe and computer_action tools.',
+      zh: 'Agent 通过基于无障碍接口的 computer_observe 与 computer_action 工具，看屏幕、动鼠标。',
+      ja: 'エージェントがアクセシビリティベースの computer_observe / computer_action ツールでデスクトップを見て操作します。',
+    },
+  },
+  {
+    id: 'codex-acp',
+    date: '2026-05-31',
+    tags: ['agents'],
+    version: 'v0.10.0',
+    title: {
+      en: 'Codex as an ACP agent',
+      zh: 'Codex 作为 ACP Agent',
+      ja: 'ACP エージェントとしての Codex',
+    },
+    summary: {
+      en: 'Codex joins as an ACP agent, bridged to Memoh’s own tools.',
+      zh: 'Codex 以 ACP Agent 身份加入，并桥接 Memoh 自己的工具。',
+      ja: 'Codex が ACP エージェントとして参加し、Memoh 自身のツールにブリッジされます。',
+    },
+  },
+  {
+    id: 'bot-backups',
+    date: '2026-05-31',
+    tags: ['workspace'],
+    version: 'v0.10.0',
+    title: {
+      en: 'Bot backups',
+      zh: 'Bot 备份',
+      ja: 'Bot バックアップ',
+    },
+    summary: {
+      en: 'Export a whole bot and restore it selectively, section by section.',
+      zh: '整个 Bot 可以导出，恢复时按模块选择性导入。',
+      ja: 'Bot 全体をエクスポートし、セクション単位で選択的にリストアできます。',
+    },
+  },
+  {
+    id: 'onboarding-and-people',
+    date: '2026-05-31',
+    tags: ['web'],
+    version: 'v0.10.0',
+    title: {
+      en: 'Onboarding and people management',
+      zh: 'Onboarding 与人员管理',
+      ja: 'オンボーディングとメンバー管理',
+    },
+    summary: {
+      en: 'A guided onboarding flow for new installs, and workspace people management for everyone after that.',
+      zh: '新装有引导式 Onboarding，之后的人员进出交给工作区人员管理。',
+      ja: '新規インストール向けのガイド付きオンボーディングと、その後のためのワークスペースメンバー管理。',
+    },
+  },
+  {
+    id: 'bots-by-name',
+    date: '2026-05-31',
+    tags: ['web'],
+    version: 'v0.10.0',
+    title: {
+      en: 'Bots by name',
+      zh: '用名字访问 Bot',
+      ja: '名前で Bot にアクセス',
+    },
+    summary: {
+      en: 'Bot URLs become name-oriented — /bot/snow instead of an opaque id.',
+      zh: 'Bot URL 改为按名字 —— /bot/snow，而不是一串看不懂的 id。',
+      ja: 'Bot の URL が名前ベースに。不透明な ID ではなく /bot/snow です。',
+    },
+  },
+
+  // --- 2026-05-16 · v0.9.0 -----------------------------------------------
   {
     id: 'local-desktop-runtime',
     date: '2026-05-16',
-    tags: ['desktop', 'workspace'],
+    tags: ['desktop'],
     version: 'v0.9.0',
     blog: '/blogs/workspace-desktop',
     title: {
       en: 'A desktop app that runs everything locally',
-      zh: '一个完全本地运行的桌面应用',
+      zh: '完全本地运行的桌面应用',
       ja: 'すべてをローカルで動かすデスクトップアプリ',
     },
     summary: {
-      en: 'The desktop app becomes self-contained: a bundled local server with embedded vector store and SQLite, a system tray, and a real desktop inside every workspace.',
-      zh: '桌面应用自给自足了：内嵌向量库与 SQLite 的本地服务、系统托盘，以及每个工作区里真正的图形桌面。',
-      ja: 'デスクトップアプリが自己完結型に：ベクトルストアと SQLite を内蔵したローカルサーバー、システムトレイ、そして各ワークスペース内の本物のデスクトップ。',
+      en: 'The desktop app becomes self-contained: a bundled local server with embedded Qdrant and SQLite, a system tray, and no external services to install.',
+      zh: '桌面应用自给自足：内嵌 Qdrant 与 SQLite 的本地服务、系统托盘，不需要装任何外部服务。',
+      ja: 'デスクトップアプリが自己完結型に：Qdrant と SQLite を内蔵したローカルサーバー、システムトレイ。外部サービスのインストールは不要です。',
     },
-    highlights: [
-      {
-        en: 'Local workspace runtime with embedded Qdrant and SQLite — no external services needed.',
-        zh: '本地工作区运行时内嵌 Qdrant 与 SQLite，无需任何外部服务。',
-        ja: 'Qdrant と SQLite を内蔵したローカルランタイム。外部サービス不要。',
-      },
-      {
-        en: 'Workspace desktops move to VNC inside the container.',
-        zh: '工作区桌面改为容器内 VNC。',
-        ja: 'ワークスペースのデスクトップはコンテナ内 VNC に移行。',
-      },
-      {
-        en: 'Anthropic prompt caching; appearance color schemes.',
-        zh: '支持 Anthropic prompt caching；外观新增配色方案。',
-        ja: 'Anthropic プロンプトキャッシングに対応。外観にカラースキームを追加。',
-      },
-    ],
   },
+  {
+    id: 'vnc-desktop',
+    date: '2026-05-16',
+    tags: ['workspace'],
+    version: 'v0.9.0',
+    title: {
+      en: 'A real desktop in the workspace',
+      zh: '工作区里真正的桌面',
+      ja: 'ワークスペース内の本物のデスクトップ',
+    },
+    summary: {
+      en: 'Workspace desktops move to VNC inside the container — a full graphical desktop the agent (and you) can see.',
+      zh: '工作区桌面改为容器内 VNC —— 一个 Agent 和你都能看到的完整图形桌面。',
+      ja: 'ワークスペースのデスクトップはコンテナ内の VNC に。エージェントも（あなたも）見られる完全なグラフィカルデスクトップです。',
+    },
+  },
+  {
+    id: 'prompt-caching',
+    date: '2026-05-16',
+    tags: ['models'],
+    version: 'v0.9.0',
+    title: {
+      en: 'Prompt caching for Anthropic',
+      zh: 'Anthropic Prompt Caching',
+      ja: 'Anthropic プロンプトキャッシング',
+    },
+    summary: {
+      en: 'Anthropic prompt caching cuts the cost of long, repeated contexts.',
+      zh: '接入 Anthropic prompt caching，长且重复的上下文明显省钱。',
+      ja: 'Anthropic のプロンプトキャッシングで、長く繰り返されるコンテキストのコストを削減。',
+    },
+  },
+  {
+    id: 'color-schemes',
+    date: '2026-05-16',
+    tags: ['web'],
+    version: 'v0.9.0',
+    title: {
+      en: 'Appearance color schemes',
+      zh: '外观配色方案',
+      ja: '外観カラースキーム',
+    },
+    summary: {
+      en: 'Pick a color scheme in Appearance settings.',
+      zh: '在外观设置里挑一套配色。',
+      ja: '外観設定でカラースキームを選べます。',
+    },
+  },
+
+  // --- 2026-05-02 · Discuss mode -------------------------------------------
   {
     id: 'discuss-mode',
     date: '2026-05-02',
@@ -768,58 +1706,114 @@ const entries: readonly ChangelogEntrySource[] = [
       ja: 'より能動的なグループチャット Bot：Discuss モードではエージェントが会話を追い、いつ参加するかを自分で判断します。',
     },
   },
+
+  // --- 2026-04-30 · v0.8.0 -------------------------------------------------
   {
     id: 'tool-approvals',
     date: '2026-04-30',
-    tags: ['agents', 'web'],
+    tags: ['agents'],
     version: 'v0.8.0',
     title: {
-      en: 'Tool approvals and a multi-tab workspace',
-      zh: '工具审批与多标签工作区',
-      ja: 'ツール承認とマルチタブワークスペース',
+      en: 'Tool calls wait for your approval',
+      zh: '工具调用等你批准',
+      ja: 'ツール呼び出しは承認待ちに',
     },
     summary: {
-      en: 'Risky tool calls now wait for your approval, and the chat page becomes a VSCode-style workspace with tabs and a rich sidebar.',
-      zh: '有风险的工具调用会先等你批准；聊天页变成了 VSCode 式的多标签工作区。',
-      ja: 'リスクのあるツール呼び出しは承認待ちに。チャットページはタブ付きの VSCode 風ワークスペースになりました。',
+      en: 'A tool-call approval workflow: risky operations pause until you approve them.',
+      zh: '工具调用审批流程上线：有风险的操作会停下来，等你点头再执行。',
+      ja: 'ツール呼び出しの承認ワークフロー：リスクのある操作は、あなたが承認するまで一時停止します。',
     },
   },
+  {
+    id: 'vscode-chat',
+    date: '2026-04-30',
+    tags: ['web'],
+    version: 'v0.8.0',
+    title: {
+      en: 'A VSCode-style chat page',
+      zh: 'VSCode 式聊天页',
+      ja: 'VSCode 風チャットページ',
+    },
+    summary: {
+      en: 'The chat page becomes a multi-tab workspace with a rich sidebar, laid out like an editor.',
+      zh: '聊天页变成带多标签工作区和丰富侧栏的布局，像编辑器一样。',
+      ja: 'チャットページがリッチなサイドバー付きのマルチタブワークスペースに。エディターのようなレイアウトです。',
+    },
+  },
+
+  // --- 2026-04-26 · v0.7.2 -------------------------------------------------
   {
     id: 'electron-desktop',
     date: '2026-04-26',
     tags: ['desktop'],
     version: 'v0.7.2',
     title: {
-      en: 'The desktop app moves to Electron',
+      en: 'The desktop moves to Electron',
       zh: '桌面应用迁移到 Electron',
-      ja: 'デスクトップアプリが Electron へ移行',
+      ja: 'デスクトップが Electron へ移行',
     },
     summary: {
-      en: 'The desktop app is rebuilt on Electron, with container metrics and per-call token usage records along for the ride.',
-      zh: '桌面应用改用 Electron 重建，顺带带来了容器指标视图和按调用记录的 token 用量。',
-      ja: 'デスクトップアプリを Electron で再構築。コンテナメトリクスとコールごとのトークン使用記録も追加。',
+      en: 'The desktop app is rebuilt on Electron, with a container metrics view and per-call token usage records along for the ride.',
+      zh: '桌面应用改用 Electron 重建，顺带带来容器指标视图和按调用记录的 token 用量。',
+      ja: 'デスクトップアプリを Electron で再構築。コンテナメトリクスビューとコール単位のトークン使用記録も追加。',
+    },
+  },
+
+  // --- 2026-04-23 · v0.7.1 -------------------------------------------------
+  {
+    id: 'slack',
+    date: '2026-04-23',
+    tags: ['channels'],
+    version: 'v0.7.1',
+    title: {
+      en: 'Slack support',
+      zh: '支持 Slack',
+      ja: 'Slack 対応',
+    },
+    summary: {
+      en: 'Slack joins the channels, with structured tool-call display that edits in place.',
+      zh: 'Slack 加入渠道，工具调用以结构化形式展示并原位更新。',
+      ja: 'チャンネルに Slack が加わり、ツール呼び出しは構造化表示でその場更新されます。',
     },
   },
   {
-    id: 'slack-and-transcription',
+    id: 'transcription',
     date: '2026-04-23',
-    tags: ['channels', 'models'],
+    tags: ['models'],
     version: 'v0.7.1',
     title: {
-      en: 'Slack support and voice transcription',
-      zh: '支持 Slack 与语音转写',
-      ja: 'Slack 対応と音声文字起こし',
+      en: 'Voice messages, transcribed',
+      zh: '语音消息转写',
+      ja: 'ボイスメッセージの文字起こし',
     },
     summary: {
-      en: 'Slack joins the channels, voice messages get transcribed, and scheduled tasks gain a structured editor.',
-      zh: 'Slack 加入渠道，语音消息可以转写，定时任务有了结构化编辑界面。',
-      ja: 'チャンネルに Slack が加わり、ボイスメッセージの文字起こしに対応。定期タスクには構造化エディターが登場。',
+      en: 'Incoming voice messages are transcribed so the agent can read them, with expanded speech provider support.',
+      zh: '收到的语音消息会被转写成文字给 Agent 读，语音服务商支持同步扩充。',
+      ja: '受信したボイスメッセージは文字起こしされ、エージェントが読めるように。音声プロバイダーの対応も拡充。',
     },
   },
+  {
+    id: 'schedule-editor',
+    date: '2026-04-23',
+    tags: ['web'],
+    version: 'v0.7.1',
+    title: {
+      en: 'A structured schedule editor',
+      zh: '结构化的定时任务编辑',
+      ja: '構造化スケジュールエディター',
+    },
+    summary: {
+      en: 'Create and edit scheduled tasks in a structured UI instead of writing cron lines.',
+      zh: '定时任务用结构化界面创建和编辑，不用手写 cron 表达式。',
+      ja: '定期タスクを cron 式の手書きではなく、構造化 UI で作成・編集できます。',
+    },
+  },
+
+  // --- 2026-04-16 · v0.7.0 -------------------------------------------------
   {
     id: 'supermarket',
     date: '2026-04-16',
-    tags: ['workspace', 'agents', 'models'],
+    tags: ['workspace'],
     version: 'v0.7.0',
     title: {
       en: 'The Supermarket',
@@ -827,108 +1821,373 @@ const entries: readonly ChangelogEntrySource[] = [
       ja: 'Supermarket（スーパーマーケット）',
     },
     summary: {
-      en: 'An MCP and skill marketplace opens its doors, agents learn to work in the background and notify you, and images can be generated in chat.',
-      zh: 'MCP 与技能市场开张；Agent 学会了后台干活再来通知你；聊天里可以生成图片了。',
-      ja: 'MCP とスキルのマーケットプレイスがオープン。エージェントはバックグラウンドで作業して通知できるようになり、チャットで画像生成も可能に。',
+      en: 'An integrated MCP and skill marketplace: browse, submit, and install capabilities into your bots.',
+      zh: '集成的 MCP 与技能市场：浏览、投稿，然后把能力装进你的 Bot。',
+      ja: '統合された MCP とスキルのマーケットプレイス：探して、投稿して、Bot に能力をインストール。',
     },
-    highlights: [
-      {
-        en: 'Supermarket: an integrated MCP & skill marketplace.',
-        zh: 'Supermarket：集成的 MCP 与技能市场。',
-        ja: 'Supermarket：統合された MCP＆スキルマーケット。',
-      },
-      {
-        en: 'Background task execution with notifications.',
-        zh: '后台任务执行与完成通知。',
-        ja: '通知付きのバックグラウンドタスク実行。',
-      },
-      {
-        en: 'Image generation models and a generate_image tool; a session info panel with context and cache stats, plus /status and /compact.',
-        zh: '图像生成模型与 generate_image 工具；会话信息面板显示上下文与缓存统计，新增 /status、/compact 命令。',
-        ja: '画像生成モデルと generate_image ツール。コンテキストとキャッシュ統計を示すセッション情報パネル、/status と /compact コマンド。',
-      },
-      {
-        en: 'GitHub Copilot as a provider, a Misskey channel, GPU support for workspace containers, and bot security policy presets.',
-        zh: 'GitHub Copilot 服务商、Misskey 渠道、工作区容器 GPU 支持，以及 Bot 安全策略预设。',
-        ja: 'GitHub Copilot プロバイダー、Misskey チャンネル、ワークスペースコンテナの GPU 対応、Bot セキュリティポリシープリセット。',
-      },
-    ],
   },
+  {
+    id: 'background-tasks',
+    date: '2026-04-16',
+    tags: ['agents'],
+    version: 'v0.7.0',
+    title: {
+      en: 'Work continues in the background',
+      zh: '后台接着干',
+      ja: 'バックグラウンドで作業続行',
+    },
+    summary: {
+      en: 'Agents run tasks in the background and notify you when they finish.',
+      zh: 'Agent 可以把任务放到后台执行，干完了来通知你。',
+      ja: 'エージェントがタスクをバックグラウンドで実行し、終わったら通知してくれます。',
+    },
+  },
+  {
+    id: 'image-generation',
+    date: '2026-04-16',
+    tags: ['models'],
+    version: 'v0.7.0',
+    title: {
+      en: 'Image generation',
+      zh: '图像生成',
+      ja: '画像生成',
+    },
+    summary: {
+      en: 'Image generation models arrive with a generate_image tool for agents.',
+      zh: '图像生成模型上线，Agent 配套拿到 generate_image 工具。',
+      ja: '画像生成モデルが登場し、エージェント用の generate_image ツールも追加。',
+    },
+  },
+  {
+    id: 'session-info',
+    date: '2026-04-16',
+    tags: ['web'],
+    version: 'v0.7.0',
+    title: {
+      en: 'Know your session',
+      zh: '看清你的会话',
+      ja: 'セッションの中身を把握',
+    },
+    summary: {
+      en: 'A session info panel shows message count, context usage, cache stats and active skills — plus /status and /compact commands.',
+      zh: '会话信息面板显示消息数、上下文用量、缓存统计与生效技能，还有 /status 和 /compact 命令。',
+      ja: 'セッション情報パネルにメッセージ数、コンテキスト使用量、キャッシュ統計、有効なスキルを表示。/status と /compact コマンドも。',
+    },
+  },
+  {
+    id: 'copilot-provider',
+    date: '2026-04-16',
+    tags: ['models'],
+    version: 'v0.7.0',
+    title: {
+      en: 'GitHub Copilot as a provider',
+      zh: 'GitHub Copilot 服务商',
+      ja: 'GitHub Copilot プロバイダー',
+    },
+    summary: {
+      en: 'Sign in to GitHub Copilot with the device flow and use its models.',
+      zh: '用设备码流程登录 GitHub Copilot，直接用它的模型。',
+      ja: 'デバイスフローで GitHub Copilot にサインインし、そのモデルを利用できます。',
+    },
+  },
+  {
+    id: 'misskey',
+    date: '2026-04-16',
+    tags: ['channels'],
+    version: 'v0.7.0',
+    title: {
+      en: 'Misskey support',
+      zh: '支持 Misskey',
+      ja: 'Misskey 対応',
+    },
+    summary: {
+      en: 'A Misskey channel adapter joins the lineup.',
+      zh: 'Misskey 渠道适配器加入阵容。',
+      ja: 'Misskey チャンネルアダプターがラインナップに加わりました。',
+    },
+  },
+  {
+    id: 'gpu-workspaces',
+    date: '2026-04-16',
+    tags: ['workspace'],
+    version: 'v0.7.0',
+    title: {
+      en: 'GPUs in the workspace',
+      zh: '工作区用上 GPU',
+      ja: 'ワークスペースで GPU',
+    },
+    summary: {
+      en: 'Workspace containers can attach GPUs through CDI.',
+      zh: '工作区容器可以通过 CDI 挂上 GPU。',
+      ja: 'ワークスペースコンテナが CDI 経由で GPU を利用できます。',
+    },
+  },
+  {
+    id: 'policy-presets',
+    date: '2026-04-16',
+    tags: ['agents'],
+    version: 'v0.7.0',
+    title: {
+      en: 'Security policy presets',
+      zh: '安全策略预设',
+      ja: 'セキュリティポリシープリセット',
+    },
+    summary: {
+      en: 'Pick a bot security posture from presets instead of assembling ACL rules by hand.',
+      zh: 'Bot 的安全姿态从预设里挑，不用手搓 ACL 规则。',
+      ja: 'Bot のセキュリティ態勢をプリセットから選択。ACL ルールを手組みする必要はありません。',
+    },
+  },
+
+  // --- 2026-03-30 · v0.6.0 -------------------------------------------------
   {
     id: 'new-web-ui',
     date: '2026-03-30',
-    tags: ['web', 'desktop', 'channels'],
+    tags: ['web'],
     version: 'v0.6.0',
     title: {
-      en: 'A brand-new web UI and the first desktop app',
-      zh: '全新 Web 界面与第一个桌面应用',
-      ja: '全く新しい Web UI と最初のデスクトップアプリ',
+      en: 'A brand-new web UI',
+      zh: '全新 Web 界面',
+      ja: '全く新しい Web UI',
     },
     summary: {
-      en: 'The web interface is rebuilt from scratch, the first desktop app ships (Tauri), and long conversations start compacting themselves.',
-      zh: 'Web 界面从头重做；第一个桌面应用（Tauri）发布；长对话开始自动压缩。',
-      ja: 'Web インターフェースをゼロから再構築。最初のデスクトップアプリ（Tauri）が登場し、長い会話は自動で圧縮されるように。',
+      en: 'The web interface is rebuilt from scratch, with a unified brand icon system and redesigned model cards.',
+      zh: 'Web 界面从零重做，配统一的品牌图标体系和重新设计的模型卡片。',
+      ja: 'Web インターフェースをゼロから再構築。統一ブランドアイコンシステムと再設計されたモデルカードを備えます。',
     },
-    highlights: [
-      {
-        en: 'A brand-new web UI with a unified brand icon system.',
-        zh: '全新 Web UI，统一的品牌图标体系。',
-        ja: '統一ブランドアイコンシステムを備えた新しい Web UI。',
-      },
-      {
-        en: 'Automatic context compaction summarizes old messages.',
-        zh: '上下文自动压缩，把旧消息总结归档。',
-        ja: '自動コンテキスト圧縮が古いメッセージを要約。',
-      },
-      {
-        en: 'WeChat (QR login) and Matrix channels; OpenAI Codex support; 15 provider presets.',
-        zh: '微信（扫码）与 Matrix 渠道；OpenAI Codex 支持；15 个服务商预设。',
-        ja: 'WeChat（QR ログイン）と Matrix チャンネル、OpenAI Codex 対応、15 のプロバイダープリセット。',
-      },
-      {
-        en: 'Per-message model and reasoning-effort override; timezone support for schedules.',
-        zh: '每条消息可单独指定模型与推理强度；定时任务支持时区。',
-        ja: 'メッセージごとのモデル・推論強度の指定。スケジュールのタイムゾーン対応。',
-      },
-    ],
   },
   {
-    id: 'qq-terminal-tts',
-    date: '2026-03-16',
-    tags: ['channels', 'workspace'],
-    version: 'v0.5.0',
+    id: 'tauri-desktop',
+    date: '2026-03-30',
+    tags: ['desktop'],
+    version: 'v0.6.0',
     title: {
-      en: 'QQ, a web terminal and a voice',
-      zh: 'QQ、Web 终端与语音',
-      ja: 'QQ、Web ターミナル、音声',
+      en: 'The first desktop app',
+      zh: '第一个桌面应用',
+      ja: '最初のデスクトップアプリ',
     },
     summary: {
-      en: 'QQ joins the channels, every bot container gets an interactive terminal in the browser, and bots can speak through TTS.',
-      zh: 'QQ 加入渠道；每个 Bot 容器在浏览器里有了交互式终端；Bot 可以用 TTS 开口说话。',
-      ja: 'チャンネルに QQ が加わり、各 Bot コンテナにブラウザ上の対話型ターミナルが登場。TTS で Bot が話せるように。',
+      en: 'Memoh gets its first desktop app, built with Tauri.',
+      zh: 'Memoh 有了第一个桌面应用，用 Tauri 构建。',
+      ja: 'Memoh に初のデスクトップアプリが登場。Tauri 製です。',
     },
-    highlights: [
-      {
-        en: 'QQ channel with an image pipeline; quoted-message context for Discord and Feishu.',
-        zh: 'QQ 渠道带图片管线；Discord 与飞书支持引用消息上下文。',
-        ja: '画像パイプライン付き QQ チャンネル。Discord と Feishu の引用メッセージコンテキスト。',
-      },
-      {
-        en: 'Interactive web terminal for bot containers.',
-        zh: 'Bot 容器的交互式 Web 终端。',
-        ja: 'Bot コンテナの対話型 Web ターミナル。',
-      },
-      {
-        en: 'A TTS system, Gmail OAuth, message abort, and guest chat access control.',
-        zh: 'TTS 系统、Gmail OAuth、消息中止，以及访客聊天访问控制。',
-        ja: 'TTS システム、Gmail OAuth、メッセージ中断、ゲストチャットのアクセス制御。',
-      },
-    ],
   },
+  {
+    id: 'auto-compaction',
+    date: '2026-03-30',
+    tags: ['agents'],
+    version: 'v0.6.0',
+    title: {
+      en: 'Conversations that never overflow',
+      zh: '永远不会溢出的对话',
+      ja: '溢れない会話',
+    },
+    summary: {
+      en: 'Context compaction automatically summarizes old messages when a conversation gets long, with a ratio setting to control how much is kept.',
+      zh: '上下文压缩会在对话变长时自动总结旧消息，保留多少由压缩比例设置控制。',
+      ja: '会話が長くなるとコンテキスト圧縮が古いメッセージを自動要約。保持量は圧縮率の設定で調整できます。',
+    },
+  },
+  {
+    id: 'wechat',
+    date: '2026-03-30',
+    tags: ['channels'],
+    version: 'v0.6.0',
+    title: {
+      en: 'WeChat support',
+      zh: '支持微信',
+      ja: 'WeChat 対応',
+    },
+    summary: {
+      en: 'A WeChat adapter with QR-code sign-in brings bots to the biggest chat app.',
+      zh: '微信适配器支持扫码登录，Bot 开进最大的聊天应用。',
+      ja: 'QR コードサインイン付きの WeChat アダプターで、Bot が最大のチャットアプリへ。',
+    },
+  },
+  {
+    id: 'matrix',
+    date: '2026-03-30',
+    tags: ['channels'],
+    version: 'v0.6.0',
+    title: {
+      en: 'Matrix support',
+      zh: '支持 Matrix',
+      ja: 'Matrix 対応',
+    },
+    summary: {
+      en: 'First-round Matrix support lands for the self-hosting crowd.',
+      zh: '第一阶段的 Matrix 支持落地，献给自部署党。',
+      ja: 'セルフホスト派のための Matrix 対応（第一弾）が登場。',
+    },
+  },
+  {
+    id: 'openai-codex',
+    date: '2026-03-30',
+    tags: ['agents'],
+    version: 'v0.6.0',
+    title: {
+      en: 'OpenAI Codex support',
+      zh: '支持 OpenAI Codex',
+      ja: 'OpenAI Codex 対応',
+    },
+    summary: {
+      en: 'OpenAI Codex can do the agent work.',
+      zh: 'OpenAI Codex 可以来干 Agent 的活了。',
+      ja: 'OpenAI Codex がエージェントの仕事をこなせるようになりました。',
+    },
+  },
+  {
+    id: 'provider-presets-15',
+    date: '2026-03-30',
+    tags: ['models'],
+    version: 'v0.6.0',
+    title: {
+      en: 'Fifteen provider presets',
+      zh: '十五个服务商预设',
+      ja: '15 のプロバイダープリセット',
+    },
+    summary: {
+      en: 'Fifteen provider presets ship built in, and search/TTS providers are auto-created at startup with an enable toggle.',
+      zh: '内置十五个服务商预设；搜索与 TTS 服务商启动时自动创建，带启用开关。',
+      ja: '15 のプロバイダープリセットを内蔵。検索と TTS のプロバイダーは起動時に自動作成され、有効化トグル付きです。',
+    },
+  },
+  {
+    id: 'per-message-model',
+    date: '2026-03-30',
+    tags: ['web'],
+    version: 'v0.6.0',
+    title: {
+      en: 'Switch models mid-conversation',
+      zh: '聊到一半换模型',
+      ja: '会話の途中でモデルを切り替え',
+    },
+    summary: {
+      en: 'Override the model and reasoning effort per message, without leaving the conversation.',
+      zh: '每条消息都能单独指定模型和推理强度，不用离开对话。',
+      ja: 'メッセージごとにモデルと推論強度を上書き。会話を離れる必要はありません。',
+    },
+  },
+  {
+    id: 'timezones',
+    date: '2026-03-30',
+    tags: ['agents'],
+    version: 'v0.6.0',
+    title: {
+      en: 'Timezones done right',
+      zh: '把时区弄对',
+      ja: 'タイムゾーンを正しく',
+    },
+    summary: {
+      en: 'Schedules and user runtime respect timezones, with a searchable timezone picker.',
+      zh: '定时任务与用户运行时都认时区，还有可搜索的时区选择器。',
+      ja: 'スケジュールとユーザーランタイムがタイムゾーンを尊重。検索可能なタイムゾーンセレクター付き。',
+    },
+  },
+
+  // --- 2026-03-16 · v0.5.0 -------------------------------------------------
+  {
+    id: 'qq',
+    date: '2026-03-16',
+    tags: ['channels'],
+    version: 'v0.5.0',
+    title: {
+      en: 'QQ support',
+      zh: '支持 QQ',
+      ja: 'QQ 対応',
+    },
+    summary: {
+      en: 'QQ joins the channels with an image message pipeline; Discord and Feishu gain quoted-message context.',
+      zh: 'QQ 加入渠道并带图片消息管线；Discord 与飞书支持引用消息上下文。',
+      ja: '画像メッセージパイプライン付きで QQ がチャンネルに参加。Discord と Feishu は引用メッセージのコンテキストに対応。',
+    },
+  },
+  {
+    id: 'web-terminal',
+    date: '2026-03-16',
+    tags: ['workspace'],
+    version: 'v0.5.0',
+    title: {
+      en: 'A terminal in the browser',
+      zh: '浏览器里的终端',
+      ja: 'ブラウザの中のターミナル',
+    },
+    summary: {
+      en: 'Every bot container gets an interactive web terminal — poke around the agent’s computer yourself.',
+      zh: '每个 Bot 容器都有交互式 Web 终端 —— 亲自上去翻翻 Agent 的电脑。',
+      ja: 'すべての Bot コンテナに対話型 Web ターミナルが付きます。エージェントのコンピューターを自分で覗けます。',
+    },
+  },
+  {
+    id: 'tts',
+    date: '2026-03-16',
+    tags: ['models'],
+    version: 'v0.5.0',
+    title: {
+      en: 'Bots can speak',
+      zh: 'Bot 会说话了',
+      ja: 'Bot が話せるように',
+    },
+    summary: {
+      en: 'A TTS system gives bots a voice for their replies.',
+      zh: 'TTS 系统让 Bot 能把回复念出来。',
+      ja: 'TTS システムにより、Bot が返信を音声で話せます。',
+    },
+  },
+  {
+    id: 'gmail-oauth',
+    date: '2026-03-16',
+    tags: ['channels'],
+    version: 'v0.5.0',
+    title: {
+      en: 'Gmail over OAuth',
+      zh: 'Gmail OAuth 登录',
+      ja: 'OAuth での Gmail',
+    },
+    summary: {
+      en: 'The Gmail provider signs in with OAuth2 instead of app passwords.',
+      zh: 'Gmail 用 OAuth2 登录，不再需要应用专用密码。',
+      ja: 'Gmail プロバイダーがアプリパスワードではなく OAuth2 でサインインします。',
+    },
+  },
+  {
+    id: 'message-abort',
+    date: '2026-03-16',
+    tags: ['web'],
+    version: 'v0.5.0',
+    title: {
+      en: 'Stop a reply mid-stream',
+      zh: '回复说一半也能停',
+      ja: '返信を途中で停止',
+    },
+    summary: {
+      en: 'Abort a streaming reply over WebSocket when you have already read enough.',
+      zh: '看够了就停：流式回复可以通过 WebSocket 中止。',
+      ja: 'もう十分読んだら停止。ストリーミング返信を WebSocket 経由で中断できます。',
+    },
+  },
+  {
+    id: 'guest-acl',
+    date: '2026-03-16',
+    tags: ['agents'],
+    version: 'v0.5.0',
+    title: {
+      en: 'Guest access control',
+      zh: '访客访问控制',
+      ja: 'ゲストアクセス制御',
+    },
+    summary: {
+      en: 'Guest chat ACLs and source-aware trigger rules decide who the bot answers, and where.',
+      zh: '访客聊天 ACL 与按来源的触发规则，决定 Bot 答谁、在哪儿答。',
+      ja: 'ゲストチャットの ACL とソース別トリガールールが、Bot が誰にどこで答えるかを決めます。',
+    },
+  },
+
+  // --- 2026-03-07 · v0.4.0 -------------------------------------------------
   {
     id: 'agent-browser',
     date: '2026-03-07',
-    tags: ['workspace', 'agents'],
+    tags: ['workspace'],
     version: 'v0.4.0',
     title: {
       en: 'The agent browser',
@@ -936,77 +2195,161 @@ const entries: readonly ChangelogEntrySource[] = [
       ja: 'エージェントブラウザ',
     },
     summary: {
-      en: 'Agents get a browser of their own, tools consolidate into a built-in MCP server, and container data gains snapshots with rollback.',
-      zh: 'Agent 有了自己的浏览器；工具整合进内置 MCP；容器数据支持快照与回滚。',
-      ja: 'エージェント専用のブラウザが登場。ツールは組み込み MCP に統合され、コンテナデータはスナップショットとロールバックに対応。',
+      en: 'Agents get a browser of their own for reading and acting on the web.',
+      zh: 'Agent 有了自己的浏览器，上网读页面、做操作。',
+      ja: 'エージェントが Web を読み、操作するための専用ブラウザを手に入れました。',
     },
   },
   {
-    id: 'model-import-mcp-oauth',
+    id: 'snapshots-rollback',
+    date: '2026-03-07',
+    tags: ['workspace'],
+    version: 'v0.4.0',
+    title: {
+      en: 'Snapshots and rollback',
+      zh: '快照与回滚',
+      ja: 'スナップショットとロールバック',
+    },
+    summary: {
+      en: 'Container data gains explicit workflows with snapshots you can roll back to.',
+      zh: '容器数据有了明确的工作流：打快照，随时回滚。',
+      ja: 'コンテナデータに明示的なワークフローが追加。スナップショットを取り、いつでもロールバックできます。',
+    },
+  },
+
+  // --- 2026-03-04 · v0.3.0 -------------------------------------------------
+  {
+    id: 'model-import',
     date: '2026-03-04',
-    tags: ['models', 'agents'],
+    tags: ['models'],
     version: 'v0.3.0',
     title: {
-      en: 'Model import and MCP OAuth',
-      zh: '模型导入与 MCP OAuth',
-      ja: 'モデルインポートと MCP OAuth',
+      en: 'Import models, probe included',
+      zh: '模型导入，自带探测',
+      ja: 'モデルインポート（プローブ付き）',
     },
     summary: {
-      en: 'Import models straight from your providers, connect MCP servers over OAuth, and let agents look at images with read_media.',
-      zh: '从服务商一键导入模型，MCP 支持 OAuth 连接，Agent 可以用 read_media 看图了。',
-      ja: 'プロバイダーからモデルを直接インポート。MCP は OAuth 接続に対応し、エージェントは read_media で画像を見られます。',
+      en: 'Import models from a provider, with per-model probe testing that auto-detects what each one can do.',
+      zh: '从服务商导入模型，按模型探测自动识别它能干什么。',
+      ja: 'プロバイダーからモデルをインポート。モデルごとのプローブテストが各モデルの能力を自動検出します。',
     },
-    highlights: [
-      {
-        en: 'Model import with per-model probe testing and auto-detection.',
-        zh: '模型导入配按模型探测与自动识别。',
-        ja: 'モデルごとのプローブテストと自動検出付きのモデルインポート。',
-      },
-      {
-        en: 'Agent loop detection; message timestamps in chat.',
-        zh: 'Agent 循环检测；聊天显示消息时间戳。',
-        ja: 'エージェントのループ検出。チャットにメッセージのタイムスタンプを表示。',
-      },
-      {
-        en: 'Telegram streams through message drafts in private chats.',
-        zh: 'Telegram 私聊用 draft 实现流式输出。',
-        ja: 'Telegram のプライベートチャットでドラフト経由のストリーミング。',
-      },
-    ],
   },
   {
-    id: 'email-search-files',
-    date: '2026-03-01',
-    tags: ['channels', 'workspace'],
-    version: 'v0.2.0',
+    id: 'mcp-oauth',
+    date: '2026-03-04',
+    tags: ['agents'],
+    version: 'v0.3.0',
     title: {
-      en: 'Email, nine search providers and a file manager',
-      zh: '邮件、九家搜索服务商与文件管理器',
-      ja: 'メール、9 つの検索プロバイダー、ファイルマネージャー',
+      en: 'MCP over OAuth',
+      zh: 'MCP 支持 OAuth',
+      ja: 'OAuth での MCP',
     },
     summary: {
-      en: 'Bots can read and send email, search the web through nine providers, and you can browse their files from the chat page.',
-      zh: 'Bot 能收发邮件、通过九家服务商搜索网页；它的文件可以直接在聊天页浏览。',
-      ja: 'Bot がメールを読み書きし、9 つのプロバイダーで Web 検索。ファイルはチャットページから直接閲覧できます。',
+      en: 'Connect MCP servers that require OAuth sign-in.',
+      zh: '需要 OAuth 登录的 MCP 服务也能接了。',
+      ja: 'OAuth サインインが必要な MCP サーバーにも接続できます。',
     },
-    highlights: [
-      {
-        en: 'Email service with multi-adapter support.',
-        zh: '多适配器的邮件服务。',
-        ja: 'マルチアダプター対応のメールサービス。',
-      },
-      {
-        en: 'Tavily plus eight more search providers.',
-        zh: 'Tavily 与另外八家搜索服务商。',
-        ja: 'Tavily と 8 つの検索プロバイダーを追加。',
-      },
-      {
-        en: 'A file manager in the chat page, a schedule page, heartbeats and token-usage stats.',
-        zh: '聊天页内的文件管理器、计划任务页、心跳机制与 token 用量统计。',
-        ja: 'チャットページのファイルマネージャー、スケジュールページ、ハートビート、トークン使用統計。',
-      },
-    ],
   },
+  {
+    id: 'read-media',
+    date: '2026-03-04',
+    tags: ['agents'],
+    version: 'v0.3.0',
+    title: {
+      en: 'Agents can look at images',
+      zh: 'Agent 能看图了',
+      ja: 'エージェントが画像を見られる',
+    },
+    summary: {
+      en: 'The read_media tool lets the model view an image on demand; loop detection keeps runaway agents in check.',
+      zh: 'read_media 工具让模型按需看图；循环检测防止 Agent 原地打转。',
+      ja: 'read_media ツールでモデルが必要に応じて画像を閲覧。ループ検出が暴走エージェントを抑えます。',
+    },
+  },
+  {
+    id: 'telegram-drafts',
+    date: '2026-03-04',
+    tags: ['channels'],
+    version: 'v0.3.0',
+    title: {
+      en: 'Telegram streams like typing',
+      zh: 'Telegram 像打字一样流式输出',
+      ja: 'タイピングのように流れる Telegram',
+    },
+    summary: {
+      en: 'Private chats stream replies through sendMessageDraft, so the answer grows like someone typing.',
+      zh: '私聊用 sendMessageDraft 做流式输出，回复像有人在打字一样慢慢长出来。',
+      ja: 'プライベートチャットでは sendMessageDraft で返信をストリーミング。誰かがタイプしているように答えが伸びていきます。',
+    },
+  },
+
+  // --- 2026-03-01 · v0.2.0 -------------------------------------------------
+  {
+    id: 'email',
+    date: '2026-03-01',
+    tags: ['channels'],
+    version: 'v0.2.0',
+    title: {
+      en: 'Email support',
+      zh: '支持邮件',
+      ja: 'メール対応',
+    },
+    summary: {
+      en: 'An email service with multi-adapter support — bots can read and send mail.',
+      zh: '多适配器的邮件服务 —— Bot 可以收信、发信。',
+      ja: 'マルチアダプター対応のメールサービス。Bot がメールを読み書きできます。',
+    },
+  },
+  {
+    id: 'search-providers',
+    date: '2026-03-01',
+    tags: ['models'],
+    version: 'v0.2.0',
+    title: {
+      en: 'Nine search providers',
+      zh: '九家搜索服务商',
+      ja: '9 つの検索プロバイダー',
+    },
+    summary: {
+      en: 'Tavily plus eight more search providers — pick who answers your agent’s web searches.',
+      zh: 'Tavily 加上另外八家搜索服务商 —— Agent 搜网页用谁家，你说了算。',
+      ja: 'Tavily と 8 つの検索プロバイダー。エージェントの Web 検索を誰に任せるかを選べます。',
+    },
+  },
+  {
+    id: 'file-manager',
+    date: '2026-03-01',
+    tags: ['workspace'],
+    version: 'v0.2.0',
+    title: {
+      en: 'A file manager in the chat',
+      zh: '聊天页里的文件管理器',
+      ja: 'チャットページのファイルマネージャー',
+    },
+    summary: {
+      en: 'Browse the bot’s files right from the chat page, with paginated safe reads for big files.',
+      zh: '在聊天页直接浏览 Bot 的文件，大文件分页安全读取。',
+      ja: 'チャットページから Bot のファイルを直接閲覧。大きなファイルはページ分割で安全に読み込みます。',
+    },
+  },
+  {
+    id: 'schedule-page',
+    date: '2026-03-01',
+    tags: ['web'],
+    version: 'v0.2.0',
+    title: {
+      en: 'The schedule page',
+      zh: '计划任务页',
+      ja: 'スケジュールページ',
+    },
+    summary: {
+      en: 'Scheduled tasks get a page of their own, next to heartbeats and token-usage stats.',
+      zh: '定时任务有了自己的页面，旁边是心跳机制和 token 用量统计。',
+      ja: '定期タスクに専用ページが登場。ハートビートとトークン使用統計も並びます。',
+    },
+  },
+
+  // --- 2026-02 · firsts ------------------------------------------------------
   {
     id: 'first-release',
     date: '2026-02-23',
@@ -1039,6 +2382,8 @@ const entries: readonly ChangelogEntrySource[] = [
       ja: 'Memoh が世界に初公開：常時稼働するコンテナ化ホームエージェントの構想。',
     },
   },
+
+  // --- 2026-01 · the beginning ----------------------------------------------
   {
     id: 'where-it-started',
     date: '2026-01-09',

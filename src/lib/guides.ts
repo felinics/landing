@@ -169,6 +169,26 @@ const guides: GuideSource[] = [
       ja: 'Memoh は自分のコンピューターを持つエージェントです。登録から定期タスクまで、6 分の動画とあわせて一歩ずつ進めます。',
     },
   },
+  {
+    slug: 'real-workflows',
+    category: 'getting-started',
+    featured: true,
+    coverTitle: 'Real Workflows',
+    video: {
+      src: '/guides/real-workflows/real-workflows.mp4',
+      poster: '/guides/real-workflows/poster.jpg',
+    },
+    title: {
+      en: 'Four real workflows, with prompts you can copy',
+      zh: '四个真实工作流，提示词可以直接抄',
+      ja: '実際に動かしている 4 つのワークフローと、コピーできるプロンプト',
+    },
+    summary: {
+      en: 'A flight price monitor, a news trading bot, a Feishu doc edited from one prompt, and an arrival card that fills itself in. Each comes with the exact prompt, plus a six-minute video.',
+      zh: '机票价格监控、新闻交易 Bot、一句话改飞书文档、自动填入境卡。每个案例都附原始提示词，外加六分钟视频。',
+      ja: '航空券の価格監視、ニュース取引 Bot、プロンプト 1 つで編集する Feishu ドキュメント、自動入力される入国カード。それぞれのプロンプトと 6 分の動画つき。',
+    },
+  },
 ]
 
 const toGuide = (g: GuideSource, resolved: GuideLocale): Guide => ({

@@ -179,9 +179,9 @@ const guides: GuideSource[] = [
       poster: '/guides/real-workflows/poster.jpg',
     },
     title: {
-      en: 'Four real workflows, with prompts you can copy',
-      zh: '四个真实工作流，提示词可以直接抄',
-      ja: '実際に動かしている 4 つのワークフローと、コピーできるプロンプト',
+      en: 'Four real Memoh workflows, explained by our DevRel',
+      zh: 'DevRel 教你 Memoh 在实际使用的四个真实工作流',
+      ja: 'DevRel が教える、Memoh を実際に使った 4 つのワークフロー',
     },
     summary: {
       en: 'A flight price monitor, a news trading bot, a Feishu doc edited from one prompt, and an arrival card that fills itself in. Each comes with the exact prompt, plus a six-minute video.',

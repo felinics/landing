@@ -51,7 +51,7 @@ const pages = {
     url: 'https://memoh.ai/guides/memoh-101',
   },
   'guides/real-workflows': {
-    title: 'Four real workflows, with prompts you can copy | Memoh Guides',
+    title: 'Four real Memoh workflows, explained by our DevRel | Memoh Guides',
     description: 'A flight price monitor, a news trading bot, a Feishu doc edited from one prompt, and an arrival card that fills itself in. Four workflows running on Memoh, each with the exact prompt and a six-minute video.',
     socialDescription: 'A flight price monitor, a news trading bot, a Feishu doc edited from one prompt, and an arrival card that fills itself in. Four workflows running on Memoh, each with the exact prompt and a six-minute video.',
     url: 'https://memoh.ai/guides/real-workflows',

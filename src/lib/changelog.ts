@@ -1,4 +1,6 @@
-// Changelog content for /changelog — what shipped in Memoh, release by release.
+// Changelog content for /changelog — what shipped in Memoh, day by day.
+// Items are dated by the commit that landed them; releases and launches
+// additionally appear as announcement cards on their own date.
 //
 // Self-contained like src/lib/guides.ts: UI strings and entries live here
 // (keyed by locale) so the changelog never conflicts with in-flight locale-file
@@ -104,6 +106,8 @@ export const changelogItemKinds: readonly ChangelogItemKind[] = ['new', 'improve
 
 type ItemSource = {
   kind: ChangelogItemKind
+  /** ISO date (YYYY-MM-DD) the change landed — the commit date, not the release date. */
+  date: string
   tags: readonly ChangelogTagId[]
   text: Localized
 }
@@ -140,6 +144,7 @@ const releases: readonly ReleaseSource[] = [
     items: [
       {
         kind: 'new',
+        date: '2026-12-23',
         tags: ['milestone', 'web'],
         text: {
           en: 'Answers you can work in: sliders, forms and live calculators rendered right inside the conversation.',
@@ -149,6 +154,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'new',
+        date: '2026-12-22',
         tags: ['milestone', 'web'],
         text: {
           en: 'A face for every Bot, so a sidebar full of agents stays legible.',
@@ -158,6 +164,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'new',
+        date: '2026-12-22',
         tags: ['milestone', 'web'],
         text: {
           en: 'Room for your team: teammates can join and work with the same Bots.',
@@ -179,6 +186,7 @@ const releases: readonly ReleaseSource[] = [
     items: [
       {
         kind: 'improved',
+        date: '2026-12-21',
         tags: ['cloud'],
         text: {
           en: 'Existing Stripe-hosted subscriptions moved into the platform’s own billing; renewals, invoices and charges now close the loop inside Memoh Cloud.',
@@ -200,6 +208,7 @@ const releases: readonly ReleaseSource[] = [
     items: [
       {
         kind: 'new',
+        date: '2026-11-29',
         tags: ['web', 'agents'],
         text: {
           en: 'The agent can build small interfaces and draw on a declarative SVG canvas right inside its reply.',
@@ -209,6 +218,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'new',
+        date: '2026-11-17',
         tags: ['workspace', 'web'],
         text: {
           en: 'The workspace file viewer and the attachment panel preview PDF and DOCX documents in place, no download needed.',
@@ -218,6 +228,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'improved',
+        date: '2026-11-11',
         tags: ['web'],
         text: {
           en: 'The loading screen is rebuilt with a progress line, a hint when things are slow, and a proper failure state instead of an endless spinner.',
@@ -227,6 +238,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'improved',
+        date: '2026-11-11',
         tags: ['web'],
         text: {
           en: 'The login page no longer waits for the chat code to download, and panels and language packs load on demand.',
@@ -236,6 +248,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'improved',
+        date: '2026-11-19',
         tags: ['models'],
         text: {
           en: 'When a model provider fails, Memoh shows the upstream error verbatim, so you can tell a bad key from a rate limit at a glance.',
@@ -245,6 +258,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'fixed',
+        date: '2026-11-13',
         tags: ['web'],
         text: {
           en: 'Opening a session no longer waits forever for a snapshot; a failed history load shows a notice and a retry.',
@@ -254,6 +268,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'fixed',
+        date: '2026-11-13',
         tags: ['agents'],
         text: {
           en: 'Bot state no longer bleeds across bots, and model operations fail loudly instead of silently.',
@@ -263,6 +278,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'fixed',
+        date: '2026-11-11',
         tags: ['desktop'],
         text: {
           en: 'A dropped connection during desktop auto-update no longer pops an error box; uncaught errors go to the log.',
@@ -284,6 +300,7 @@ const releases: readonly ReleaseSource[] = [
     items: [
       {
         kind: 'new',
+        date: '2026-11-29',
         tags: ['cloud'],
         text: {
           en: 'A new wallet system: gifted credits spend first, refundable blocks are tracked and expire cleanly, plan changes prorate by the second, and coupons stack.',
@@ -293,6 +310,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'new',
+        date: '2026-11-29',
         tags: ['cloud'],
         text: {
           en: 'Airwallex joins as a payment channel, with multi-currency settlement.',
@@ -302,6 +320,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'new',
+        date: '2026-11-01',
         tags: ['cloud'],
         text: {
           en: 'Sign in with Google One Tap.',
@@ -311,6 +330,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'improved',
+        date: '2026-11-29',
         tags: ['cloud'],
         text: {
           en: 'Payment channels consolidate to Stripe and Airwallex; direct Alipay and QR checkout retire.',
@@ -332,6 +352,7 @@ const releases: readonly ReleaseSource[] = [
     items: [
       {
         kind: 'new',
+        date: '2026-11-07',
         tags: ['agents', 'channels'],
         text: {
           en: 'Each scheduled task can notify you when it runs: in the app, or through the IM channels you have connected.',
@@ -341,6 +362,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'new',
+        date: '2026-11-06',
         tags: ['agents'],
         text: {
           en: 'Claude Code accounts sign in inside the workspace, and the remaining quota shows right there.',
@@ -350,6 +372,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'improved',
+        date: '2026-11-03',
         tags: ['web'],
         text: {
           en: 'Edit a sent message where it sits, with smooth repositioning on save and retry; the composer lets you pick which key sends.',
@@ -359,6 +382,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'fixed',
+        date: '2026-11-08',
         tags: ['agents'],
         text: {
           en: 'Bots use one effective timezone, so the agent and its cron schedules no longer drift apart.',
@@ -368,6 +392,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'fixed',
+        date: '2026-11-03',
         tags: ['web'],
         text: {
           en: 'A send stopped before the first word returns to the composer.',
@@ -391,6 +416,7 @@ const releases: readonly ReleaseSource[] = [
     items: [
       {
         kind: 'new',
+        date: '2026-11-02',
         tags: ['web'],
         text: {
           en: 'Sessions track an unread state, and finished work can raise a system notification so you do not have to keep the tab open.',
@@ -400,6 +426,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'new',
+        date: '2026-10-19',
         tags: ['web'],
         text: {
           en: 'With a PWA manifest and icons, Memoh installs to your phone home screen and opens like a native app.',
@@ -409,6 +436,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'new',
+        date: '2026-10-25',
         tags: ['models'],
         text: {
           en: 'The server manages a models.dev catalog, so adding a model is picking it from a list instead of typing its parameters by hand.',
@@ -418,6 +446,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'new',
+        date: '2026-10-22',
         tags: ['agents', 'web'],
         text: {
           en: 'Agents publish images and files by referencing them in Markdown; the file lands in the chat, not in a path you have to go find.',
@@ -427,6 +456,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'improved',
+        date: '2026-10-24',
         tags: ['agents'],
         text: {
           en: 'Compaction now happens inside a run at step boundaries, with history checkpoints instead of overlays, and it reuses the provider prefix cache.',
@@ -436,6 +466,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'improved',
+        date: '2026-10-22',
         tags: ['channels'],
         text: {
           en: 'Telegram topic groups keep each topic as its own session, and replies are delivered back to the topic they came from.',
@@ -445,6 +476,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'fixed',
+        date: '2026-10-22',
         tags: ['agents'],
         text: {
           en: 'Switching bots no longer aborts the other bot’s running task.',
@@ -454,6 +486,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'fixed',
+        date: '2026-11-01',
         tags: ['web'],
         text: {
           en: 'Dark theme no longer flashes light on first paint.',
@@ -475,6 +508,7 @@ const releases: readonly ReleaseSource[] = [
     items: [
       {
         kind: 'new',
+        date: '2026-10-09',
         tags: ['cloud'],
         text: {
           en: 'Renewals send a heads-up before charging, and you are notified when an invoice settles or a charge fails.',
@@ -484,6 +518,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'improved',
+        date: '2026-10-24',
         tags: ['cloud'],
         text: {
           en: 'Model-call failures carry distinct codes and copy for an empty balance, team rate limits and upstream outages.',
@@ -493,6 +528,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'improved',
+        date: '2026-10-09',
         tags: ['cloud'],
         text: {
           en: 'A stream that drops mid-call settles on the usage actually seen; you are not billed past it.',
@@ -514,6 +550,7 @@ const releases: readonly ReleaseSource[] = [
     items: [
       {
         kind: 'new',
+        date: '2026-10-18',
         tags: ['agents'],
         text: {
           en: 'Every agent ships with a memoh-help skill: ask it how Memoh works and it answers from the official docs.',
@@ -523,6 +560,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'new',
+        date: '2026-10-10',
         tags: ['web'],
         text: {
           en: 'Context usage is redrawn as a grid, and a full inspector shows exactly what fills the model’s context window.',
@@ -532,6 +570,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'new',
+        date: '2026-10-19',
         tags: ['agents'],
         text: {
           en: 'Grok Build runs as a direct runtime alongside Codex and Claude Code.',
@@ -541,6 +580,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'new',
+        date: '2026-10-17',
         tags: ['web', 'agents'],
         text: {
           en: 'Scheduled-task cards expand to show the session of each run, so you can see what the task actually did last night.',
@@ -550,6 +590,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'new',
+        date: '2026-10-10',
         tags: ['channels'],
         text: {
           en: 'In IM channels, /new can name the agent the fresh session should use.',
@@ -559,6 +600,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'improved',
+        date: '2026-10-15',
         tags: ['channels'],
         text: {
           en: 'Feishu replies move to JSON 2.0 Markdown card components, streaming through CardKit.',
@@ -568,6 +610,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'improved',
+        date: '2026-10-17',
         tags: ['web'],
         text: {
           en: 'The session menu supports multi-select and batch delete.',
@@ -577,6 +620,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'fixed',
+        date: '2026-10-11',
         tags: ['web'],
         text: {
           en: 'Deleting the current bot falls back to another one instead of a dead end.',
@@ -586,6 +630,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'fixed',
+        date: '2026-10-11',
         tags: ['agents'],
         text: {
           en: 'Chat stays available when auxiliary context fails to load.',
@@ -607,6 +652,7 @@ const releases: readonly ReleaseSource[] = [
     items: [
       {
         kind: 'new',
+        date: '2026-09-20',
         tags: ['workspace'],
         text: {
           en: 'OpenTelemetry tracing spans every turn, model call and tool call, with HTTP metrics and Go runtime stats alongside; off by default.',
@@ -616,6 +662,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'new',
+        date: '2026-09-27',
         tags: ['agents'],
         text: {
           en: 'Set configurable budgets on agent runs, so a loop that got carried away stops before your bill does.',
@@ -625,6 +672,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'new',
+        date: '2026-10-02',
         tags: ['models', 'agents'],
         text: {
           en: 'Choose which model forms long-term memory, and see memory usage recorded like any other usage.',
@@ -634,6 +682,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'new',
+        date: '2026-10-01',
         tags: ['models'],
         text: {
           en: 'OpenCode Go models join the provider lineup, and new models can declare which reasoning efforts they support.',
@@ -643,6 +692,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'improved',
+        date: '2026-09-27',
         tags: ['agents'],
         text: {
           en: 'Interrupted sessions resume after a graceful shutdown; a server upgrade no longer kills the work in flight.',
@@ -652,6 +702,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'improved',
+        date: '2026-09-28',
         tags: ['models'],
         text: {
           en: 'ChatGPT accounts show their Codex quota and when it resets.',
@@ -661,6 +712,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'improved',
+        date: '2026-09-19',
         tags: ['channels'],
         text: {
           en: 'QQ direct messages stream through the official stream_messages API instead of edit tricks.',
@@ -670,6 +722,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'improved',
+        date: '2026-10-05',
         tags: ['workspace'],
         text: {
           en: 'Creating a Folder lets you browse the remote device and pick a directory, instead of typing a path from memory.',
@@ -679,6 +732,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'fixed',
+        date: '2026-09-25',
         tags: ['web'],
         text: {
           en: 'Bot creation takes an idempotency key, so a lost response and a resend no longer create two bots.',
@@ -688,6 +742,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'fixed',
+        date: '2026-09-30',
         tags: ['workspace'],
         text: {
           en: 'The browser terminal is no longer killed at the five-minute mark.',
@@ -709,6 +764,7 @@ const releases: readonly ReleaseSource[] = [
     items: [
       {
         kind: 'new',
+        date: '2026-09-11',
         tags: ['workspace'],
         text: {
           en: 'Connectors, MCP servers and skills unify into one App model: install them from the chat sidebar and authorize them right at install time.',
@@ -718,6 +774,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'new',
+        date: '2026-09-12',
         tags: ['web'],
         text: {
           en: 'Voice input lands with Qwen ASR transcription; the recording bar replaces the composer line in place.',
@@ -727,6 +784,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'new',
+        date: '2026-09-14',
         tags: ['desktop'],
         text: {
           en: 'The desktop app updates in the background, with an update entry in the sidebar when a new version is ready.',
@@ -736,6 +794,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'new',
+        date: '2026-09-09',
         tags: ['agents'],
         text: {
           en: 'Send live steering input to a session that is already working, or queue a follow-up that runs the moment it finishes.',
@@ -745,6 +804,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'new',
+        date: '2026-09-01',
         tags: ['agents'],
         text: {
           en: 'Codex gains a direct runtime, with no ACP bridge in between.',
@@ -754,6 +814,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'improved',
+        date: '2026-08-30',
         tags: ['agents'],
         text: {
           en: 'Agent credentials persist in an encrypted store instead of plain files.',
@@ -763,6 +824,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'improved',
+        date: '2026-09-14',
         tags: ['channels'],
         text: {
           en: 'Telegram animated stickers render in a WASM sandbox, so the model actually sees what the sticker shows.',
@@ -772,6 +834,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'improved',
+        date: '2026-09-12',
         tags: ['web'],
         text: {
           en: 'Revisiting a session shows the cached conversation immediately when nothing changed; no spinner for something you just read.',
@@ -781,6 +844,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'fixed',
+        date: '2026-09-15',
         tags: ['agents'],
         text: {
           en: 'Tool output is normalized before storage, so invalid UTF-8 no longer corrupts history.',
@@ -790,6 +854,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'fixed',
+        date: '2026-09-05',
         tags: ['web'],
         text: {
           en: 'Mobile settings layout and back navigation behave again.',
@@ -811,6 +876,7 @@ const releases: readonly ReleaseSource[] = [
     items: [
       {
         kind: 'new',
+        date: '2026-09-15',
         tags: ['cloud', 'workspace'],
         text: {
           en: 'The in-house Kibotos computer backend ships: 40 GiB system disks, a native desktop stream, expandable persistent disks, and stackable Computer entitlements.',
@@ -820,6 +886,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'new',
+        date: '2026-09-12',
         tags: ['cloud'],
         text: {
           en: 'A ticket system: file a ticket with attachments and follow its progress.',
@@ -829,6 +896,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'new',
+        date: '2026-09-07',
         tags: ['cloud'],
         text: {
           en: 'Stripe Checkout opens subscriptions online, and the Customer Portal handles cards, invoices and plan changes self-serve.',
@@ -838,6 +906,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'new',
+        date: '2026-09-17',
         tags: ['cloud'],
         text: {
           en: 'Sign-ups move to a waitlist: admins approve accounts, and when registration reopens, waitlisted accounts convert on next login.',
@@ -847,6 +916,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'new',
+        date: '2026-09-19',
         tags: ['cloud'],
         text: {
           en: 'A status page launches, with independent synthetic probes reflecting service health.',
@@ -856,6 +926,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'new',
+        date: '2026-09-02',
         tags: ['cloud'],
         text: {
           en: 'Team members can leave on their own, and owners can hand over ownership before they go.',
@@ -865,6 +936,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'improved',
+        date: '2026-09-04',
         tags: ['cloud'],
         text: {
           en: 'Pricing moves from dollars to Credits, with bills and usage shown in one unit.',
@@ -874,6 +946,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'fixed',
+        date: '2026-09-15',
         tags: ['cloud'],
         text: {
           en: 'Deleting a bot frees its computer quota immediately, and new disks cap at the plan’s remaining quota instead of overshooting.',
@@ -911,6 +984,7 @@ const releases: readonly ReleaseSource[] = [
     items: [
       {
         kind: 'new',
+        date: '2026-08-25',
         tags: ['agents'],
         text: {
           en: 'Each bot carries its own configurable set of agents, instead of one global lineup.',
@@ -920,6 +994,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'new',
+        date: '2026-08-22',
         tags: ['web'],
         text: {
           en: 'Drop files onto the chat or the workspace file tree to upload them.',
@@ -929,6 +1004,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'improved',
+        date: '2026-08-19',
         tags: ['web'],
         text: {
           en: 'Connector tool calls are marked with the connector’s logo, so you can see at a glance which service the agent just touched.',
@@ -938,6 +1014,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'improved',
+        date: '2026-08-22',
         tags: ['web'],
         text: {
           en: 'Come back to a tab and the stream catches up instantly, instead of replaying what you missed.',
@@ -959,6 +1036,7 @@ const releases: readonly ReleaseSource[] = [
     items: [
       {
         kind: 'new',
+        date: '2026-08-30',
         tags: ['cloud'],
         text: {
           en: 'The pricing storefront goes live; new teams land in the global billing region and can switch regions self-serve.',
@@ -968,6 +1046,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'new',
+        date: '2026-08-05',
         tags: ['cloud'],
         text: {
           en: 'Stripe joins as a payment channel (previously Alipay only).',
@@ -977,6 +1056,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'improved',
+        date: '2026-08-16',
         tags: ['cloud'],
         text: {
           en: 'Every usage row is labeled with the Credits it actually billed, so statements reconcile.',
@@ -998,6 +1078,7 @@ const releases: readonly ReleaseSource[] = [
     items: [
       {
         kind: 'new',
+        date: '2026-08-14',
         tags: ['workspace'],
         text: {
           en: 'Computer Access arrives with a Continue-on picker: hand the task to one of your own machines and the agent keeps working there.',
@@ -1007,6 +1088,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'new',
+        date: '2026-08-06',
         tags: ['web'],
         text: {
           en: 'A real mobile shell: a route-depth navigation model, stacked settings pages and touch-sized controls.',
@@ -1016,6 +1098,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'new',
+        date: '2026-08-05',
         tags: ['agents'],
         text: {
           en: 'Subagent sessions persist incrementally and stream in real time: watch one work, or open it and talk to it directly.',
@@ -1025,6 +1108,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'new',
+        date: '2026-08-13',
         tags: ['agents'],
         text: {
           en: 'Each scheduled task picks its own session, model or agent, reasoning effort and working directory.',
@@ -1034,6 +1118,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'new',
+        date: '2026-08-05',
         tags: ['workspace'],
         text: {
           en: 'Bots get their own working directories, with sessions bound immutably to the directory they started in.',
@@ -1043,6 +1128,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'new',
+        date: '2026-08-18',
         tags: ['workspace'],
         text: {
           en: 'Install and manage Registry skill packages straight from the Supermarket.',
@@ -1052,6 +1138,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'improved',
+        date: '2026-08-05',
         tags: ['web'],
         text: {
           en: 'Settings surfaces autosave as you change them; the manual save buttons are gone.',
@@ -1061,6 +1148,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'improved',
+        date: '2026-08-06',
         tags: ['models'],
         text: {
           en: 'PDF attachments route natively to models with file input, so the model reads the document itself rather than an extraction.',
@@ -1070,6 +1158,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'improved',
+        date: '2026-07-30',
         tags: ['agents'],
         text: {
           en: 'Context compaction works dependably out of the box; the manual knobs fold into one model-relative controller.',
@@ -1079,6 +1168,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'improved',
+        date: '2026-08-03',
         tags: ['workspace'],
         text: {
           en: 'New bots come with their workspace desktop enabled by default.',
@@ -1115,6 +1205,7 @@ const releases: readonly ReleaseSource[] = [
     items: [
       {
         kind: 'new',
+        date: '2026-07-13',
         tags: ['web'],
         text: {
           en: 'Run several chat session panels at once in one window.',
@@ -1124,6 +1215,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'new',
+        date: '2026-07-15',
         tags: ['workspace'],
         text: {
           en: 'The remote runtime gives agents host-level access to other computers, with per-request execution targets.',
@@ -1133,6 +1225,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'new',
+        date: '2026-07-14',
         tags: ['models'],
         text: {
           en: 'OpenAI Codex gets device authorization and GitHub Copilot shares the same OAuth flow, both with managed model catalogs.',
@@ -1142,6 +1235,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'improved',
+        date: '2026-07-16',
         tags: ['channels'],
         text: {
           en: 'When an agent needs your decision, the ask_user interaction adapts to whatever channel you are on: web, Telegram or anywhere else.',
@@ -1151,6 +1245,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'improved',
+        date: '2026-07-22',
         tags: ['web'],
         text: {
           en: 'Approvals, command results and errors unify into one dock above the composer, instead of scattering across the page.',
@@ -1172,6 +1267,7 @@ const releases: readonly ReleaseSource[] = [
     items: [
       {
         kind: 'new',
+        date: '2026-07-25',
         tags: ['cloud'],
         text: {
           en: 'The plan system takes shape: per-plan gifted credits, a single-free-team rule and a real billing pipeline.',
@@ -1181,6 +1277,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'new',
+        date: '2026-07-23',
         tags: ['cloud', 'models'],
         text: {
           en: 'Built-in models meter by token usage, billed in Credits.',
@@ -1190,6 +1287,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'new',
+        date: '2026-07-31',
         tags: ['cloud', 'workspace'],
         text: {
           en: 'The Runtime CLI ships on npm: connect your own machine to the Cloud as a runtime from the command line.',
@@ -1211,6 +1309,7 @@ const releases: readonly ReleaseSource[] = [
     items: [
       {
         kind: 'new',
+        date: '2026-07-11',
         tags: ['desktop'],
         text: {
           en: 'The desktop app gains a remote server connection flow: run the server wherever you like and bring the app along.',
@@ -1220,6 +1319,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'improved',
+        date: '2026-07-08',
         tags: ['web'],
         text: {
           en: 'Signing in gets a bare form with an animated dot matrix behind it, ported from the SaaS login language.',
@@ -1241,6 +1341,7 @@ const releases: readonly ReleaseSource[] = [
     items: [
       {
         kind: 'new',
+        date: '2026-06-29',
         tags: ['web', 'agents'],
         text: {
           en: 'Conversation history becomes a DAG of turns: fork a thread, edit a message, retry an answer; nothing is lost.',
@@ -1250,6 +1351,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'new',
+        date: '2026-06-27',
         tags: ['agents'],
         text: {
           en: 'The Hermes agent runs in Memoh over ACP, and Codex gains device-code sign-in.',
@@ -1259,6 +1361,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'new',
+        date: '2026-06-30',
         tags: ['models'],
         text: {
           en: 'Add a provider from a template instead of filling in endpoints by hand; Zhipu AI joins as a preset.',
@@ -1268,6 +1371,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'new',
+        date: '2026-06-29',
         tags: ['channels'],
         text: {
           en: 'A whole group chat can be granted bot access as a member, instead of linking each person one by one.',
@@ -1277,6 +1381,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'new',
+        date: '2026-06-28',
         tags: ['workspace'],
         text: {
           en: 'The workspace toolkit ships with a Python runtime, so agents can run scripts without setting anything up.',
@@ -1286,6 +1391,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'improved',
+        date: '2026-07-04',
         tags: ['desktop'],
         text: {
           en: 'The macOS DMG gets a styled layout with double-click self-install.',
@@ -1295,6 +1401,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'improved',
+        date: '2026-07-04',
         tags: ['channels', 'web'],
         text: {
           en: 'Slash quick actions and skill activation become backend-authoritative, so every client offers the same commands.',
@@ -1316,6 +1423,7 @@ const releases: readonly ReleaseSource[] = [
     items: [
       {
         kind: 'new',
+        date: '2026-06-24',
         tags: ['channels'],
         text: {
           en: 'LINE joins the channel lineup.',
@@ -1325,6 +1433,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'new',
+        date: '2026-06-24',
         tags: ['models'],
         text: {
           en: 'Video generation providers join image generation; agents can produce short videos too.',
@@ -1334,6 +1443,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'new',
+        date: '2026-06-22',
         tags: ['web'],
         text: {
           en: 'VS Code-style ephemeral preview tabs, and localhost links from Markdown or the terminal open in an in-workspace browser tab.',
@@ -1343,6 +1453,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'new',
+        date: '2026-06-24',
         tags: ['web'],
         text: {
           en: 'The session info panel lists the subagents that are currently running.',
@@ -1352,6 +1463,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'improved',
+        date: '2026-06-21',
         tags: ['channels'],
         text: {
           en: 'An outbound rich-message renderer formats replies properly on each IM platform instead of sending plain text everywhere.',
@@ -1373,6 +1485,7 @@ const releases: readonly ReleaseSource[] = [
     items: [
       {
         kind: 'new',
+        date: '2026-06-16',
         tags: ['web'],
         text: {
           en: 'The whole interface gains a Japanese locale.',
@@ -1382,6 +1495,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'new',
+        date: '2026-06-16',
         tags: ['agents'],
         text: {
           en: 'Hooks let you run your own logic at points in a bot’s lifecycle.',
@@ -1391,6 +1505,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'new',
+        date: '2026-06-14',
         tags: ['agents'],
         text: {
           en: 'The apply_patch tool lets agents edit files as diffs instead of rewriting them whole.',
@@ -1400,6 +1515,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'new',
+        date: '2026-06-12',
         tags: ['models'],
         text: {
           en: 'Pluggable web-fetch providers decide how agents read pages, same as search providers do for search.',
@@ -1409,6 +1525,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'new',
+        date: '2026-06-16',
         tags: ['workspace'],
         text: {
           en: 'Supermarket plugins can ship as trusted bundles with install scripts that run on setup.',
@@ -1418,6 +1535,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'new',
+        date: '2026-06-17',
         tags: ['web'],
         text: {
           en: 'A keyboard-shortcuts settings page, font family and size preferences, and a Shiki/Mermaid theme choice.',
@@ -1427,6 +1545,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'new',
+        date: '2026-06-13',
         tags: ['web'],
         text: {
           en: 'The scroll rail gains a minimap outline of the conversation, so you can jump straight to the part you remember.',
@@ -1436,6 +1555,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'improved',
+        date: '2026-06-14',
         tags: ['agents'],
         text: {
           en: 'Long-term memory compacts semantically, merging what belongs together instead of trimming by age.',
@@ -1457,6 +1577,7 @@ const releases: readonly ReleaseSource[] = [
     items: [
       {
         kind: 'new',
+        date: '2026-06-06',
         tags: ['workspace'],
         text: {
           en: 'A marketplace for plugins opens, with live progress streamed while a bot is being created.',
@@ -1466,6 +1587,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'new',
+        date: '2026-06-07',
         tags: ['workspace'],
         text: {
           en: 'Cap CPU and memory per workspace, with containerd Kata runtime support for stronger isolation.',
@@ -1475,6 +1597,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'improved',
+        date: '2026-06-07',
         tags: ['agents'],
         text: {
           en: 'Onboarding integrates Codex and Claude Code with bring-your-own-key, so a fresh install is useful in minutes.',
@@ -1496,6 +1619,7 @@ const releases: readonly ReleaseSource[] = [
     items: [
       {
         kind: 'new',
+        date: '2026-06-02',
         tags: ['agents'],
         text: {
           en: 'Claude Code runs inside Memoh over the Agent Client Protocol.',
@@ -1505,6 +1629,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'new',
+        date: '2026-06-03',
         tags: ['workspace'],
         text: {
           en: 'The workspace gains a browser tab, so you can watch what the agent is looking at.',
@@ -1514,6 +1639,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'new',
+        date: '2026-06-03',
         tags: ['agents'],
         text: {
           en: 'The ask_user flow pauses the run until you answer, then resumes where it left off.',
@@ -1550,6 +1676,7 @@ const releases: readonly ReleaseSource[] = [
     items: [
       {
         kind: 'new',
+        date: '2026-05-20',
         tags: ['agents'],
         text: {
           en: 'Agents see and operate their desktop through accessibility-based computer_observe and computer_action tools.',
@@ -1559,6 +1686,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'new',
+        date: '2026-05-30',
         tags: ['agents'],
         text: {
           en: 'Codex joins as an ACP agent, bridged to Memoh’s own tools.',
@@ -1568,6 +1696,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'new',
+        date: '2026-05-31',
         tags: ['workspace'],
         text: {
           en: 'Export a whole bot and restore it selectively, section by section.',
@@ -1577,6 +1706,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'new',
+        date: '2026-05-30',
         tags: ['web'],
         text: {
           en: 'A guided onboarding flow for new installs, and workspace people management for everyone after that.',
@@ -1586,6 +1716,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'improved',
+        date: '2026-05-31',
         tags: ['web'],
         text: {
           en: 'Bot URLs become name-oriented: /bot/snow instead of an opaque id.',
@@ -1608,6 +1739,7 @@ const releases: readonly ReleaseSource[] = [
     items: [
       {
         kind: 'new',
+        date: '2026-05-03',
         tags: ['desktop'],
         text: {
           en: 'The desktop app becomes self-contained: a bundled local server with embedded Qdrant and SQLite, a system tray, and no external services to install.',
@@ -1617,6 +1749,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'new',
+        date: '2026-05-09',
         tags: ['web'],
         text: {
           en: 'Pick a color scheme in Appearance settings.',
@@ -1626,6 +1759,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'improved',
+        date: '2026-05-07',
         tags: ['workspace'],
         text: {
           en: 'Workspace desktops move to VNC inside the container: a full graphical desktop the agent (and you) can see.',
@@ -1635,6 +1769,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'improved',
+        date: '2026-05-04',
         tags: ['models'],
         text: {
           en: 'Anthropic prompt caching cuts the cost of long, repeated contexts.',
@@ -1672,6 +1807,7 @@ const releases: readonly ReleaseSource[] = [
     items: [
       {
         kind: 'new',
+        date: '2026-04-28',
         tags: ['agents'],
         text: {
           en: 'A tool-call approval workflow: risky operations pause until you approve them.',
@@ -1681,6 +1817,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'new',
+        date: '2026-04-28',
         tags: ['web'],
         text: {
           en: 'The chat page becomes a multi-tab workspace with a rich sidebar, laid out like an editor.',
@@ -1702,6 +1839,7 @@ const releases: readonly ReleaseSource[] = [
     items: [
       {
         kind: 'improved',
+        date: '2026-04-25',
         tags: ['desktop'],
         text: {
           en: 'The desktop app is rebuilt on Electron.',
@@ -1711,6 +1849,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'new',
+        date: '2026-04-24',
         tags: ['workspace'],
         text: {
           en: 'A container metrics view and per-call token usage records.',
@@ -1732,6 +1871,7 @@ const releases: readonly ReleaseSource[] = [
     items: [
       {
         kind: 'new',
+        date: '2026-04-19',
         tags: ['channels'],
         text: {
           en: 'Slack joins the channels, with structured tool-call display that edits in place.',
@@ -1741,6 +1881,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'new',
+        date: '2026-04-22',
         tags: ['models'],
         text: {
           en: 'Incoming voice messages are transcribed so the agent can read them, with expanded speech provider support.',
@@ -1750,6 +1891,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'improved',
+        date: '2026-04-23',
         tags: ['web'],
         text: {
           en: 'Create and edit scheduled tasks in a structured UI instead of writing cron lines.',
@@ -1771,6 +1913,7 @@ const releases: readonly ReleaseSource[] = [
     items: [
       {
         kind: 'new',
+        date: '2026-03-31',
         tags: ['workspace'],
         text: {
           en: 'An integrated MCP and skill marketplace: browse, submit, and install capabilities into your bots.',
@@ -1780,6 +1923,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'new',
+        date: '2026-04-13',
         tags: ['agents'],
         text: {
           en: 'Agents run tasks in the background and notify you when they finish.',
@@ -1789,6 +1933,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'new',
+        date: '2026-04-03',
         tags: ['models'],
         text: {
           en: 'Image generation models arrive with a generate_image tool for agents.',
@@ -1798,6 +1943,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'new',
+        date: '2026-04-02',
         tags: ['web'],
         text: {
           en: 'A session info panel shows message count, context usage, cache stats and active skills, plus /status and /compact commands.',
@@ -1807,6 +1953,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'new',
+        date: '2026-04-13',
         tags: ['models'],
         text: {
           en: 'Sign in to GitHub Copilot with the device flow and use its models.',
@@ -1816,6 +1963,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'new',
+        date: '2026-04-13',
         tags: ['channels'],
         text: {
           en: 'A Misskey channel adapter joins the lineup.',
@@ -1825,6 +1973,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'new',
+        date: '2026-04-10',
         tags: ['workspace'],
         text: {
           en: 'Workspace containers can attach GPUs through CDI.',
@@ -1834,6 +1983,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'new',
+        date: '2026-04-14',
         tags: ['agents'],
         text: {
           en: 'Pick a bot security posture from presets instead of assembling ACL rules by hand.',
@@ -1855,6 +2005,7 @@ const releases: readonly ReleaseSource[] = [
     items: [
       {
         kind: 'new',
+        date: '2026-03-28',
         tags: ['web'],
         text: {
           en: 'The web interface is rebuilt from scratch, with a unified brand icon system and redesigned model cards.',
@@ -1864,6 +2015,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'new',
+        date: '2026-03-27',
         tags: ['desktop'],
         text: {
           en: 'Memoh gets its first desktop app, built with Tauri.',
@@ -1873,6 +2025,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'new',
+        date: '2026-03-22',
         tags: ['agents'],
         text: {
           en: 'Context compaction automatically summarizes old messages when a conversation gets long, with a ratio setting to control how much is kept.',
@@ -1882,6 +2035,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'new',
+        date: '2026-03-22',
         tags: ['channels'],
         text: {
           en: 'A WeChat adapter with QR-code sign-in brings bots to the biggest chat app.',
@@ -1891,6 +2045,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'new',
+        date: '2026-03-22',
         tags: ['channels'],
         text: {
           en: 'First-round Matrix support lands for the self-hosting crowd.',
@@ -1900,6 +2055,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'new',
+        date: '2026-03-27',
         tags: ['agents'],
         text: {
           en: 'OpenAI Codex can do the agent work.',
@@ -1909,6 +2065,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'new',
+        date: '2026-03-22',
         tags: ['models'],
         text: {
           en: 'Fifteen provider presets ship built in, and search/TTS providers are auto-created at startup with an enable toggle.',
@@ -1918,6 +2075,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'new',
+        date: '2026-03-29',
         tags: ['web'],
         text: {
           en: 'Override the model and reasoning effort per message, without leaving the conversation.',
@@ -1927,6 +2085,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'improved',
+        date: '2026-03-26',
         tags: ['agents'],
         text: {
           en: 'Schedules and user runtime respect timezones, with a searchable timezone picker.',
@@ -1963,6 +2122,7 @@ const releases: readonly ReleaseSource[] = [
     items: [
       {
         kind: 'new',
+        date: '2026-03-07',
         tags: ['channels'],
         text: {
           en: 'QQ joins the channels with an image message pipeline; Discord and Feishu gain quoted-message context.',
@@ -1972,6 +2132,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'new',
+        date: '2026-03-11',
         tags: ['workspace'],
         text: {
           en: 'Every bot container gets an interactive web terminal, so you can poke around the agent’s computer yourself.',
@@ -1981,6 +2142,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'new',
+        date: '2026-03-13',
         tags: ['models'],
         text: {
           en: 'A TTS system gives bots a voice for their replies.',
@@ -1990,6 +2152,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'new',
+        date: '2026-03-09',
         tags: ['web'],
         text: {
           en: 'Abort a streaming reply over WebSocket when you have already read enough.',
@@ -1999,6 +2162,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'new',
+        date: '2026-03-14',
         tags: ['agents'],
         text: {
           en: 'Guest chat ACLs and source-aware trigger rules decide who the bot answers, and where.',
@@ -2008,6 +2172,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'improved',
+        date: '2026-03-10',
         tags: ['channels'],
         text: {
           en: 'The Gmail provider signs in with OAuth2 instead of app passwords.',
@@ -2029,6 +2194,7 @@ const releases: readonly ReleaseSource[] = [
     items: [
       {
         kind: 'new',
+        date: '2026-03-07',
         tags: ['workspace'],
         text: {
           en: 'Agents get a browser of their own for reading and acting on the web.',
@@ -2038,6 +2204,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'new',
+        date: '2026-03-06',
         tags: ['workspace'],
         text: {
           en: 'Container data gains explicit workflows with snapshots you can roll back to.',
@@ -2059,6 +2226,7 @@ const releases: readonly ReleaseSource[] = [
     items: [
       {
         kind: 'new',
+        date: '2026-03-03',
         tags: ['models'],
         text: {
           en: 'Import models from a provider, with per-model probe testing that auto-detects what each one can do.',
@@ -2068,6 +2236,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'new',
+        date: '2026-03-04',
         tags: ['agents'],
         text: {
           en: 'Connect MCP servers that require OAuth sign-in.',
@@ -2077,6 +2246,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'new',
+        date: '2026-03-04',
         tags: ['agents'],
         text: {
           en: 'The read_media tool lets the model view an image on demand; loop detection keeps runaway agents in check.',
@@ -2086,6 +2256,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'improved',
+        date: '2026-03-03',
         tags: ['channels'],
         text: {
           en: 'Private chats stream replies through sendMessageDraft, so the answer grows like someone typing.',
@@ -2107,6 +2278,7 @@ const releases: readonly ReleaseSource[] = [
     items: [
       {
         kind: 'new',
+        date: '2026-02-28',
         tags: ['channels'],
         text: {
           en: 'An email service with multi-adapter support: bots can read and send mail.',
@@ -2116,6 +2288,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'new',
+        date: '2026-02-26',
         tags: ['models'],
         text: {
           en: 'Tavily plus eight more search providers: you pick who answers your agent’s web searches.',
@@ -2125,6 +2298,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'new',
+        date: '2026-03-01',
         tags: ['workspace'],
         text: {
           en: 'Browse the bot’s files right from the chat page, with paginated safe reads for big files.',
@@ -2134,6 +2308,7 @@ const releases: readonly ReleaseSource[] = [
       },
       {
         kind: 'new',
+        date: '2026-03-01',
         tags: ['web'],
         text: {
           en: 'Scheduled tasks get a page of their own, next to heartbeats and token-usage stats.',
@@ -2193,23 +2368,36 @@ const releases: readonly ReleaseSource[] = [
 ] as const
 
 // ---------------------------------------------------------------------------
-// Time filter — years come from the releases; 2027 is reserved so the chip is
-// already there when January lands
+// Day view — every item shows on the day its commit landed, not the day the
+// release was tagged. Blocks worth announcing on their own (a version tag, a
+// summary, or a blog post) also appear as a card on their block date.
 // ---------------------------------------------------------------------------
+
+const hasCard = (release: ReleaseSource) =>
+  Boolean(release.version || release.summary || release.blog)
+
+const allDates = (): string[] => {
+  const dates: string[] = []
+  for (const release of releases) {
+    if (hasCard(release)) dates.push(release.date)
+    for (const item of release.items ?? []) dates.push(item.date)
+  }
+  return dates
+}
 
 const reservedYears = [2027]
 
 export const getChangelogYears = (): number[] => {
   const years = new Set<number>(reservedYears)
-  for (const release of releases) years.add(Number(release.date.slice(0, 4)))
+  for (const date of allDates()) years.add(Number(date.slice(0, 4)))
   return [...years].sort((a, b) => b - a)
 }
 
-/** Months (1-12) that have releases in the given year, ascending. */
+/** Months (1-12) that have activity in the given year, ascending. */
 export const getChangelogMonths = (year: number): number[] => {
   const months = new Set<number>()
-  for (const release of releases) {
-    if (Number(release.date.slice(0, 4)) === year) months.add(Number(release.date.slice(5, 7)))
+  for (const date of allDates()) {
+    if (Number(date.slice(0, 4)) === year) months.add(Number(date.slice(5, 7)))
   }
   return [...months].sort((a, b) => a - b)
 }
@@ -2220,11 +2408,12 @@ export const getChangelogMonths = (year: number): number[] => {
 
 export type ChangelogItem = {
   kind: ChangelogItemKind
+  date: string
   tags: ChangelogTagId[]
   text: string
 }
 
-export type ChangelogRelease = {
+export type ChangelogCard = {
   id: string
   date: string
   version?: string
@@ -2233,24 +2422,49 @@ export type ChangelogRelease = {
   tags: ChangelogTagId[]
   title: string
   summary?: string
+}
+
+export type ChangelogDay = {
+  date: string
+  cards: ChangelogCard[]
   items: ChangelogItem[]
 }
 
-export const getChangelogReleases = (locale: string): ChangelogRelease[] => {
+/** Days with activity, newest first; items land on their commit date. */
+export const getChangelogDays = (locale: string): ChangelogDay[] => {
   const resolved = resolveLocale(locale)
-  return releases.map((release) => ({
-    id: release.id,
-    date: release.date,
-    version: release.version,
-    releaseUrl: release.version ? `https://github.com/felinics/Memoh/releases/tag/${release.version}` : undefined,
-    blog: release.blog,
-    tags: [...(release.tags ?? [])],
-    title: release.title[resolved],
-    summary: release.summary?.[resolved],
-    items: (release.items ?? []).map((item) => ({
-      kind: item.kind,
-      tags: [...item.tags],
-      text: item.text[resolved],
-    })),
-  }))
+  const days = new Map<string, ChangelogDay>()
+  const dayOf = (date: string): ChangelogDay => {
+    let day = days.get(date)
+    if (!day) {
+      day = { date, cards: [], items: [] }
+      days.set(date, day)
+    }
+    return day
+  }
+  for (const release of releases) {
+    if (hasCard(release)) {
+      dayOf(release.date).cards.push({
+        id: release.id,
+        date: release.date,
+        version: release.version,
+        releaseUrl: release.version
+          ? `https://github.com/felinics/Memoh/releases/tag/${release.version}`
+          : undefined,
+        blog: release.blog,
+        tags: [...(release.tags ?? [])],
+        title: release.title[resolved],
+        summary: release.summary?.[resolved],
+      })
+    }
+    for (const item of release.items ?? []) {
+      dayOf(item.date).items.push({
+        kind: item.kind,
+        date: item.date,
+        tags: [...item.tags],
+        text: item.text[resolved],
+      })
+    }
+  }
+  return [...days.values()].sort((a, b) => (a.date < b.date ? 1 : -1))
 }

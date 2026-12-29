@@ -50,6 +50,12 @@ const pages = {
     socialDescription: 'Memoh is an agent with its own computer. A six-minute walkthrough covers pricing, bringing your own API key, files and memory, and a scheduled task that keeps running with your laptop closed.',
     url: 'https://memoh.ai/guides/memoh-101',
   },
+  'guides/real-workflows': {
+    title: 'Four real Memoh workflows, explained by our DevRel | Memoh Guides',
+    description: 'A flight price monitor, a news trading bot, a Feishu doc edited from one prompt, and an arrival card that fills itself in. Four workflows running on Memoh, each with the exact prompt and a six-minute video.',
+    socialDescription: 'A flight price monitor, a news trading bot, a Feishu doc edited from one prompt, and an arrival card that fills itself in. Four workflows running on Memoh, each with the exact prompt and a six-minute video.',
+    url: 'https://memoh.ai/guides/real-workflows',
+  },
   // A post that needs its own share card gets a static entry here; other posts fall back to 404.html.
   'blogs/memoh-1-5': {
     title: 'Introducing Memoh 1.5 | Memoh Blog',

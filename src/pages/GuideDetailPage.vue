@@ -130,7 +130,10 @@ useSeoMeta({
     <!-- Long-form article -->
     <template v-if="article">
       <header class="mt-10 flex flex-col items-center gap-5 text-center">
-        <time :datetime="article.date" class="text-sm text-muted-foreground">{{ formattedDate }}</time>
+        <p class="text-sm text-muted-foreground">
+          <time :datetime="article.date">{{ formattedDate }}</time>
+          <span> · {{ ui('writtenBy') }} {{ article.author.name }}</span>
+        </p>
         <h1 class="text-4xl md:text-6xl font-semibold tracking-tight text-foreground leading-[1.05]">{{ guide.title }}</h1>
         <p class="max-w-[560px] text-base md:text-lg text-muted-foreground leading-relaxed">{{ guide.summary }}</p>
         <div class="mt-2 flex flex-wrap items-center justify-center gap-3">

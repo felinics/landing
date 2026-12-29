@@ -576,7 +576,7 @@ const realWorkflows: GuideArticle = {
     },
     {
       id: 'arrival-card',
-      heading: { en: 'Bonus: Fill in an arrival card', zh: '彩蛋：自动填入境卡', ja: 'おまけ：入国カードの自動入力' },
+      heading: { en: 'Side case: Fill in an arrival card', zh: 'Side case：自动填入境卡', ja: 'サイドケース：入国カードの自動入力' },
       blocks: [
         {
           type: 'p',

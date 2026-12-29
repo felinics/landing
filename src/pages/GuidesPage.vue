@@ -99,6 +99,7 @@ useSeoMeta({
               {{ guide.title }}
             </h3>
             <p class="text-sm md:text-[15px] text-muted-foreground leading-relaxed">{{ guide.summary }}</p>
+            <p v-if="guide.author" class="text-xs text-muted-foreground">{{ ui('writtenBy') }} {{ guide.author }}</p>
           </div>
         </RouterLink>
       </div>
@@ -118,7 +119,7 @@ useSeoMeta({
             <h3 class="text-base font-semibold tracking-tight text-foreground leading-snug">{{ guide.title }}</h3>
             <p class="text-sm text-muted-foreground leading-relaxed">{{ guide.summary }}</p>
           </div>
-          <span class="mt-auto text-xs text-muted-foreground">{{ guide.categoryTitle }}</span>
+          <span class="mt-auto text-xs text-muted-foreground">{{ guide.categoryTitle }}<template v-if="guide.author"> · {{ ui('writtenBy') }} {{ guide.author }}</template></span>
         </RouterLink>
       </div>
     </section>

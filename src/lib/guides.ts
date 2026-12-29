@@ -124,6 +124,8 @@ type GuideSource = {
   /** Optional cover image under public/; without one a branded cover is generated. */
   cover?: string
   video?: GuideVideo
+  /** Shown on the guide card and under the article title. */
+  author?: string
 }
 
 export type GuideVideo = {
@@ -145,12 +147,14 @@ export type Guide = {
   featured: boolean
   cover?: string
   video?: GuideVideo
+  author?: string
 }
 
 const guides: GuideSource[] = [
   {
     slug: 'memoh-101',
     category: 'getting-started',
+    author: 'Yanbo',
     featured: true,
     coverTitle: 'Memoh 101',
     cover: '/guides/memoh-101/cover.jpg',
@@ -172,6 +176,7 @@ const guides: GuideSource[] = [
   {
     slug: 'real-workflows',
     category: 'getting-started',
+    author: 'Yanbo',
     featured: true,
     coverTitle: 'Real Workflows',
     video: {
@@ -201,6 +206,7 @@ const toGuide = (g: GuideSource, resolved: GuideLocale): Guide => ({
   featured: g.featured ?? false,
   cover: g.cover,
   video: g.video,
+  author: g.author,
 })
 
 export const getGuides = (locale: string): Guide[] => {

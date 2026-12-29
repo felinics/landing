@@ -96,6 +96,7 @@ const telecomLicenseUrl = 'https://dxzhgl.miit.gov.cn/'
                 <a :href="docsUrl" target="_blank" rel="noopener noreferrer" class="footer-link">{{ t('nav.docs') }}</a>
                 <router-link to="/blogs" class="footer-link">{{ t('nav.blogs') }}</router-link>
                 <router-link to="/guides" class="footer-link">{{ t('nav.guides') }}</router-link>
+                <router-link to="/changelog" class="footer-link">{{ t('footer.changelog') }}</router-link>
                 <a href="https://github.com/felinics/Memoh/releases" target="_blank" rel="noopener noreferrer" class="footer-link">{{ t('footer.releases') }}</a>
                 <a href="https://github.com/felinics/Memoh/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer" class="footer-link">{{ t('footer.contributing') }}</a>
               </div>

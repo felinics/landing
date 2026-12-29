@@ -3,6 +3,7 @@
     "docs": "Docs",
     "github": "GitHub",
     "blogs": "Blog",
+    "changelog": "Changelog",
     "guides": "Guides",
     "supermarket": "Supermarket",
     "desktop": "Desktop",
@@ -259,6 +260,7 @@
   },
   "footer": {
     "selfHosting": "Self-hosting",
+    "changelog": "Changelog",
     "releases": "Releases",
     "contributing": "Contributing",
     "community": "Community",

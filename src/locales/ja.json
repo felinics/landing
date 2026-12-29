@@ -3,6 +3,7 @@
     "docs": "ドキュメント",
     "github": "GitHub",
     "blogs": "ブログ",
+    "changelog": "更新履歴",
     "guides": "ガイド",
     "supermarket": "マーケットプレイス",
     "desktop": "デスクトップ版",
@@ -274,6 +275,7 @@
   },
   "footer": {
     "selfHosting": "セルフホスティング",
+    "changelog": "更新履歴",
     "releases": "リリース",
     "contributing": "コントリビュート",
     "community": "コミュニティ",

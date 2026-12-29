@@ -59,6 +59,12 @@ const pages = {
     image: 'https://memoh.ai/blogs/memoh-1-5/og.jpg',
     imageAlt: 'Introducing Memoh 1.5',
   },
+  changelog: {
+    title: 'Memoh Changelog',
+    description: 'Everything that shipped in Memoh since January 2026: new channels, the desktop app, cloud computers, and the road to 1.0 and beyond.',
+    socialDescription: 'Everything that shipped in Memoh since January 2026, from the first commit to 1.5.',
+    url: 'https://memoh.ai/changelog',
+  },
   help: {
     title: 'Memoh Help Center',
     description: 'Answers about Memoh: cloud computers for agents, channels, scheduled tasks, plans and billing, desktop apps, privacy and security.',

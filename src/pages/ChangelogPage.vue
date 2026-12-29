@@ -4,8 +4,16 @@ import { RouterLink, useRoute } from 'vue-router'
 import { useSeoMeta } from '@unhead/vue'
 import { useI18n } from 'vue-i18n'
 import { ArrowRight, ArrowUpRight } from 'lucide-vue-next'
+import type { LocationQueryRaw } from 'vue-router'
 import MemohMascot from '../components/MemohMascot.vue'
-import { getChangelogEntries, getChangelogTags, getChangelogUi, isChangelogTagId } from '../lib/changelog'
+import {
+  getChangelogEntries,
+  getChangelogMonths,
+  getChangelogTags,
+  getChangelogUi,
+  getChangelogYears,
+  isChangelogTagId,
+} from '../lib/changelog'
 
 const { locale } = useI18n()
 const route = useRoute()
@@ -13,16 +21,48 @@ const route = useRoute()
 const ui = computed(() => getChangelogUi(locale.value))
 const tags = computed(() => getChangelogTags(locale.value))
 const entries = computed(() => getChangelogEntries(locale.value))
+const years = getChangelogYears()
 
-// Area filter lives in the query string (?tag=channels) so it is linkable.
+// Filters live in the query string (?tag=channels&year=2026&month=3) so every
+// filtered view is linkable.
 const activeTag = computed(() => {
   const raw = route.query.tag
   return isChangelogTagId(raw) ? raw : null
 })
 
+const activeYear = computed(() => {
+  const raw = Number(route.query.year)
+  return years.includes(raw) ? raw : null
+})
+
+const monthsOfYear = computed(() => (activeYear.value ? getChangelogMonths(activeYear.value) : []))
+
+const activeMonth = computed(() => {
+  if (!activeYear.value) return null
+  const raw = Number(route.query.month)
+  return monthsOfYear.value.includes(raw) ? raw : null
+})
+
 const visibleEntries = computed(() =>
-  activeTag.value ? entries.value.filter((e) => e.tags.some((t) => t.id === activeTag.value)) : entries.value,
+  entries.value.filter((entry) => {
+    if (activeTag.value && !entry.tags.some((t) => t.id === activeTag.value)) return false
+    if (activeYear.value && Number(entry.date.slice(0, 4)) !== activeYear.value) return false
+    if (activeMonth.value && Number(entry.date.slice(5, 7)) !== activeMonth.value) return false
+    return true
+  }),
 )
+
+// Chip links change one filter and keep the others; picking a year drops the month.
+const filterQuery = (patch: { tag?: string | null; year?: number | null; month?: number | null }): LocationQueryRaw => {
+  const tag = patch.tag === undefined ? activeTag.value : patch.tag
+  const year = patch.year === undefined ? activeYear.value : patch.year
+  const month = patch.month === undefined ? (patch.year === undefined ? activeMonth.value : null) : patch.month
+  return {
+    ...(tag ? { tag } : {}),
+    ...(year ? { year: String(year) } : {}),
+    ...(year && month ? { month: String(month) } : {}),
+  }
+}
 
 const dateLocale = computed(() => (locale.value === 'zh' ? 'zh-CN' : locale.value === 'ja' ? 'ja-JP' : 'en-US'))
 
@@ -30,6 +70,9 @@ const formatDate = (iso: string) =>
   new Intl.DateTimeFormat(dateLocale.value, { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' }).format(
     new Date(`${iso}T00:00:00Z`),
   )
+
+const formatMonth = (month: number) =>
+  new Intl.DateTimeFormat(dateLocale.value, { month: 'short', timeZone: 'UTC' }).format(new Date(Date.UTC(2026, month - 1, 1)))
 
 const chipClass = (active: boolean) => [
   'inline-flex h-8 items-center rounded-full border px-3.5 text-sm whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
@@ -63,17 +106,43 @@ useSeoMeta({
 
     <!-- Area filter, linkable via ?tag= -->
     <nav :aria-label="ui('categoriesLabel')" class="no-scrollbar -mx-4 mt-10 flex gap-2 overflow-x-auto px-4 md:mx-0 md:flex-wrap md:px-0">
-      <RouterLink :to="{ path: '/changelog' }" :class="chipClass(activeTag === null)">
+      <RouterLink :to="{ path: '/changelog', query: filterQuery({ tag: null }) }" :class="chipClass(activeTag === null)">
         {{ ui('allCategories') }}
       </RouterLink>
       <RouterLink
         v-for="tag in tags"
         :key="tag.id"
-        :to="{ path: '/changelog', query: { tag: tag.id } }"
+        :to="{ path: '/changelog', query: filterQuery({ tag: tag.id }) }"
         :class="chipClass(activeTag === tag.id)"
       >
         {{ tag.label }}
       </RouterLink>
+    </nav>
+
+    <!-- Time filter: years, then the chosen year's months -->
+    <nav :aria-label="ui('timeLabel')" class="no-scrollbar -mx-4 mt-3 flex items-center gap-2 overflow-x-auto px-4 md:mx-0 md:flex-wrap md:px-0">
+      <RouterLink :to="{ path: '/changelog', query: filterQuery({ year: null }) }" :class="chipClass(activeYear === null)">
+        {{ ui('allTime') }}
+      </RouterLink>
+      <RouterLink
+        v-for="year in years"
+        :key="year"
+        :to="{ path: '/changelog', query: filterQuery({ year }) }"
+        :class="chipClass(activeYear === year)"
+      >
+        {{ year }}
+      </RouterLink>
+      <template v-if="activeYear && monthsOfYear.length">
+        <span aria-hidden="true" class="mx-1 h-5 w-px shrink-0 bg-border" />
+        <RouterLink
+          v-for="month in monthsOfYear"
+          :key="month"
+          :to="{ path: '/changelog', query: filterQuery({ month: activeMonth === month ? null : month }) }"
+          :class="chipClass(activeMonth === month)"
+        >
+          {{ formatMonth(month) }}
+        </RouterLink>
+      </template>
     </nav>
 
     <div class="mt-12 flex flex-col">
@@ -91,7 +160,7 @@ useSeoMeta({
             <RouterLink
               v-for="tag in entry.tags"
               :key="tag.id"
-              :to="{ path: '/changelog', query: { tag: tag.id } }"
+              :to="{ path: '/changelog', query: filterQuery({ tag: tag.id }) }"
               class="inline-flex items-center rounded-full border border-border px-2.5 py-0.5 text-xs text-muted-foreground hover:bg-accent hover:text-foreground"
             >
               {{ tag.label }}
@@ -139,9 +208,9 @@ useSeoMeta({
         </div>
       </article>
 
-      <!-- Empty state for a filter with no entries (should not happen, but linkable URLs can) -->
+      <!-- Empty state for a filter combination with no entries (e.g. a reserved year) -->
       <p v-if="!visibleEntries.length" class="border-t border-border py-16 text-center text-sm text-muted-foreground">
-        {{ ui('emptyCategory') }}
+        {{ ui('emptyFilter') }}
       </p>
     </div>
 

@@ -24,8 +24,8 @@ const resolveLocale = (locale: string): ChangelogLocale =>
 const ui = {
   seoTitle: { en: 'Memoh Changelog', zh: 'Memoh 更新日志', ja: 'Memoh 更新履歴' },
   seoDescription: {
-    en: 'Everything that shipped in Memoh since January 2026: new channels, the desktop app, cloud computers, and the road to 1.0 and beyond.',
-    zh: 'Memoh 自 2026 年 1 月以来的所有更新：新渠道、桌面应用、云电脑，以及通往 1.0 与之后的路。',
+    en: 'Everything that shipped in Memoh since January 2026: new channels, the desktop app, cloud computers, and the road to 1.0.',
+    zh: 'Memoh 自 2026 年 1 月以来的所有更新：新渠道、桌面应用、云电脑，以及走到 1.0 的路。',
     ja: '2026 年 1 月以降の Memoh のすべての更新：新しいチャンネル、デスクトップアプリ、クラウドコンピューター、そして 1.0 への道のり。',
   },
   title: { en: 'Changelog', zh: '更新日志', ja: '更新履歴' },
@@ -36,10 +36,12 @@ const ui = {
   },
   categoriesLabel: { en: 'Filter by area', zh: '按领域筛选', ja: 'カテゴリで絞り込む' },
   allCategories: { en: 'All', zh: '全部', ja: 'すべて' },
-  emptyCategory: {
-    en: 'No entries in this area yet.',
-    zh: '这个领域下还没有条目。',
-    ja: 'このカテゴリにはまだ項目がありません。',
+  timeLabel: { en: 'Filter by time', zh: '按时间筛选', ja: '期間で絞り込む' },
+  allTime: { en: 'All time', zh: '全部时间', ja: 'すべての期間' },
+  emptyFilter: {
+    en: 'No entries match this filter yet.',
+    zh: '这个筛选下还没有条目。',
+    ja: 'この条件に一致する項目はまだありません。',
   },
   release: { en: 'Release notes', zh: '发布说明', ja: 'リリースノート' },
   readPost: { en: 'Read the post', zh: '阅读博客', ja: 'ブログを読む' },
@@ -83,6 +85,28 @@ export const isChangelogTagId = (value: unknown): value is ChangelogTagId =>
 export const getChangelogTags = (locale: string): { id: ChangelogTagId; label: string }[] => {
   const resolved = resolveLocale(locale)
   return tagIds.map((id) => ({ id, label: tags[id][resolved] }))
+}
+
+// ---------------------------------------------------------------------------
+// Time filter — years come from the entries; 2027 is reserved so the chip is
+// already there when January lands
+// ---------------------------------------------------------------------------
+
+const reservedYears = [2027]
+
+export const getChangelogYears = (): number[] => {
+  const years = new Set<number>(reservedYears)
+  for (const entry of entries) years.add(Number(entry.date.slice(0, 4)))
+  return [...years].sort((a, b) => b - a)
+}
+
+/** Months (1-12) that have entries in the given year, ascending. */
+export const getChangelogMonths = (year: number): number[] => {
+  const months = new Set<number>()
+  for (const entry of entries) {
+    if (Number(entry.date.slice(0, 4)) === year) months.add(Number(entry.date.slice(5, 7)))
+  }
+  return [...months].sort((a, b) => a - b)
 }
 
 // ---------------------------------------------------------------------------
@@ -213,7 +237,7 @@ const entries: readonly ChangelogEntrySource[] = [
     },
     summary: {
       en: 'When a model provider fails, Memoh passes the upstream error through and shows it — so you can tell a bad key from a rate limit at a glance.',
-      zh: '模型服务商出错时，上游报错原样透传并展示 —— 是密钥错了还是被限流，一眼就能分辨。',
+      zh: '模型服务商出错时，上游报错原样透传并展示：是密钥错了还是被限流，一眼就能分辨。',
       ja: 'モデルプロバイダーの障害時、上流のエラーをそのまま表示。キーの問題かレート制限か、ひと目で分かります。',
     },
   },
@@ -231,7 +255,7 @@ const entries: readonly ChangelogEntrySource[] = [
     },
     summary: {
       en: 'Each scheduled task can notify you when it runs — in the app, or through the IM channels you have connected.',
-      zh: '每个定时任务都可以在运行时提醒你 —— 走应用内通知，或你已接入的 IM 渠道。',
+      zh: '每个定时任务都可以在运行时提醒你：走应用内通知，或你已接入的 IM 渠道。',
       ja: '各定期タスクが実行時に通知できます。アプリ内でも、接続済みの IM チャンネル経由でも。',
     },
   },
@@ -277,7 +301,7 @@ const entries: readonly ChangelogEntrySource[] = [
     title: { en: 'Memoh 1.0', zh: 'Memoh 1.0', ja: 'Memoh 1.0' },
     summary: {
       en: 'The first stable major release — ten months after the first commit.',
-      zh: '第一个正式大版本 —— 距第一条提交十个月。',
+      zh: '第一个正式大版本，距第一条提交十个月。',
       ja: '最初の安定版メジャーリリース。最初のコミットから 10 か月。',
     },
   },
@@ -357,7 +381,7 @@ const entries: readonly ChangelogEntrySource[] = [
     },
     summary: {
       en: 'Agents publish images and files by referencing them in Markdown — the file lands in the chat, not in a path you have to go find.',
-      zh: 'Agent 在 Markdown 里引用图片和文件就能发布出来 —— 文件直接出现在聊天里，而不是一个要你自己去找的路径。',
+      zh: 'Agent 在 Markdown 里引用图片和文件就能发布出来，文件直接出现在聊天里，而不是一个要你自己去找的路径。',
       ja: 'エージェントは Markdown で参照するだけで画像やファイルを配信。ファイルは探しに行くパスではなく、チャットに直接届きます。',
     },
   },
@@ -439,7 +463,7 @@ const entries: readonly ChangelogEntrySource[] = [
     },
     summary: {
       en: 'Scheduled-task cards expand to show the session of each run, so you can see what the task actually did last night.',
-      zh: '定时任务卡片展开能看到每次运行的会话 —— 昨晚它到底干了什么，点开就知道。',
+      zh: '定时任务卡片展开能看到每次运行的会话：昨晚它到底干了什么，点开就知道。',
       ja: '定期タスクのカードを展開すると各実行のセッションが見られます。昨夜タスクが何をしたのか、開けば分かります。',
     },
   },
@@ -521,7 +545,7 @@ const entries: readonly ChangelogEntrySource[] = [
     },
     summary: {
       en: 'Set configurable budgets on agent runs, so a loop that got carried away stops before your bill does.',
-      zh: '可以给 Agent 的运行设预算 —— 失控的循环会先于账单停下来。',
+      zh: '可以给 Agent 的运行设预算，失控的循环会先于账单停下来。',
       ja: 'エージェントの実行に予算を設定可能。暴走したループは請求額より先に止まります。',
     },
   },
@@ -537,7 +561,7 @@ const entries: readonly ChangelogEntrySource[] = [
     },
     summary: {
       en: 'Interrupted sessions resume after a graceful shutdown — a server upgrade no longer kills the work in flight.',
-      zh: '优雅停机后，被打断的会话可以续跑 —— 服务器升级不再弄丢手头的活。',
+      zh: '优雅停机后，被打断的会话可以续跑，服务器升级不再弄丢手头的活。',
       ja: 'グレースフルシャットダウン後に中断されたセッションが再開。サーバーのアップグレードで進行中の作業が失われることはありません。',
     },
   },
@@ -651,7 +675,7 @@ const entries: readonly ChangelogEntrySource[] = [
     },
     summary: {
       en: 'Voice input lands with Qwen ASR transcription — the recording bar replaces the composer line in place.',
-      zh: '语音输入上线，转写走 Qwen ASR —— 录音条就地替换输入行。',
+      zh: '语音输入上线，转写走 Qwen ASR，录音条就地替换输入行。',
       ja: 'Qwen ASR の文字起こしによる音声入力が登場。録音バーが入力行をその場で置き換えます。',
     },
   },
@@ -683,7 +707,7 @@ const entries: readonly ChangelogEntrySource[] = [
     },
     summary: {
       en: 'Send live steering input to a session that is already working, or queue a follow-up that runs the moment it finishes — no interrupting either way.',
-      zh: '给正在干活的会话发实时引导，或排队一条等它干完就接着跑的追加消息 —— 两种都不打断它。',
+      zh: '给正在干活的会话发实时引导，或排队一条等它干完就接着跑的追加消息，两种都不打断它。',
       ja: '作業中のセッションにリアルタイムの誘導を送るか、完了した瞬間に走るフォローアップをキューに。どちらも中断しません。',
     },
   },
@@ -714,9 +738,9 @@ const entries: readonly ChangelogEntrySource[] = [
       ja: 'Codex 直接ランタイム',
     },
     summary: {
-      en: 'Codex gains a direct runtime, skipping the ACP bridge for a tighter integration.',
-      zh: 'Codex 增加直连运行时，绕开 ACP 桥接，集成更紧密。',
-      ja: 'Codex に直接ランタイムが追加。ACP ブリッジを介さない、より密な統合です。',
+      en: 'Codex gains a direct runtime, with no ACP bridge in between.',
+      zh: 'Codex 增加直连运行时，中间不再隔一层 ACP 桥。',
+      ja: 'Codex に直接ランタイムが追加。間に ACP ブリッジを挟みません。',
     },
   },
   {
@@ -747,7 +771,7 @@ const entries: readonly ChangelogEntrySource[] = [
     },
     summary: {
       en: 'Revisiting a session shows the cached conversation immediately when nothing changed — no spinner for something you just read.',
-      zh: '重访会话时，内容没变就直接展示缓存 —— 刚读过的东西不用再等圈圈。',
+      zh: '重访会话时，内容没变就直接展示缓存，刚读过的东西不用再等圈圈。',
       ja: 'セッションの再訪時、変更がなければキャッシュされた会話を即座に表示。読んだばかりの内容にスピナーは出ません。',
     },
   },
@@ -764,8 +788,8 @@ const entries: readonly ChangelogEntrySource[] = [
       ja: 'Memoh Cloud：すべてのエージェントにクラウドコンピューターを',
     },
     summary: {
-      en: 'Memoh Cloud launches: hosted computers for your agents with a desktop, filesystem and network — always on, even with your laptop closed. Plans start at $5 a month.',
-      zh: 'Memoh Cloud 上线：为 Agent 托管的云电脑，带桌面、文件系统和网络 —— 合上笔记本也一直在线。每月 5 美元起。',
+      en: 'Memoh Cloud launches: hosted computers for your agents with a desktop, filesystem and network, always on even with your laptop closed. Plans start at $5 a month.',
+      zh: 'Memoh Cloud 上线：为 Agent 托管的云电脑，带桌面、文件系统和网络，合上笔记本也一直在线。每月 5 美元起。',
       ja: 'Memoh Cloud が登場：デスクトップ・ファイルシステム・ネットワークを備えた、エージェントのためのホスト型コンピューター。ノート PC を閉じても常時稼働。月額 5 ドルから。',
     },
   },
@@ -799,7 +823,7 @@ const entries: readonly ChangelogEntrySource[] = [
     },
     summary: {
       en: 'Connector tool calls are marked with the connector’s logo, so you can see at a glance which service the agent just touched.',
-      zh: '连接器的工具调用标上了连接器 logo —— Agent 刚碰了哪个服务，一眼看清。',
+      zh: '连接器的工具调用标上了连接器 logo：Agent 刚碰了哪个服务，一眼看清。',
       ja: 'コネクタのツール呼び出しにコネクタのロゴが付き、エージェントがどのサービスに触れたかひと目で分かります。',
     },
   },
@@ -945,7 +969,7 @@ const entries: readonly ChangelogEntrySource[] = [
     },
     summary: {
       en: 'PDF attachments route natively to models with file input, so the model reads the document itself rather than an extraction.',
-      zh: 'PDF 附件原生路由给支持文件输入的模型 —— 模型读的是文档本身，不是抽取出来的残影。',
+      zh: 'PDF 附件原生路由给支持文件输入的模型 —— 模型读的是文档本身，不是抽取后的残缺文本。',
       ja: 'PDF 添付はファイル入力対応モデルへネイティブにルーティング。モデルは抽出物ではなく文書そのものを読みます。',
     },
   },
@@ -1272,9 +1296,9 @@ const entries: readonly ChangelogEntrySource[] = [
       ja: '動画生成',
     },
     summary: {
-      en: 'Video generation providers join image generation — agents can now produce clips, not just stills.',
-      zh: '视频生成服务商加入图像生成的行列 —— Agent 不止能出图，还能出片。',
-      ja: '画像生成に続き動画生成プロバイダーが登場。エージェントは静止画だけでなくクリップも作れます。',
+      en: 'Video generation providers join image generation — agents can produce short videos too.',
+      zh: '视频生成服务商加入图像生成的行列，Agent 也能出片了。',
+      ja: '画像生成に続き動画生成プロバイダーが登場。エージェントがクリップも作れるようになりました。',
     },
   },
   {
@@ -1616,8 +1640,8 @@ const entries: readonly ChangelogEntrySource[] = [
       ja: '名前で Bot にアクセス',
     },
     summary: {
-      en: 'Bot URLs become name-oriented — /bot/snow instead of an opaque id.',
-      zh: 'Bot URL 改为按名字 —— /bot/snow，而不是一串看不懂的 id。',
+      en: 'Bot URLs become name-oriented: /bot/snow instead of an opaque id.',
+      zh: 'Bot URL 改为按名字：/bot/snow，而不是一串看不懂的 id。',
       ja: 'Bot の URL が名前ベースに。不透明な ID ではなく /bot/snow です。',
     },
   },
@@ -1651,8 +1675,8 @@ const entries: readonly ChangelogEntrySource[] = [
       ja: 'ワークスペース内の本物のデスクトップ',
     },
     summary: {
-      en: 'Workspace desktops move to VNC inside the container — a full graphical desktop the agent (and you) can see.',
-      zh: '工作区桌面改为容器内 VNC —— 一个 Agent 和你都能看到的完整图形桌面。',
+      en: 'Workspace desktops move to VNC inside the container: a full graphical desktop the agent (and you) can see.',
+      zh: '工作区桌面改为容器内 VNC：一个 Agent 和你都能看到的完整图形桌面。',
       ja: 'ワークスペースのデスクトップはコンテナ内の VNC に。エージェントも（あなたも）見られる完全なグラフィカルデスクトップです。',
     },
   },
@@ -2074,9 +2098,9 @@ const entries: readonly ChangelogEntrySource[] = [
     tags: ['agents'],
     version: 'v0.6.0',
     title: {
-      en: 'Timezones done right',
-      zh: '把时区弄对',
-      ja: 'タイムゾーンを正しく',
+      en: 'Schedules respect timezones',
+      zh: '定时任务认时区了',
+      ja: 'スケジュールがタイムゾーンに対応',
     },
     summary: {
       en: 'Schedules and user runtime respect timezones, with a searchable timezone picker.',
@@ -2113,8 +2137,8 @@ const entries: readonly ChangelogEntrySource[] = [
       ja: 'ブラウザの中のターミナル',
     },
     summary: {
-      en: 'Every bot container gets an interactive web terminal — poke around the agent’s computer yourself.',
-      zh: '每个 Bot 容器都有交互式 Web 终端 —— 亲自上去翻翻 Agent 的电脑。',
+      en: 'Every bot container gets an interactive web terminal, so you can poke around the agent’s computer yourself.',
+      zh: '每个 Bot 容器都有交互式 Web 终端，亲自上去翻翻 Agent 的电脑。',
       ja: 'すべての Bot コンテナに対話型 Web ターミナルが付きます。エージェントのコンピューターを自分で覗けます。',
     },
   },
@@ -2295,8 +2319,8 @@ const entries: readonly ChangelogEntrySource[] = [
       ja: 'メール対応',
     },
     summary: {
-      en: 'An email service with multi-adapter support — bots can read and send mail.',
-      zh: '多适配器的邮件服务 —— Bot 可以收信、发信。',
+      en: 'An email service with multi-adapter support: bots can read and send mail.',
+      zh: '多适配器的邮件服务，Bot 可以收信、发信。',
       ja: 'マルチアダプター対応のメールサービス。Bot がメールを読み書きできます。',
     },
   },
@@ -2311,8 +2335,8 @@ const entries: readonly ChangelogEntrySource[] = [
       ja: '9 つの検索プロバイダー',
     },
     summary: {
-      en: 'Tavily plus eight more search providers — pick who answers your agent’s web searches.',
-      zh: 'Tavily 加上另外八家搜索服务商 —— Agent 搜网页用谁家，你说了算。',
+      en: 'Tavily plus eight more search providers: you pick who answers your agent’s web searches.',
+      zh: 'Tavily 加上另外八家搜索服务商：Agent 搜网页用谁家，你说了算。',
       ja: 'Tavily と 8 つの検索プロバイダー。エージェントの Web 検索を誰に任せるかを選べます。',
     },
   },
@@ -2361,8 +2385,8 @@ const entries: readonly ChangelogEntrySource[] = [
       ja: '最初のリリース',
     },
     summary: {
-      en: 'v0.1.0 — the first tagged release: Apple Container support, Feishu webhooks, Bing and Google search, and downloadable binaries.',
-      zh: 'v0.1.0 —— 第一个打上 tag 的版本：支持 Apple Container、飞书 webhook、Bing 与 Google 搜索，并提供可下载的二进制。',
+      en: 'The first tagged release: Apple Container support, Feishu webhooks, Bing and Google search, and downloadable binaries.',
+      zh: '第一个打上 tag 的版本：支持 Apple Container、飞书 webhook、Bing 与 Google 搜索，并提供可下载的二进制。',
       ja: 'v0.1.0 — 最初のタグ付きリリース：Apple Container 対応、Feishu Webhook、Bing・Google 検索、ダウンロード可能なバイナリ。',
     },
   },
@@ -2394,8 +2418,8 @@ const entries: readonly ChangelogEntrySource[] = [
       ja: 'すべての始まり',
     },
     summary: {
-      en: 'The first commit lands on January 9. Within the month: long-term memory, a Telegram bot, MCP tools and containerized workspaces — the project takes the name Memoh on January 12, and the Go rewrite begins on January 20.',
-      zh: '1 月 9 日，第一条提交落地。当月之内：长期记忆、Telegram 机器人、MCP 工具与容器化工作区相继出现 —— 1 月 12 日项目定名 Memoh，1 月 20 日开始 Go 重写。',
+      en: 'The first commit lands on January 9. Within the month: long-term memory, a Telegram bot, MCP tools and containerized workspaces. The project takes the name Memoh on January 12, and the Go rewrite begins on January 20.',
+      zh: '1 月 9 日，第一条提交落地。当月之内：长期记忆、Telegram 机器人、MCP 工具与容器化工作区相继出现；1 月 12 日项目定名 Memoh，1 月 20 日开始 Go 重写。',
       ja: '1 月 9 日、最初のコミット。同月中に長期メモリー、Telegram Bot、MCP ツール、コンテナ化ワークスペースが登場。1 月 12 日にプロジェクト名が Memoh に決まり、1 月 20 日に Go での書き直しが始まりました。',
     },
   },

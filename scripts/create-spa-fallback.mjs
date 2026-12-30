@@ -50,6 +50,12 @@ const pages = {
     socialDescription: 'Memoh is an agent with its own computer. A six-minute walkthrough covers pricing, bringing your own API key, files and memory, and a scheduled task that keeps running with your laptop closed.',
     url: 'https://memoh.ai/guides/memoh-101',
   },
+  'guides/memoh-1-5-tour': {
+    title: 'Memoh 1.5: A Tour of the New Layout | Memoh Guides',
+    description: 'If you used Memoh 1.0, here is where everything went in 1.5: the bot and session lists, scheduled tasks, bot faces, Bot Settings, and files. With a four-minute video.',
+    socialDescription: 'If you used Memoh 1.0, here is where everything went in 1.5: the bot and session lists, scheduled tasks, bot faces, Bot Settings, and files. With a four-minute video.',
+    url: 'https://memoh.ai/guides/memoh-1-5-tour',
+  },
   'guides/real-workflows': {
     title: 'Four real Memoh workflows, explained by our DevRel | Memoh Guides',
     description: 'A flight price monitor, a news trading bot, a Feishu doc edited from one prompt, and an arrival card that fills itself in. Four workflows running on Memoh, each with the exact prompt and a six-minute video.',

@@ -707,9 +707,292 @@ const realWorkflows: GuideArticle = {
   ],
 }
 
+const tour = (name: string) => `/guides/memoh-1-5-tour/steps/${name}.jpg`
+
+const memoh15Tour: GuideArticle = {
+  date: '2026-12-30',
+  author: memoh101.author,
+  sections: [
+    {
+      id: 'intro',
+      blocks: [
+        {
+          type: 'p',
+          text: {
+            en: 'Memoh 1.5 looks different from 1.0. If you used 1.0, this guide shows where everything went.',
+            zh: 'Memoh 1.5 的界面和 1.0 不一样了。如果你用过 1.0，这篇带你看看各项功能现在在哪里。',
+            ja: 'Memoh 1.5 は 1.0 と見た目が変わりました。1.0 を使っていた方に、それぞれの機能がどこへ移ったかを案内します。',
+          },
+        },
+        {
+          type: 'p',
+          text: {
+            en: 'The four-minute video is right below, and every screenshot links to its moment in it.',
+            zh: '四分钟的视频就在下面，文中每张截图都能跳到视频里对应的时间点。',
+            ja: '4 分の動画はすぐ下にあり、各スクリーンショットから動画の該当箇所へ移動できます。',
+          },
+        },
+        { type: 'video' },
+      ],
+    },
+    {
+      id: 'layout',
+      heading: { en: 'One window instead of a top bar', zh: '顶部标签栏没了，都在一个窗口里', ja: 'トップバーの代わりに 1 つのウィンドウ' },
+      blocks: [
+        {
+          type: 'p',
+          text: {
+            en: 'In 1.0 you switched pages at the top: Chat, Files, Schedule, and Supermarket. In 1.5 that bar is gone, and everything is in one window: bots and sessions on the left, the conversation in the middle, and the bot itself on the right, with its computer, its setup, and its usage.',
+            zh: '在 1.0 里，你通过顶部的标签切换页面：聊天、文件、定时任务和 Supermarket。在 1.5 中，这排标签取消了，所有内容都在一个窗口里：左边是 Bot 和会话，中间是对话内容，右边是 Bot 本身，包括它的云电脑、设置和用量。',
+            ja: '1.0 では上部でページを切り替えていました。チャット、ファイル、スケジュール、Supermarket です。1.5 ではそのバーがなくなり、すべてが 1 つのウィンドウに収まります。左に Bot とセッション、中央に会話、右に Bot 自身（コンピューター、設定、使用量）です。',
+          },
+        },
+        {
+          type: 'figure',
+          src: tour('layout'),
+          time: 41,
+          alt: { en: 'The 1.5 window with three columns', zh: '1.5 的三栏窗口', ja: '3 カラムの 1.5 ウィンドウ' },
+          caption: { en: 'Bots and sessions, the conversation, and the bot page', zh: 'Bot 和会话、对话内容、Bot 页面', ja: 'Bot とセッション、会話、Bot ページ' },
+        },
+      ],
+    },
+    {
+      id: 'lists',
+      heading: { en: 'Two lists on the left', zh: '左侧分成两个列表', ja: '左側は 2 つのリスト' },
+      blocks: [
+        {
+          type: 'p',
+          text: {
+            en: 'On top are your bots, each with its face, its name, and its last message. Sort them into groups when you have many.',
+            zh: '上方是你的 Bot，每个都显示形象、名字和最近一条消息。Bot 较多时，可以把它们分组整理。',
+            ja: '上には Bot が並び、それぞれの顔、名前、最新メッセージが表示されます。数が多いときはグループに分けられます。',
+          },
+        },
+        {
+          type: 'p',
+          text: {
+            en: 'Below are your sessions from every bot in one place. Pin the ones you need, and use Group and Sort to arrange the rest. A dot on the right means unread.',
+            zh: '下方集中展示所有 Bot 的会话。常用的会话可以置顶，其余的用分组和排序来整理。右侧的小圆点表示有未读内容。',
+            ja: '下には、すべての Bot のセッションがまとめて表示されます。よく使うものはピン留めし、残りはグループと並べ替えで整理します。右側の点は未読を表します。',
+          },
+        },
+        {
+          type: 'figure',
+          src: tour('lists'),
+          time: 62,
+          alt: { en: 'The bot list above the session list', zh: 'Bot 列表在会话列表上方', ja: 'セッション一覧の上にある Bot 一覧' },
+          caption: { en: 'Bots on top, sessions below', zh: '上面是 Bot，下面是会话', ja: '上に Bot、下にセッション' },
+        },
+      ],
+    },
+    {
+      id: 'schedule',
+      heading: { en: 'Scheduled tasks come into your sessions', zh: '定时任务进了会话', ja: '定期タスクはセッションの中へ' },
+      blocks: [
+        {
+          type: 'p',
+          text: {
+            en: 'In 1.0, scheduled tasks lived on their own tab. In 1.5 they come into your sessions. Create one by asking the bot in chat, or in that bot’s settings, under Schedule.',
+            zh: '在 1.0 里，定时任务有自己单独的标签页。在 1.5 中，它们进到了会话里。你可以直接在聊天中让 Bot 创建任务，也可以在这个 Bot 的设置里，从「定时任务」新建。',
+            ja: '1.0 では定期タスクは専用のタブにありました。1.5 ではセッションの中に入ります。チャットで Bot に頼んで作るか、その Bot の設定の「スケジュール」から作成します。',
+          },
+        },
+        {
+          type: 'figure',
+          src: tour('new-task'),
+          time: 80,
+          alt: { en: 'The New task button in bot settings', zh: 'Bot 设置里的新建任务按钮', ja: 'Bot 設定の新規タスクボタン' },
+          caption: { en: 'New task, in the bot’s settings', zh: '在 Bot 设置里新建任务', ja: 'Bot の設定から新規タスク' },
+        },
+        {
+          type: 'p',
+          text: {
+            en: 'Every run shows up in the session list as a scheduled task. You can also let a task keep running inside one session you choose. Too many runs? Group by type and fold them away.',
+            zh: '每次运行都会作为定时任务出现在会话列表中。你也可以让任务一直在你指定的同一个会话里运行。运行记录太多的话，按类型分组，再把它们折叠起来。',
+            ja: '実行のたびに、定期タスクとしてセッション一覧に表示されます。指定した 1 つのセッションの中で実行し続けることもできます。実行が多すぎるときは、種類でグループ化して折りたためます。',
+          },
+        },
+        {
+          type: 'figure',
+          src: tour('runs'),
+          time: 86,
+          alt: { en: 'Scheduled runs in the session list', zh: '会话列表里的定时运行', ja: 'セッション一覧の定期実行' },
+          caption: { en: 'Each run is a session', zh: '每次运行都是一个会话', ja: '実行ごとに 1 つのセッション' },
+        },
+        {
+          type: 'p',
+          text: {
+            en: 'Open a run, and the calendar button shows the task history. By default, the bot notifies you only when a run needs you.',
+            zh: '打开某一次运行，点日历按钮可以看到这个任务的执行记录。默认情况下，只有任务需要你介入时，Bot 才会通知你。',
+            ja: '実行を開くと、カレンダーボタンからそのタスクの履歴を確認できます。既定では、あなたの対応が必要なときだけ Bot が通知します。',
+          },
+        },
+      ],
+    },
+    {
+      id: 'new-bot',
+      heading: { en: 'A face and a computer for every bot', zh: '每个 Bot 都有自己的形象和电脑', ja: 'Bot ごとに顔とコンピューター' },
+      blocks: [
+        {
+          type: 'p',
+          text: {
+            en: 'In 1.5, every bot gets a face. Pick a shape and a color, then add a mouth and something to wear on its head. Or press Random until one feels right.',
+            zh: '在 1.5 中，每个 Bot 都有自己的面孔。先选外形和颜色，再加上嘴巴和头上的装饰。也可以一直点随机，直到出现你喜欢的样子。',
+            ja: '1.5 では、すべての Bot に顔があります。形と色を選び、口と頭の飾りを加えます。気に入るまで「ランダム」を押してもかまいません。',
+          },
+        },
+        {
+          type: 'figure',
+          src: tour('face'),
+          time: 118,
+          alt: { en: 'The face editor in the New Bot window', zh: '新建 Bot 窗口里的形象编辑', ja: '新規 Bot ウィンドウの顔エディター' },
+          caption: { en: 'Look, Face, and Extras', zh: '外形、表情和配饰', ja: '外見・顔・アクセサリー' },
+        },
+        {
+          type: 'p',
+          text: {
+            en: 'Next, in the same New Bot window, you set up its computer: its size, how much disk, and which model it uses by default. Each bot gets its own.',
+            zh: '接着，在同一个新建 Bot 窗口里设置它的电脑：计算规格、磁盘容量，以及默认使用的模型。每个 Bot 都有自己独立的配置。',
+            ja: '続いて、同じ新規 Bot ウィンドウでコンピューターを設定します。スペック、ディスク容量、既定のモデルです。Bot ごとに個別の設定になります。',
+          },
+        },
+        {
+          type: 'figure',
+          src: tour('computer'),
+          time: 139,
+          alt: { en: 'Computer settings in the New Bot window', zh: '新建 Bot 窗口里的电脑设置', ja: '新規 Bot ウィンドウのコンピューター設定' },
+          caption: { en: 'Compute, disk size, and default model', zh: '计算规格、磁盘容量和默认模型', ja: 'スペック、ディスク容量、既定のモデル' },
+        },
+        {
+          type: 'p',
+          text: {
+            en: 'When you start a new chat, you pick which bot takes the task. Your message bubbles and the Send button take the bot’s color too, so you always know which bot you are talking to.',
+            zh: '新建对话时，你可以选择由哪个 Bot 来执行任务。消息气泡和发送按钮也会采用这个 Bot 的颜色，所以你始终知道自己在跟哪个 Bot 说话。',
+            ja: '新しいチャットを始めるとき、どの Bot に任せるかを選びます。メッセージの吹き出しと送信ボタンもその Bot の色になるので、どの Bot と話しているかがいつでも分かります。',
+          },
+        },
+        {
+          type: 'figure',
+          src: tour('accent'),
+          time: 145,
+          alt: { en: 'A new chat with the new bot', zh: '和新 Bot 的新对话', ja: '新しい Bot との新規チャット' },
+          caption: { en: 'The chat takes the bot’s color', zh: '对话会跟着 Bot 的颜色走', ja: 'チャットは Bot の色に合わせて変わる' },
+        },
+      ],
+    },
+    {
+      id: 'bot-settings',
+      heading: { en: 'Where Bot Settings went', zh: 'Bot 设置搬到哪了', ja: 'Bot 設定の移動先' },
+      blocks: [
+        {
+          type: 'p',
+          text: {
+            en: 'In 1.0, Bot Settings was a full page with a row of tabs. In 1.5 it is a window that opens over your chat. There are three ways in:',
+            zh: '在 1.0 里，Bot 设置是一个带一排标签的完整页面。在 1.5 中，它以窗口形式在聊天上方打开。入口有三个：',
+            ja: '1.0 では、Bot 設定はタブが並ぶ 1 ページでした。1.5 ではチャットの上に開くウィンドウです。入り口は 3 つあります。',
+          },
+        },
+        {
+          type: 'list',
+          items: [
+            { en: 'Right-click a bot and choose Bot Settings', zh: '右键点击 Bot，选择 Bot 设置', ja: 'Bot を右クリックして「Bot 設定」を選ぶ' },
+            { en: 'Click the title at the top of the chat', zh: '点击聊天顶部的标题', ja: 'チャット上部のタイトルをクリックする' },
+            { en: 'Use the gear above the bot page', zh: '点击 Bot 页面上方的齿轮按钮', ja: 'Bot ページ上の歯車を使う' },
+          ],
+        },
+        {
+          type: 'figure',
+          src: tour('settings-menu'),
+          time: 163,
+          alt: { en: 'The right-click menu on a bot', zh: 'Bot 的右键菜单', ja: 'Bot の右クリックメニュー' },
+          caption: { en: 'Right-click a bot: Move to, Rename, Bot settings', zh: '右键点击 Bot：移动、重命名、Bot 设置', ja: 'Bot を右クリック：移動、名前の変更、Bot 設定' },
+        },
+        {
+          type: 'p',
+          text: {
+            en: 'The sections are on the left: Model, Channels, MCP, Agents, Skills, Apps, Memory, Computer, and more. Scheduled tasks are here too, with hooks right below them. What used to be General is now under Advanced.',
+            zh: '各个分区在左侧：模型、渠道、MCP、Agent、Skills、应用、记忆、电脑等等。定时任务也在这里，Hooks 就在它下面。原来的「通用」现在归到了「高级」里。',
+            ja: 'セクションは左側にあります。モデル、チャンネル、MCP、エージェント、Skills、アプリ、メモリ、コンピューターなどです。定期タスクもここにあり、そのすぐ下にフックがあります。以前の「一般」は「詳細」に入りました。',
+          },
+        },
+        {
+          type: 'figure',
+          src: tour('settings'),
+          time: 178,
+          alt: { en: 'The Bot Settings window', zh: 'Bot 设置窗口', ja: 'Bot 設定ウィンドウ' },
+          caption: { en: 'Settings open over the chat', zh: '设置在聊天上方打开', ja: '設定はチャットの上に開く' },
+        },
+      ],
+    },
+    {
+      id: 'more-moves',
+      heading: { en: 'A few more moves', zh: '还有几处位置调整', ja: 'そのほかの移動' },
+      blocks: [
+        {
+          type: 'p',
+          text: {
+            en: 'Files left the top bar. Press the plus on the right for a new tab. From there, open Files, Terminal, Browser, or your cloud computer’s desktop. Sub-sessions are listed there too: the work your bot handed to sub-agents.',
+            zh: '文件不在顶部了。点击右侧的加号，打开一个新标签页，从那里可以打开文件、终端、浏览器，或者云电脑桌面。子会话也列在那里，它们是 Bot 交给子智能体处理的工作。',
+            ja: 'ファイルはトップバーからなくなりました。右側のプラスを押すと新しいタブが開き、そこからファイル、ターミナル、ブラウザ、クラウドコンピューターのデスクトップを開けます。サブセッション、つまり Bot がサブエージェントに任せた作業もそこに並びます。',
+          },
+        },
+        {
+          type: 'figure',
+          src: tour('new-tab'),
+          time: 207,
+          alt: { en: 'The new tab page on the right', zh: '右侧的新标签页', ja: '右側の新しいタブページ' },
+          caption: { en: 'Open files, Terminal, Browser, Desktop, and sub-sessions', zh: '打开文件、终端、浏览器、桌面，以及子会话', ja: 'ファイル、ターミナル、ブラウザ、デスクトップ、サブセッション' },
+        },
+        {
+          type: 'p',
+          text: {
+            en: 'The desktop is on the bot page as well. Click it to watch or take over. Usage is on that page too, bot by bot. Theme and language are in the account menu, bottom left.',
+            zh: 'Bot 页面上也有桌面入口，点一下就可以观看或接管。页面上还会显示每个 Bot 各自的用量。主题和语言设置在左下角的账户菜单里。',
+            ja: 'デスクトップは Bot ページにもあります。クリックすると、様子を見たり操作を引き継いだりできます。使用量も同じページに Bot ごとに表示されます。テーマと言語は左下のアカウントメニューにあります。',
+          },
+        },
+        {
+          type: 'figure',
+          src: tour('bot-page'),
+          time: 201,
+          alt: { en: 'The bot page with desktop and usage', zh: '带桌面和用量的 Bot 页面', ja: 'デスクトップと使用量のある Bot ページ' },
+          caption: { en: 'Desktop, configuration, and usage on the bot page', zh: 'Bot 页面上的桌面、配置和用量', ja: 'Bot ページのデスクトップ、設定、使用量' },
+        },
+      ],
+    },
+    {
+      id: 'lookup',
+      heading: { en: 'Quick lookup: 1.0 to 1.5', zh: '速查：从 1.0 到 1.5', ja: '早見表：1.0 から 1.5 へ' },
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            { en: 'Top bar (Chat, Files, Schedule, Supermarket): gone, everything is in one window', zh: '顶部标签（聊天、文件、定时任务、Supermarket）：取消了，都在一个窗口里', ja: 'トップバー（チャット、ファイル、スケジュール、Supermarket）：廃止。すべて 1 つのウィンドウに' },
+            { en: 'Files: the plus on the right, then Open files', zh: '文件：右侧加号，然后打开文件', ja: 'ファイル：右側のプラスから「ファイルを開く」' },
+            { en: 'Schedule: in your sessions, and in Bot Settings under Schedule', zh: '定时任务：在会话里，以及 Bot 设置的「定时任务」', ja: 'スケジュール：セッションの中と、Bot 設定の「スケジュール」' },
+            { en: 'Bot Settings: right-click a bot, the chat title, or the gear above the bot page', zh: 'Bot 设置：右键 Bot、聊天标题，或 Bot 页面上方的齿轮', ja: 'Bot 設定：Bot の右クリック、チャットのタイトル、Bot ページ上の歯車' },
+            { en: 'General settings: now under Advanced', zh: '通用设置：现在在「高级」里', ja: '一般設定：「詳細」の中へ' },
+            { en: 'Desktop and usage: on the bot page', zh: '桌面和用量：在 Bot 页面上', ja: 'デスクトップと使用量：Bot ページ' },
+            { en: 'Theme and language: the account menu, bottom left', zh: '主题和语言：左下角的账户菜单', ja: 'テーマと言語：左下のアカウントメニュー' },
+          ],
+        },
+        {
+          type: 'p',
+          text: {
+            en: 'That is the new layout. Open Memoh 1.5 and look around. If you have any questions, find answers in our [Help Center](https://memoh.ai/help) and community. See you next time.',
+            zh: '新界面就是这样。打开 Memoh 1.5 四处看看吧。有任何问题，欢迎到我们的[帮助中心](https://memoh.ai/help)和社群里寻找答案。我们下期再见。',
+            ja: '以上が新しいレイアウトです。Memoh 1.5 を開いて、あちこち触ってみてください。質問があれば、[ヘルプセンター](https://memoh.ai/help)とコミュニティで答えを探せます。また次回。',
+          },
+        },
+      ],
+    },
+  ],
+}
+
 const articles: Record<string, GuideArticle> = {
   'memoh-101': memoh101,
   'real-workflows': realWorkflows,
+  'memoh-1-5-tour': memoh15Tour,
 }
 
 export const getGuideArticle = (slug: string): GuideArticle | undefined => articles[slug]

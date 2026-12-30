@@ -194,6 +194,27 @@ const guides: GuideSource[] = [
       ja: '航空券の価格監視、ニュース取引 Bot、プロンプト 1 つで編集する Feishu ドキュメント、自動入力される入国カード。それぞれのプロンプトと 6 分の動画つき。',
     },
   },
+  {
+    slug: 'memoh-1-5-tour',
+    category: 'getting-started',
+    author: 'Yanbo',
+    featured: true,
+    coverTitle: 'Memoh 1.5 Tour',
+    video: {
+      src: '/guides/memoh-1-5-tour/memoh-1-5-tour.mp4',
+      poster: '/guides/memoh-1-5-tour/poster.jpg',
+    },
+    title: {
+      en: 'Memoh 1.5: A Tour of the New Layout',
+      zh: 'Memoh 1.5：新界面导览',
+      ja: 'Memoh 1.5：新しいレイアウトのツアー',
+    },
+    summary: {
+      en: 'If you used Memoh 1.0, here is where everything went in 1.5: the bot and session lists, scheduled tasks, bot faces, Bot Settings, and files. With a four-minute video.',
+      zh: '用过 Memoh 1.0 的话，来看看各项功能在 1.5 里去了哪：Bot 和会话列表、定时任务、Bot 形象、Bot 设置，还有文件。附四分钟视频。',
+      ja: 'Memoh 1.0 を使っていた方へ。Bot とセッションの一覧、定期タスク、Bot の顔、Bot 設定、ファイルが 1.5 でどこへ移ったかを紹介します。4 分の動画つき。',
+    },
+  },
 ]
 
 const toGuide = (g: GuideSource, resolved: GuideLocale): Guide => ({

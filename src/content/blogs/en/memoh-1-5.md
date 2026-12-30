@@ -1,6 +1,7 @@
 ---
 title: Introducing Memoh 1.5
 author: Yanbo
+authorUrl: https://x.com/yanbo2004
 date: 2026-12-22
 cover: /blogs/memoh-1-5/memoh-1-5.jpg
 excerpt: Memoh 1.5 is our first major release since 1.0. Bots can now answer with interfaces you can use, every Bot has a face of its own, and your teammates can join you.

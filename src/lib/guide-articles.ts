@@ -24,7 +24,7 @@ export type ArticleSection = {
 
 export type GuideArticle = {
   date: string
-  author: { name: string; role: Localized }
+  author: { name: string; role: Localized; url?: string }
   sections: ArticleSection[]
 }
 
@@ -34,6 +34,7 @@ const memoh101: GuideArticle = {
   date: '2026-12-11',
   author: {
     name: 'Yanbo',
+    url: 'https://x.com/yanbo2004',
     role: {
       en: 'Marketing & Developer Relations, Memoh',
       zh: 'Memoh 市场与开发者关系',

@@ -132,7 +132,17 @@ useSeoMeta({
       <header class="mt-10 flex flex-col items-center gap-5 text-center">
         <p class="text-sm text-muted-foreground">
           <time :datetime="article.date">{{ formattedDate }}</time>
-          <span> · {{ ui('writtenBy') }} {{ article.author.name }}</span>
+          <span>
+            · {{ ui('writtenBy') }}
+            <a
+              v-if="article.author.url"
+              :href="article.author.url"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="hover:text-foreground hover:underline underline-offset-4 decoration-border"
+            >{{ article.author.name }}</a>
+            <template v-else>{{ article.author.name }}</template>
+          </span>
         </p>
         <h1 class="text-4xl md:text-6xl font-semibold tracking-tight text-foreground leading-[1.05]">{{ guide.title }}</h1>
         <p class="max-w-[560px] text-base md:text-lg text-muted-foreground leading-relaxed">{{ guide.summary }}</p>
@@ -233,7 +243,15 @@ useSeoMeta({
         </section>
 
         <p class="guide-byline">
-          — {{ ui('writtenBy') }} {{ article.author.name }}<br />
+          — {{ ui('writtenBy') }}
+          <a
+            v-if="article.author.url"
+            :href="article.author.url"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="hover:text-foreground hover:underline underline-offset-4 decoration-border"
+          >{{ article.author.name }}</a>
+          <template v-else>{{ article.author.name }}</template><br />
           <span>{{ t(article.author.role) }}</span>
         </p>
       </article>

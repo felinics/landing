@@ -1,6 +1,7 @@
 ---
 title: 介绍 Memoh 1.5
 author: Yanbo
+authorUrl: https://x.com/yanbo2004
 date: 2026-12-22
 cover: /blogs/memoh-1-5/memoh-1-5.jpg
 excerpt: Memoh 1.5 是 1.0 之后的第一次大版本更新。Bot 现在能用可以直接操作的界面来回答，每个 Bot 都有了自己的一张脸，你的同事也可以加入进来。

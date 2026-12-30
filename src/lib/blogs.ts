@@ -12,6 +12,8 @@ export type BlogPost = {
   locale: BlogLocale
   title: string
   author: string
+  /** External profile link for the author (e.g. an X profile). */
+  authorUrl?: string
   dateKey: string
   excerpt: string
   readingMinutes: number
@@ -107,6 +109,7 @@ const parseBlogPost = (path: string, raw: string): BlogPost | undefined => {
     locale: parsedPath.locale,
     title: meta.title || parsedPath.slug,
     author: meta.author || 'Team Memoh',
+    authorUrl: meta.authorUrl || undefined,
     dateKey: meta.date || dateMatch?.[1] || parsedPath.slug,
     // A post that opens with media can state its summary in frontmatter instead.
     excerpt: meta.excerpt || getExcerpt(bodyWithoutTitle),

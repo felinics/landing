@@ -214,7 +214,16 @@ onBeforeUnmount(() => window.removeEventListener('message', resizeEmbed))
             </span>
             <span class="inline-flex items-center gap-1.5">
               <UserRound class="w-3.5 h-3.5" />
-              {{ activePost.author }}
+              <a
+                v-if="activePost.authorUrl"
+                :href="activePost.authorUrl"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="hover:text-foreground hover:underline underline-offset-4 decoration-border"
+              >
+                {{ activePost.author }}
+              </a>
+              <template v-else>{{ activePost.author }}</template>
             </span>
             <span class="inline-flex items-center gap-1.5">
               <Clock3 class="w-3.5 h-3.5" />

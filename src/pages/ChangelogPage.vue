@@ -8,21 +8,21 @@ import type { LocationQueryRaw } from 'vue-router'
 import MemohMascot from '../components/MemohMascot.vue'
 import {
   changelogItemKinds,
+  getChangelogDays,
   getChangelogMonths,
-  getChangelogReleases,
   getChangelogTags,
   getChangelogUi,
   getChangelogYears,
   isChangelogTagId,
 } from '../lib/changelog'
-import type { ChangelogItem, ChangelogItemKind, ChangelogRelease } from '../lib/changelog'
+import type { ChangelogDay, ChangelogItemKind } from '../lib/changelog'
 
 const { locale } = useI18n()
 const route = useRoute()
 
 const ui = computed(() => getChangelogUi(locale.value))
 const tags = computed(() => getChangelogTags(locale.value))
-const releases = computed(() => getChangelogReleases(locale.value))
+const days = computed(() => getChangelogDays(locale.value))
 const years = getChangelogYears()
 
 // Filters live in the query string (?tag=channels&year=2026&month=3) so every
@@ -45,51 +45,54 @@ const activeMonth = computed(() => {
   return monthsOfYear.value.includes(raw) ? raw : null
 })
 
-// The area filter narrows a release to its matching items; a summary-only
-// release matches on its own tags. Time filters apply to whole releases.
-type VisibleRelease = ChangelogRelease & { visibleItems: ChangelogItem[] }
-
-const visibleReleases = computed<VisibleRelease[]>(() => {
-  const result: VisibleRelease[] = []
-  for (const release of releases.value) {
-    if (activeYear.value && Number(release.date.slice(0, 4)) !== activeYear.value) continue
-    if (activeMonth.value && Number(release.date.slice(5, 7)) !== activeMonth.value) continue
-    let visibleItems = release.items
+// The area filter narrows a day to its matching cards and items; the time
+// filter drops whole days.
+const visibleDays = computed<ChangelogDay[]>(() => {
+  const result: ChangelogDay[] = []
+  for (const day of days.value) {
+    if (activeYear.value && Number(day.date.slice(0, 4)) !== activeYear.value) continue
+    if (activeMonth.value && Number(day.date.slice(5, 7)) !== activeMonth.value) continue
+    let cards = day.cards
+    let items = day.items
     if (activeTag.value) {
-      visibleItems = release.items.filter((item) => item.tags.includes(activeTag.value!))
-      if (!visibleItems.length && !release.tags.includes(activeTag.value)) continue
+      cards = cards.filter((card) => card.tags.includes(activeTag.value!))
+      items = items.filter((item) => item.tags.includes(activeTag.value!))
+      if (!cards.length && !items.length) continue
     }
-    result.push({ ...release, visibleItems })
+    result.push({ ...day, cards, items })
   }
   return result
 })
 
-const updateCount = (release: VisibleRelease) => release.visibleItems.length || 1
+// A day's update count: its items, plus announcement cards that say something
+// of their own (a summary). Version-marker cards are context, not updates.
+const updateCount = (day: ChangelogDay) =>
+  day.items.length + day.cards.filter((card) => card.summary).length
 
-const totalUpdates = computed(() => visibleReleases.value.reduce((sum, release) => sum + updateCount(release), 0))
+const totalUpdates = computed(() => visibleDays.value.reduce((sum, day) => sum + updateCount(day), 0))
 
-const latestDate = computed(() => visibleReleases.value[0]?.date ?? releases.value[0]?.date ?? '')
+const latestDate = computed(() => visibleDays.value[0]?.date ?? days.value[0]?.date ?? '')
 
-// Group by month, newest first (releases are already sorted by date desc).
-type MonthGroup = { key: string; year: number; month: number; releases: VisibleRelease[]; updates: number }
+// Group days by month, newest first (days are already sorted desc).
+type MonthGroup = { key: string; year: number; month: number; days: ChangelogDay[]; updates: number }
 
 const monthGroups = computed<MonthGroup[]>(() => {
   const groups: MonthGroup[] = []
-  for (const release of visibleReleases.value) {
-    const key = release.date.slice(0, 7)
+  for (const day of visibleDays.value) {
+    const key = day.date.slice(0, 7)
     let group = groups[groups.length - 1]
     if (!group || group.key !== key) {
-      group = { key, year: Number(key.slice(0, 4)), month: Number(key.slice(5, 7)), releases: [], updates: 0 }
+      group = { key, year: Number(key.slice(0, 4)), month: Number(key.slice(5, 7)), days: [], updates: 0 }
       groups.push(group)
     }
-    group.releases.push(release)
-    group.updates += updateCount(release)
+    group.days.push(day)
+    group.updates += updateCount(day)
   }
   return groups
 })
 
-const itemsOfKind = (release: VisibleRelease, kind: ChangelogItemKind) =>
-  release.visibleItems.filter((item) => item.kind === kind)
+const itemsOfKind = (day: ChangelogDay, kind: ChangelogItemKind) =>
+  day.items.filter((item) => item.kind === kind)
 
 const kindLabel = (kind: ChangelogItemKind) =>
   ui.value(kind === 'new' ? 'kindNew' : kind === 'improved' ? 'kindImproved' : 'kindFixed')
@@ -198,13 +201,13 @@ useSeoMeta({
     </nav>
 
     <!-- Updated <latest> · N updates -->
-    <p v-if="visibleReleases.length" class="mt-8 border-b border-border pb-4 text-sm text-muted-foreground">
+    <p v-if="visibleDays.length" class="mt-8 border-b border-border pb-4 text-sm text-muted-foreground">
       {{ ui('updated') }} {{ formatDate(latestDate) }}
       <span aria-hidden="true" class="mx-1.5 text-border">·</span>
       <span class="tabular-nums">{{ totalUpdates }}</span> {{ ui('updatesSuffix') }}
     </p>
 
-    <!-- Month groups: left rail month + count, right the month's releases -->
+    <!-- Month groups: left rail month + count, right the month's days -->
     <section
       v-for="group in monthGroups"
       :key="group.key"
@@ -217,33 +220,56 @@ useSeoMeta({
 
       <div class="flex flex-col gap-12">
         <article
-          v-for="release in group.releases"
-          :id="release.id"
-          :key="release.id"
+          v-for="day in group.days"
+          :id="`d-${day.date}`"
+          :key="day.date"
           class="grid gap-y-2 scroll-mt-28 md:grid-cols-[90px_1fr] md:gap-x-6"
         >
           <time
-            :datetime="release.date"
-            class="text-sm font-medium tabular-nums text-muted-foreground md:pt-1"
+            :datetime="day.date"
+            class="text-sm font-medium tabular-nums text-muted-foreground md:pt-0.5"
           >
-            {{ formatDay(release.date) }}
+            <a :href="`#d-${day.date}`" class="hover:text-foreground">{{ formatDay(day.date) }}</a>
           </time>
 
-          <div>
-            <h3 class="text-lg md:text-xl font-semibold tracking-tight text-foreground leading-snug">
-              <a :href="`#${release.id}`" class="hover:underline underline-offset-4 decoration-border">{{ release.title }}</a>
-            </h3>
+          <div class="flex flex-col gap-5">
+            <!-- Announcement cards: releases tagged, launches announced, posts published this day -->
+            <div v-for="card in day.cards" :id="card.id" :key="card.id" class="scroll-mt-28">
+              <h3 class="text-lg md:text-xl font-semibold tracking-tight text-foreground leading-snug">
+                <a :href="`#${card.id}`" class="hover:underline underline-offset-4 decoration-border">{{ card.title }}</a>
+              </h3>
+              <p v-if="card.summary" class="mt-2 max-w-[640px] text-[15px] text-muted-foreground leading-relaxed">
+                {{ card.summary }}
+              </p>
+              <div v-if="card.releaseUrl || card.blog" class="mt-2 flex flex-wrap items-center gap-4 text-sm">
+                <RouterLink
+                  v-if="card.blog"
+                  :to="card.blog"
+                  class="inline-flex items-center gap-1 font-medium text-foreground hover:underline underline-offset-4 decoration-border"
+                >
+                  {{ ui('readPost') }}
+                  <ArrowRight class="h-3.5 w-3.5" />
+                </RouterLink>
+                <a
+                  v-if="card.releaseUrl"
+                  :href="card.releaseUrl"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center gap-1 text-muted-foreground hover:text-foreground hover:underline underline-offset-4 decoration-border"
+                >
+                  {{ ui('release') }} · {{ card.version }}
+                  <ArrowUpRight class="h-3.5 w-3.5" />
+                </a>
+              </div>
+            </div>
 
-            <p v-if="release.summary" class="mt-2 max-w-[640px] text-[15px] text-muted-foreground leading-relaxed">
-              {{ release.summary }}
-            </p>
-
-            <template v-for="kind in changelogItemKinds" :key="kind">
-              <div v-if="itemsOfKind(release, kind).length" class="mt-4">
+            <!-- The day's changes, grouped New / Improved / Fixed -->
+            <div v-if="day.items.length" class="flex flex-col gap-4">
+              <div v-for="kind in changelogItemKinds.filter((k) => itemsOfKind(day, k).length)" :key="kind">
                 <h4 class="text-[13px] font-semibold uppercase tracking-wide text-foreground/60">{{ kindLabel(kind) }}</h4>
                 <ul class="mt-2 flex max-w-[640px] flex-col gap-1.5">
                   <li
-                    v-for="(item, index) in itemsOfKind(release, kind)"
+                    v-for="(item, index) in itemsOfKind(day, kind)"
                     :key="index"
                     class="relative pl-4 text-sm md:text-[15px] text-muted-foreground leading-relaxed before:absolute before:left-0 before:top-[0.65em] before:h-1 before:w-1 before:rounded-full before:bg-foreground/40"
                   >
@@ -251,27 +277,6 @@ useSeoMeta({
                   </li>
                 </ul>
               </div>
-            </template>
-
-            <div v-if="release.releaseUrl || release.blog" class="mt-4 flex flex-wrap items-center gap-4 text-sm">
-              <RouterLink
-                v-if="release.blog"
-                :to="release.blog"
-                class="inline-flex items-center gap-1 font-medium text-foreground hover:underline underline-offset-4 decoration-border"
-              >
-                {{ ui('readPost') }}
-                <ArrowRight class="h-3.5 w-3.5" />
-              </RouterLink>
-              <a
-                v-if="release.releaseUrl"
-                :href="release.releaseUrl"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="inline-flex items-center gap-1 text-muted-foreground hover:text-foreground hover:underline underline-offset-4 decoration-border"
-              >
-                {{ ui('release') }} · {{ release.version }}
-                <ArrowUpRight class="h-3.5 w-3.5" />
-              </a>
             </div>
           </div>
         </article>
@@ -279,7 +284,7 @@ useSeoMeta({
     </section>
 
     <!-- Empty state for a filter combination with no entries (e.g. a reserved year) -->
-    <p v-if="!visibleReleases.length" class="border-t border-border py-16 text-center text-sm text-muted-foreground">
+    <p v-if="!visibleDays.length" class="border-t border-border py-16 text-center text-sm text-muted-foreground">
       {{ ui('emptyFilter') }}
     </p>
 

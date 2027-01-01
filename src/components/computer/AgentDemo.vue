@@ -53,7 +53,7 @@ const cursorTarget = (time: number) => open(time)
                 :data-agent="index"
                 :class="{ hovered: index === next(time) }"
               >
-                <AgentMark :icon="agent.icon" :color="index === selected(time) || index === next(time)" />
+                <AgentMark :icon="agent.icon" />
                 <span>{{ agent.name }}</span><Check v-if="index === selected(time)" />
               </div>
               <hr />

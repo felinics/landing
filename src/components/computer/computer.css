@@ -632,7 +632,6 @@
   border-color: var(--line);
 }
 .memoh-agent-menu .memoh-agent-mark,
-.memoh-agent-menu img,
 .demo-scene .memoh-agent-menu svg {
   width: 14px;
   height: 14px;

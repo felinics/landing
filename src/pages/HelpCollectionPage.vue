@@ -3,10 +3,11 @@ import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { useSeoMeta } from '@unhead/vue'
 import { useI18n } from 'vue-i18n'
-import { ArrowLeft, ChevronDown, ChevronRight, FileQuestion } from 'lucide-vue-next'
+import { ArrowLeft, ChevronDown } from 'lucide-vue-next'
 import { getHelpArticle, getHelpCollection, getHelpCollections, getHelpUi } from '../lib/help'
 import { helpIcons } from '../components/help/helpIcons'
 import HelpContactCard from '../components/help/HelpContactCard.vue'
+import EmptyState from '../components/resources/EmptyState.vue'
 
 const route = useRoute()
 const { locale } = useI18n()
@@ -18,9 +19,7 @@ const collectionId = computed(() => {
 
 const ui = computed(() => getHelpUi(locale.value))
 const collection = computed(() => getHelpCollection(collectionId.value, locale.value))
-const otherCollections = computed(() =>
-  getHelpCollections(locale.value).filter((candidate) => candidate.id !== collectionId.value),
-)
+const collections = computed(() => getHelpCollections(locale.value))
 
 // Answers expand in place (accordion) instead of navigating to a page.
 const expandedIds = ref<string[]>([])
@@ -44,6 +43,8 @@ const toggleArticle = (articleId: string) => {
   }
   expandedIds.value = [...expandedIds.value, articleId]
   void renderAnswer(articleId)
+  // Keep the address shareable without a navigation that would move the page.
+  history.replaceState(history.state, '', `#${articleId}`)
 }
 
 const scrollToItem = (articleId: string) =>
@@ -83,230 +84,90 @@ useSeoMeta({
 </script>
 
 <template>
-  <main class="help-static w-full max-w-[1080px] min-h-[calc(100vh-3.5rem)] mx-auto px-4 md:px-8 pt-[112px] md:pt-[148px] pb-[120px] relative z-10">
-    <template v-if="collection">
-      <div class="mx-auto flex max-w-[760px] flex-col gap-10">
-        <nav class="flex items-center gap-1.5 text-sm text-muted-foreground" :aria-label="ui('breadcrumbRoot')">
-          <RouterLink
-            to="/help"
-            class="hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
-          >
+  <main class="page">
+    <div v-if="collection" class="grid gap-x-16 gap-y-10 lg:grid-cols-[220px_minmax(0,1fr)]">
+      <aside>
+        <div class="lg:sticky lg:top-[88px]">
+          <RouterLink to="/help" class="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
+            <ArrowLeft class="h-4 w-4" />
             {{ ui('breadcrumbRoot') }}
           </RouterLink>
-          <ChevronRight class="h-3.5 w-3.5 shrink-0" />
-          <span class="text-foreground">{{ collection.title }}</span>
-        </nav>
+          <nav class="mt-7 hidden flex-col gap-1 lg:flex" :aria-label="ui('collectionsTitle')">
+            <RouterLink
+              v-for="item in collections"
+              :key="item.id"
+              :to="`/help/${item.id}`"
+              class="-ml-3 flex items-start gap-2.5 rounded-xl px-3 py-2 text-sm leading-5"
+              :class="item.id === collection.id ? 'bg-surface text-foreground' : 'text-muted-foreground hover:text-foreground'"
+              active-class=""
+            >
+              <component :is="helpIcons[item.icon]" class="mt-0.5 h-4 w-4 shrink-0" />
+              {{ item.title }}
+            </RouterLink>
+          </nav>
+        </div>
+      </aside>
 
-        <header class="flex flex-col gap-4">
-          <div class="flex h-11 w-11 items-center justify-center rounded-lg border border-border bg-muted text-foreground">
-            <component :is="helpIcons[collection.icon]" class="h-5 w-5" />
-          </div>
-          <div class="flex flex-col gap-2">
-            <h1 class="text-3xl md:text-4xl font-semibold tracking-tight text-foreground leading-tight">
-              {{ collection.title }}
-            </h1>
-            <p class="text-base text-muted-foreground leading-relaxed">{{ collection.description }}</p>
-            <p class="text-xs text-muted-foreground">{{ ui('articleCount', { n: collection.articleCount }) }}</p>
-          </div>
+      <div class="min-w-0">
+        <header class="flex flex-col gap-3">
+          <h1 class="page-title collection-title">{{ collection.title }}</h1>
+          <p class="text-base leading-relaxed text-pretty text-muted-foreground md:text-[17px]">{{ collection.description }}</p>
         </header>
 
-        <section class="rounded-xl border border-border bg-background divide-y divide-border overflow-hidden">
-          <div
-            v-for="article in collection.articles"
-            :key="article.id"
-            :id="`help-item-${article.id}`"
-            class="scroll-mt-24"
-          >
-            <button
-              type="button"
-              class="flex w-full items-center justify-between gap-4 px-5 py-4 text-left hover:bg-muted/50 focus-visible:outline-none focus-visible:bg-muted/50"
-              :aria-expanded="isExpanded(article.id)"
-              @click="toggleArticle(article.id)"
-            >
-              <h2 class="text-sm md:text-base font-medium text-foreground leading-snug">{{ article.question }}</h2>
-              <ChevronDown v-if="isExpanded(article.id)" class="h-4 w-4 shrink-0 text-muted-foreground" />
-              <ChevronRight v-else class="h-4 w-4 shrink-0 text-muted-foreground" />
-            </button>
-
-            <div v-if="isExpanded(article.id)" class="border-t border-border/60 px-5 py-5">
-              <div v-if="renderedById[article.id]" class="help-body" v-html="renderedById[article.id]"></div>
+        <section class="surface mt-9 divide-y divide-border overflow-hidden">
+          <div v-for="article in collection.articles" :id="`help-item-${article.id}`" :key="article.id" class="scroll-mt-[88px]">
+            <h2>
+              <button
+                type="button"
+                class="question flex w-full cursor-pointer items-center justify-between gap-4 px-6 py-[18px] text-left font-medium leading-snug"
+                :aria-expanded="isExpanded(article.id)"
+                :aria-controls="`help-answer-${article.id}`"
+                @click="toggleArticle(article.id)"
+              >
+                {{ article.question }}
+                <ChevronDown class="h-4 w-4 shrink-0 text-muted-foreground" :class="{ 'rotate-180': isExpanded(article.id) }" />
+              </button>
+            </h2>
+            <div v-if="isExpanded(article.id)" :id="`help-answer-${article.id}`" class="px-6 pb-7 pt-1">
+              <div v-if="renderedById[article.id]" class="help-body prose" v-html="renderedById[article.id]"></div>
               <p v-else class="text-sm text-muted-foreground">{{ ui('loadingAnswer') }}</p>
             </div>
           </div>
         </section>
 
-        <section class="flex flex-col gap-4">
-          <h2 class="text-sm font-medium text-muted-foreground">{{ ui('moreCollections') }}</h2>
-          <div class="flex flex-wrap gap-2">
-            <RouterLink
-              v-for="other in otherCollections"
-              :key="other.id"
-              :to="`/help/${other.id}`"
-              class="inline-flex items-center gap-2 rounded-full border border-border bg-background px-4 py-2 text-sm text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
+        <section class="mt-10 lg:hidden">
+          <h2 class="text-sm text-muted-foreground">{{ ui('moreCollections') }}</h2>
+          <div class="mt-4 flex flex-wrap gap-2">
+            <RouterLink v-for="other in collections.filter((item) => item.id !== collectionId)" :key="other.id" :to="`/help/${other.id}`" class="chip">
               <component :is="helpIcons[other.icon]" class="h-3.5 w-3.5" />
               {{ other.title }}
             </RouterLink>
           </div>
         </section>
 
-        <HelpContactCard />
+        <HelpContactCard class="mt-5 max-lg:mt-10" />
       </div>
-    </template>
+    </div>
 
-    <section v-else class="mx-auto flex max-w-[640px] flex-col items-center gap-5 py-24 text-center">
-      <div class="rounded-xl border border-border bg-muted p-3 text-muted-foreground">
-        <FileQuestion class="w-6 h-6" />
-      </div>
-      <h1 class="text-3xl font-semibold tracking-tight text-foreground">{{ ui('notFoundTitle') }}</h1>
-      <p class="text-muted-foreground">{{ ui('notFoundDesc') }}</p>
-      <RouterLink
-        to="/help"
-        class="inline-flex items-center justify-center gap-2 rounded-full bg-foreground px-5 py-2.5 text-sm font-medium text-background hover:bg-foreground/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-      >
-        <ArrowLeft :size="16" />
-        {{ ui('backToHelp') }}
-      </RouterLink>
-    </section>
+    <EmptyState v-else :title="ui('notFoundTitle')" :description="ui('notFoundDesc')">
+      <RouterLink to="/help" class="btn-pill btn-pill-primary inline-flex h-10 items-center px-5 text-sm font-medium">{{ ui('backToHelp') }}</RouterLink>
+    </EmptyState>
   </main>
 </template>
 
 <style scoped>
-/* The help center is deliberately animation-free — override the global
-   `* { transition: colors 300ms }` from style.css for everything inside. */
-.help-static,
-.help-static :deep(*) {
-  transition: none !important;
-  animation: none !important;
+.collection-title {
+  font-size: clamp(30px, 3.8vw, 44px);
 }
-
+.question:hover {
+  background: var(--surface-hover);
+}
+.question:focus-visible {
+  outline-offset: -3px;
+}
 .help-body {
-  color: var(--foreground);
-  font-size: 0.95rem;
-  line-height: 1.75;
-}
-
-.help-body :deep(h2),
-.help-body :deep(h3),
-.help-body :deep(h4) {
-  margin: 1.75rem 0 0.6rem;
-  color: var(--foreground);
-  font-weight: 650;
-  letter-spacing: -0.01em;
-  line-height: 1.35;
-}
-
-.help-body :deep(h2) {
-  font-size: 1.2rem;
-}
-
-.help-body :deep(h3) {
-  font-size: 1.05rem;
-}
-
-.help-body :deep(h4) {
-  font-size: 0.95rem;
-}
-
-.help-body :deep(h2:first-child),
-.help-body :deep(h3:first-child),
-.help-body :deep(h4:first-child) {
-  margin-top: 0;
-}
-
-.help-body :deep(p) {
-  margin: 0.9rem 0;
-  color: var(--muted-foreground);
-}
-
-.help-body :deep(p:first-child) {
-  margin-top: 0;
-}
-
-.help-body :deep(p:last-child) {
-  margin-bottom: 0;
-}
-
-.help-body :deep(strong) {
-  color: var(--foreground);
-  font-weight: 650;
-}
-
-.help-body :deep(a) {
-  color: var(--foreground);
-  font-weight: 500;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.help-body :deep(ul),
-.help-body :deep(ol) {
-  margin: 0.9rem 0;
-  padding-left: 1.25rem;
-  color: var(--muted-foreground);
-}
-
-.help-body :deep(ul) {
-  list-style: disc;
-}
-
-.help-body :deep(ol) {
-  list-style: decimal;
-}
-
-.help-body :deep(li) {
-  margin: 0.45rem 0;
-  padding-left: 0.25rem;
-}
-
-.help-body :deep(li:last-child) {
-  margin-bottom: 0;
-}
-
-.help-body :deep(code) {
-  border: 1px solid var(--border);
-  border-radius: 0.25rem;
-  background: var(--muted);
-  padding: 0.1rem 0.3rem;
-  color: var(--foreground);
-  font-family: var(--font-mono);
-  font-size: 0.88em;
-}
-
-/* lib/markdown.ts wraps tables in .blog-table-wrap regardless of page. */
-.help-body :deep(.blog-table-wrap) {
-  margin: 1.25rem 0;
-  overflow-x: auto;
-  border: 1px solid var(--border);
-  border-radius: 0.75rem;
-}
-
-.help-body :deep(table) {
-  width: 100%;
-  border-collapse: collapse;
-  min-width: 420px;
-  font-size: 0.9rem;
-}
-
-.help-body :deep(th),
-.help-body :deep(td) {
-  border-bottom: 1px solid var(--border);
-  padding: 0.6rem 0.75rem;
-  text-align: left;
-  vertical-align: top;
-}
-
-.help-body :deep(th) {
-  background: var(--muted);
-  color: var(--foreground);
-  font-weight: 650;
-}
-
-.help-body :deep(td) {
-  color: var(--muted-foreground);
-}
-
-.help-body :deep(tr:last-child td) {
-  border-bottom: 0;
+  font-size: 0.9375rem;
+  /* Panels inside an answer sit on the card, so they use the next shade. */
+  --surface: var(--surface-hover);
 }
 </style>

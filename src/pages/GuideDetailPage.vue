@@ -1,8 +1,8 @@
 <script setup lang="ts">
 // Guide detail.
-// - A guide with an article renders as a long-form "101" walkthrough: centered
-//   hero, intro, the full video, then one section per step with a still from
-//   the video. Each still links to its timestamp in the video.
+// - A guide with an article renders as a long-form "101" walkthrough: intro,
+//   the full video, then one section per step with a still from the video.
+//   Each still links to its timestamp in the video.
 // - A guide with only a video plays it (poster frame, captions).
 // - A guide with neither shows its cover and a "being written" notice.
 // Unknown slugs show NotFound.
@@ -10,10 +10,13 @@ import { computed, ref, watch, nextTick } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { useSeoMeta } from '@unhead/vue'
 import { useI18n } from 'vue-i18n'
-import { ArrowLeft, ArrowRight, Check, Copy, Play } from 'lucide-vue-next'
+import { ArrowRight, Check, Copy, Play } from 'lucide-vue-next'
 import GuideCover from '../components/GuideCover.vue'
+import ArticleLayout from '../components/resources/ArticleLayout.vue'
+import EmptyState from '../components/resources/EmptyState.vue'
+import RelatedLinks from '../components/resources/RelatedLinks.vue'
 import NotFoundPage from './NotFoundPage.vue'
-import { getGuide, getGuidesUi, type GuideLocale } from '../lib/guides'
+import { getGuide, getGuides, getGuidesUi, type GuideLocale } from '../lib/guides'
 import { getGuideArticle } from '../lib/guide-articles'
 
 const { locale } = useI18n()
@@ -26,6 +29,19 @@ const lang = computed<GuideLocale>(() =>
   locale.value === 'zh' || locale.value === 'ja' ? locale.value : 'en',
 )
 const t = (value: Record<GuideLocale, string>) => value[lang.value]
+
+const toc = computed(() =>
+  (article.value?.sections ?? []).flatMap((section) =>
+    section.heading ? [{ id: section.id, label: t(section.heading) }] : [],
+  ),
+)
+
+const related = computed(() =>
+  getGuides(locale.value)
+    .filter((candidate) => candidate.slug !== guide.value?.slug)
+    .slice(0, 3)
+    .map((candidate) => ({ to: `/guides/${candidate.slug}`, title: candidate.title, meta: candidate.author ?? candidate.categoryTitle })),
+)
 
 const formattedDate = computed(() => {
   if (!article.value) return ''
@@ -118,56 +134,29 @@ useSeoMeta({
 
 <template>
   <NotFoundPage v-if="!guide" />
-  <main v-else class="w-full max-w-[760px] min-h-[calc(100vh-3.5rem)] mx-auto px-4 md:px-8 pt-[112px] md:pt-[148px] pb-[120px] relative z-10">
-    <RouterLink
-      :to="{ path: '/guides', query: { category: guide.category } }"
-      class="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
-    >
-      <ArrowLeft class="h-4 w-4" />
-      {{ ui('back') }}
-    </RouterLink>
+  <ArticleLayout
+    v-else
+    :key="guide.slug"
+    :back="{ to: '/guides', label: ui('back') }"
+    :title="guide.title"
+    :lead="guide.summary"
+    :toc="toc"
+  >
+    <template #meta>
+      <template v-if="article">
+        <time :datetime="article.date">{{ formattedDate }}</time>
+        <span aria-hidden="true">·</span>
+        <a v-if="article.author.url" :href="article.author.url" target="_blank" rel="noopener noreferrer" class="hover:text-foreground">{{ article.author.name }}</a>
+        <span v-else>{{ article.author.name }}</span>
+      </template>
+      <span v-else>{{ guide.categoryTitle }}</span>
+    </template>
 
     <!-- Long-form article -->
     <template v-if="article">
-      <header class="mt-10 flex flex-col items-center gap-5 text-center">
-        <p class="text-sm text-muted-foreground">
-          <time :datetime="article.date">{{ formattedDate }}</time>
-          <span>
-            · {{ ui('writtenBy') }}
-            <a
-              v-if="article.author.url"
-              :href="article.author.url"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="hover:text-foreground hover:underline underline-offset-4 decoration-border"
-            >{{ article.author.name }}</a>
-            <template v-else>{{ article.author.name }}</template>
-          </span>
-        </p>
-        <h1 class="text-4xl md:text-6xl font-semibold tracking-tight text-foreground leading-[1.05]">{{ guide.title }}</h1>
-        <p class="max-w-[560px] text-base md:text-lg text-muted-foreground leading-relaxed">{{ guide.summary }}</p>
-        <div class="mt-2 flex flex-wrap items-center justify-center gap-3">
-          <RouterLink to="/download" class="btn-pill btn-pill-primary inline-flex h-10 items-center gap-1.5 px-5 text-sm font-medium">
-            {{ ui('download') }}
-          </RouterLink>
-          <a
-            href="https://app.memoh.net"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="btn-pill btn-pill-secondary inline-flex h-10 items-center gap-1.5 px-5 text-sm font-medium"
-          >
-            {{ ui('openWebApp') }}
-          </a>
-        </div>
-      </header>
-
-      <hr class="mt-14 border-border" />
-
-      <article class="guide-article mt-12">
+      <div class="prose">
         <section v-for="section in article.sections" :id="section.id" :key="section.id" class="guide-section">
-          <h2 v-if="section.heading">
-            <a :href="`#${section.id}`">{{ t(section.heading) }}</a>
-          </h2>
+          <h2 v-if="section.heading">{{ t(section.heading) }}</h2>
 
           <template v-for="(block, i) in section.blocks" :key="`${section.id}-${i}`">
             <p v-if="block.type === 'p'" v-html="inline(t(block.text))" />
@@ -243,48 +232,15 @@ useSeoMeta({
         </section>
 
         <p class="guide-byline">
-          — {{ ui('writtenBy') }}
-          <a
-            v-if="article.author.url"
-            :href="article.author.url"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="hover:text-foreground hover:underline underline-offset-4 decoration-border"
-          >{{ article.author.name }}</a>
-          <template v-else>{{ article.author.name }}</template><br />
+          {{ article.author.name }}<br />
           <span>{{ t(article.author.role) }}</span>
         </p>
-      </article>
-
-      <section class="mt-20 flex flex-col items-center gap-3 rounded-[14px] border border-border px-6 py-14 text-center">
-        <h2 class="text-2xl md:text-3xl font-semibold tracking-tight text-foreground">{{ ui('ctaTitle') }}</h2>
-        <p class="text-sm md:text-base text-muted-foreground">{{ ui('ctaDesc') }}</p>
-        <div class="mt-4 flex flex-wrap items-center justify-center gap-3">
-          <a
-            href="https://app.memoh.net"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="btn-pill btn-pill-primary inline-flex h-10 items-center gap-1.5 px-5 text-sm font-medium"
-          >
-            {{ ui('getStarted') }}
-            <ArrowRight class="h-4 w-4" />
-          </a>
-          <RouterLink to="/download" class="btn-pill btn-pill-secondary inline-flex h-10 items-center px-5 text-sm font-medium">
-            {{ ui('download') }}
-          </RouterLink>
-        </div>
-      </section>
+      </div>
     </template>
 
     <!-- Video-only guide -->
     <template v-else>
-      <header class="mt-8 flex flex-col gap-4">
-        <span class="text-sm text-muted-foreground">{{ guide.categoryTitle }}</span>
-        <h1 class="text-4xl md:text-5xl font-semibold tracking-tight text-foreground leading-[1.1]">{{ guide.title }}</h1>
-        <p class="text-base md:text-lg text-muted-foreground leading-relaxed">{{ guide.summary }}</p>
-      </header>
-
-      <div v-if="guide.video" class="mt-10">
+      <div v-if="guide.video">
         <video
           ref="videoRef"
           :key="guide.slug"
@@ -294,7 +250,7 @@ useSeoMeta({
           playsinline
           preload="metadata"
           @loadedmetadata="syncCaptions"
-          class="w-full rounded-[14px] border border-border bg-black"
+          class="w-full rounded-2xl bg-black"
         >
           <track
             v-for="track in captionTracks"
@@ -308,154 +264,101 @@ useSeoMeta({
         </video>
       </div>
 
-      <div v-else class="mt-10">
-        <img v-if="guide.cover" :src="guide.cover" alt="" class="aspect-[19/10] w-full rounded-[14px] border border-border object-cover" />
+      <div v-else class="overflow-hidden rounded-2xl">
+        <img v-if="guide.cover" :src="guide.cover" alt="" class="aspect-[19/10] w-full object-cover" />
         <GuideCover v-else :title="guide.coverTitle" />
       </div>
 
-      <section v-if="!guide.video" class="mt-12 flex flex-col items-center gap-3 rounded-xl border border-dashed border-border px-6 py-14 text-center">
-        <h2 class="text-base font-semibold text-foreground">{{ ui('draftTitle') }}</h2>
-        <p class="max-w-[420px] text-sm text-muted-foreground leading-relaxed">{{ ui('draftDesc') }}</p>
-        <a
-          :href="docsUrl"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="btn-pill btn-pill-primary mt-3 inline-flex h-9 items-center gap-1.5 px-4 text-sm font-medium"
-        >
+      <EmptyState v-if="!guide.video" class="mt-6" :title="ui('draftTitle')" :description="ui('draftDesc')">
+        <a :href="docsUrl" target="_blank" rel="noopener noreferrer" class="btn-pill btn-pill-primary inline-flex h-10 items-center gap-1.5 px-5 text-sm font-medium">
           {{ ui('readDocs') }}
           <ArrowRight class="h-4 w-4" />
         </a>
-      </section>
+      </EmptyState>
     </template>
-  </main>
+
+    <template #after>
+      <section class="surface mt-20 flex flex-col gap-6 p-8 md:flex-row md:items-center md:justify-between md:p-10">
+        <div>
+          <h2 class="text-2xl font-medium tracking-[-0.03em] text-balance">{{ ui('ctaTitle') }}</h2>
+          <p class="mt-2 text-muted-foreground">{{ ui('ctaDesc') }}</p>
+        </div>
+        <div class="flex flex-wrap gap-3">
+          <a href="https://app.memoh.net" target="_blank" rel="noopener noreferrer" class="btn-pill btn-pill-primary inline-flex h-10 items-center gap-1.5 px-5 text-sm font-medium">
+            {{ ui('getStarted') }}
+            <ArrowRight class="h-4 w-4" />
+          </a>
+          <RouterLink to="/download" class="btn-pill btn-pill-secondary inline-flex h-10 items-center px-5 text-sm font-medium">{{ ui('download') }}</RouterLink>
+        </div>
+      </section>
+      <RelatedLinks :heading="ui('more')" :items="related" />
+    </template>
+  </ArticleLayout>
 </template>
 
 <style scoped>
-.guide-article {
-  color: var(--foreground);
-  font-size: 1.0625rem;
-  line-height: 1.75;
-}
 .guide-section {
-  scroll-margin-top: 96px;
+  scroll-margin-top: 88px;
+}
+.guide-section > h2 {
+  margin-top: 0;
 }
 .guide-section + .guide-section {
   margin-top: 3.5rem;
-}
-.guide-article h2 {
-  margin-bottom: 1rem;
-  font-size: 1.625rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 1.3;
-}
-.guide-article h2 a:hover {
-  color: var(--muted-foreground);
-}
-.guide-article p,
-.guide-article ul {
-  margin-top: 1.1rem;
-}
-.guide-article h2 + p {
-  margin-top: 0;
-}
-.guide-article ul {
-  list-style: disc;
-  padding-left: 1.25rem;
-}
-.guide-article li + li {
-  margin-top: 0.4rem;
-}
-.guide-article p :deep(a),
-.guide-article li :deep(a) {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  text-decoration-color: var(--border);
-}
-.guide-article p :deep(a:hover),
-.guide-article li :deep(a:hover) {
-  text-decoration-color: currentColor;
-}
-
-.guide-figure {
-  margin: 2rem 0;
-  overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  background: var(--muted);
-}
-.guide-figure img,
-.guide-figure video {
-  display: block;
 }
 .guide-figure figcaption {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 0.7rem 1rem;
-  border-top: 1px solid var(--border);
-  background: var(--background);
+  padding: 0.75rem 1.1rem;
   color: var(--muted-foreground);
-  font-size: 0.8125rem;
-  line-height: 1.4;
+  font-size: 0.875rem;
+  line-height: 1.45;
 }
 .guide-seek {
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
   gap: 0.35rem;
-  padding: 0.25rem 0.6rem;
-  border: 1px solid var(--border);
-  border-radius: 999px;
   color: var(--foreground);
   font-variant-numeric: tabular-nums;
   cursor: pointer;
 }
 .guide-seek:hover {
-  background: var(--accent);
-}
-
-.guide-code {
-  margin: 1.5rem 0;
-  overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: 12px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .guide-code-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.5rem 0.75rem 0.5rem 1rem;
-  border-bottom: 1px solid var(--border);
-  background: var(--muted);
+  padding: 0.6rem 0.75rem 0.6rem 1.1rem;
   color: var(--muted-foreground);
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
 }
 .guide-code-head button {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
   padding: 0.2rem 0.5rem;
-  border-radius: 6px;
+  border-radius: 8px;
   cursor: pointer;
 }
 .guide-code-head button:hover {
-  background: var(--accent);
+  background: var(--surface-hover);
   color: var(--foreground);
 }
 .guide-code pre {
   margin: 0;
-  padding: 1rem;
-  overflow-x: auto;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
-  font-size: 0.875rem;
-  line-height: 1.65;
+  border-radius: 0;
+  background: none !important;
+  padding: 0.2rem 1.1rem 1.1rem;
+  color: var(--foreground);
   white-space: pre-wrap;
 }
-
 .guide-byline {
-  margin-top: 3.5rem !important;
+  margin-top: 3.5rem;
   color: var(--foreground);
   font-size: 0.9375rem;
 }

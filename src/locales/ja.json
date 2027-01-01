@@ -1,5 +1,6 @@
 {
   "nav": {
+    "menu": "メニュー",
     "resources": "リソース",
     "docs": "ドキュメント",
     "github": "GitHub",
@@ -15,15 +16,12 @@
     "toggleTheme": "テーマを切り替え"
   },
   "blog": {
-    "badge": "Memoh ブログ",
-    "indexTitle": "エージェントプラットフォームの現場から。",
+    "title": "Memoh ブログ",
     "indexDescription": "Memoh チームによるプロダクトアップデート、アーキテクチャ解説、実装ノート。",
     "latest": "最新",
-    "readArticle": "記事を読む",
     "minRead": "読了まで {n} 分",
-    "min": "{n} 分",
     "back": "ブログ一覧へ戻る",
-    "rendering": "コードブロックをレンダリング中…",
+    "onThisPage": "目次",
     "more": "Memoh のその他の記事",
     "notFoundTitle": "記事が見つかりません",
     "notFoundDescription": "お探しのブログ記事はこのサイトには存在しません。",

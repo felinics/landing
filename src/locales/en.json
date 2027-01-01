@@ -1,5 +1,6 @@
 {
   "nav": {
+    "menu": "Menu",
     "resources": "Resources",
     "docs": "Docs",
     "github": "GitHub",
@@ -15,15 +16,12 @@
     "toggleTheme": "Toggle theme"
   },
   "blog": {
-    "badge": "Memoh Blog",
-    "indexTitle": "Notes from the agent platform.",
+    "title": "Memoh Blog",
     "indexDescription": "Product updates, architecture deep dives, and implementation notes from the Memoh team.",
     "latest": "Latest",
-    "readArticle": "Read article",
     "minRead": "{n} min read",
-    "min": "{n} min",
     "back": "Back to blogs",
-    "rendering": "Rendering code blocks...",
+    "onThisPage": "On this page",
     "more": "More from Memoh",
     "notFoundTitle": "Post not found",
     "notFoundDescription": "The blog post you opened does not exist in this landing site.",

@@ -28,8 +28,9 @@ const isBlogsRoute = computed(() => route.path.startsWith('/blogs'))
 const isWaitlistRoute = computed(() => route.path.startsWith('/waitlist'))
 const isHelpRoute = computed(() => route.path.startsWith('/help'))
 const isGuidesRoute = computed(() => route.path.startsWith('/guides'))
+const isChangelogRoute = computed(() => route.path.startsWith('/changelog'))
 const isHomeRoute = computed(() => route.path === '/')
-const isPlainContentRoute = computed(() => isDownloadRoute.value || isBlogsRoute.value || isWaitlistRoute.value || isHelpRoute.value || isGuidesRoute.value || route.meta.legal === true)
+const isPlainContentRoute = computed(() => isDownloadRoute.value || isBlogsRoute.value || isWaitlistRoute.value || isHelpRoute.value || isGuidesRoute.value || isChangelogRoute.value || route.meta.legal === true)
 
 // Single owner of the <html> `dark` class. The landing page always *renders*
 // dark, but must never overwrite the user's saved preference — so we force the
@@ -59,7 +60,7 @@ const telecomLicenseUrl = 'https://dxzhgl.miit.gov.cn/'
 </script>
 
 <template>
-  <div class="min-h-screen font-sans overflow-x-hidden" :class="{ 'home-shell': isHomeRoute, 'download-shell': isPlainContentRoute }">
+  <div class="min-h-screen font-sans overflow-x-clip" :class="{ 'home-shell': isHomeRoute, 'download-shell': isPlainContentRoute }">
     <RouteProgressBar />
     <BackgroundCanvas v-if="!isHomeRoute && !isPlainContentRoute" />
 

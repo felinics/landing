@@ -34,8 +34,6 @@ const ui = {
   },
   categoriesLabel: { en: 'Browse by category', zh: '按分类浏览', ja: 'カテゴリで探す' },
   allCategories: { en: 'All', zh: '全部', ja: 'すべて' },
-  featured: { en: 'Featured', zh: '精选', ja: '注目' },
-  allGuides: { en: 'All guides', zh: '全部教程', ja: 'すべてのガイド' },
   emptyTitle: { en: 'Guides are on the way', zh: '教程正在路上', ja: 'ガイドは準備中です' },
   emptyDesc: {
     en: 'We are writing the first tutorials now. In the meantime, the docs and help center cover the basics.',
@@ -47,6 +45,7 @@ const ui = {
     zh: '这个分类下还没有教程。',
     ja: 'このカテゴリにはまだガイドがありません。',
   },
+  more: { en: 'More guides', zh: '更多教程', ja: 'その他のガイド' },
   back: { en: 'All guides', zh: '全部教程', ja: 'すべてのガイド' },
   draftTitle: { en: 'This guide is being written', zh: '这篇教程正在撰写中', ja: 'このガイドは執筆中です' },
   draftDesc: {
@@ -56,11 +55,9 @@ const ui = {
   },
   readDocs: { en: 'Read the docs', zh: '查看文档', ja: 'ドキュメントを読む' },
   download: { en: 'Download Memoh', zh: '下载 Memoh', ja: 'Memoh をダウンロード' },
-  openWebApp: { en: 'Open web app', zh: '打开网页版', ja: 'Web 版を開く' },
   watchStep: { en: 'Watch', zh: '看视频', ja: '動画で見る' },
   copy: { en: 'Copy', zh: '复制', ja: 'コピー' },
   copied: { en: 'Copied', zh: '已复制', ja: 'コピーしました' },
-  writtenBy: { en: 'Written by', zh: '作者', ja: '執筆' },
   walkthrough: { en: 'The full walkthrough', zh: '完整视频演示', ja: 'ウォークスルー動画' },
   ctaTitle: { en: 'Give your agent a cloud computer', zh: '给你的 Agent 一台云电脑', ja: 'エージェントにクラウドコンピューターを' },
   ctaDesc: {

@@ -16,6 +16,8 @@ export type BlogPost = {
   authorUrl?: string
   dateKey: string
   excerpt: string
+  /** Summary shown above the text, set only when the post states one of its own. */
+  lead?: string
   readingMinutes: number
   cover?: string
   body: string
@@ -58,7 +60,8 @@ const stripMarkdown = (value: string) =>
   value
     .replace(/!\[[^\]]*]\([^)]+\)/g, '')
     .replace(/\[([^\]]+)]\([^)]+\)/g, '$1')
-    .replace(/[`*_>#|:-]/g, '')
+    .replace(/^[\s>#|-]+/, '')
+    .replace(/[`*|]/g, '')
     .replace(/\s+/g, ' ')
     .trim()
 
@@ -78,7 +81,8 @@ const getExcerpt = (body: string) => {
   })
 
   const excerpt = stripMarkdown(line ?? '')
-  return excerpt.length > 180 ? `${excerpt.slice(0, 177)}...` : excerpt
+  // Cut at a word boundary; Chinese has none, so it is cut where it falls.
+  return excerpt.length > 180 ? `${excerpt.slice(0, 179).replace(/\s+\S{0,20}$/, '')}…` : excerpt
 }
 
 const getReadingMinutes = (body: string) => {
@@ -113,6 +117,7 @@ const parseBlogPost = (path: string, raw: string): BlogPost | undefined => {
     dateKey: meta.date || dateMatch?.[1] || parsedPath.slug,
     // A post that opens with media can state its summary in frontmatter instead.
     excerpt: meta.excerpt || getExcerpt(bodyWithoutTitle),
+    lead: meta.excerpt || undefined,
     readingMinutes: getReadingMinutes(bodyWithoutTitle),
     cover: meta.cover || undefined,
     body: bodyWithoutTitle,
@@ -151,8 +156,13 @@ export const formatBlogDate = (dateKey: string, locale: string) => {
     month: 'short',
     day: 'numeric',
     year: 'numeric',
+    timeZone: 'UTC',
   }).format(new Date(`${match[1]}T00:00:00Z`))
 }
+
+/** Names the post's language when it has no version in the reader's. */
+export const otherLanguage = (post: BlogPost, locale: string) =>
+  post.locale === locale ? undefined : { en: 'English', zh: '中文' }[post.locale]
 
 export const getBlogPosts = (locale: string) => {
   const normalized = normalizeLocale(locale)

@@ -5,7 +5,7 @@ import { useSeoMeta } from '@unhead/vue'
 import { useI18n } from 'vue-i18n'
 import { ArrowRight, ArrowUpRight } from 'lucide-vue-next'
 import type { LocationQueryRaw } from 'vue-router'
-import MemohMascot from '../components/MemohMascot.vue'
+import ResourcePage from '../components/resources/ResourcePage.vue'
 import {
   changelogItemKinds,
   getChangelogMonths,
@@ -126,12 +126,7 @@ const formatMonthGroup = (group: MonthGroup) =>
 const formatMonth = (month: number) =>
   new Intl.DateTimeFormat(dateLocale.value, { month: 'short', timeZone: 'UTC' }).format(new Date(Date.UTC(2026, month - 1, 1)))
 
-const chipClass = (active: boolean) => [
-  'inline-flex h-8 items-center rounded-full border px-3.5 text-sm whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-  active
-    ? 'border-foreground bg-foreground text-background'
-    : 'border-border text-muted-foreground hover:bg-accent hover:text-foreground',
-]
+const chipClass = (active: boolean) => ['chip', { 'chip-active': active }]
 
 useSeoMeta({
   title: () => ui.value('seoTitle'),
@@ -143,21 +138,9 @@ useSeoMeta({
 </script>
 
 <template>
-  <main class="w-full max-w-[1060px] min-h-[calc(100vh-3.5rem)] mx-auto px-4 md:px-8 pt-[112px] md:pt-[148px] pb-[120px] relative z-10">
-    <header class="flex flex-col-reverse gap-8 md:flex-row md:items-center md:justify-between">
-      <div class="flex flex-col gap-5">
-        <h1 class="text-4xl md:text-6xl font-semibold tracking-tight text-foreground leading-[1.05]">
-          {{ ui('title') }}
-        </h1>
-        <p class="max-w-[560px] text-base md:text-lg text-muted-foreground leading-relaxed">
-          {{ ui('subtitle') }}
-        </p>
-      </div>
-      <MemohMascot class="w-[120px] shrink-0 md:mr-6 md:w-[200px]" />
-    </header>
-
+  <ResourcePage :title="ui('title')" :description="ui('subtitle')">
     <!-- Area filter, linkable via ?tag= -->
-    <nav :aria-label="ui('categoriesLabel')" class="no-scrollbar -mx-4 mt-10 flex gap-2 overflow-x-auto px-4 md:mx-0 md:flex-wrap md:px-0">
+    <nav :aria-label="ui('categoriesLabel')" class="chip-row mt-8.5">
       <RouterLink :to="{ path: '/changelog', query: filterQuery({ tag: null }) }" :class="chipClass(activeTag === null)">
         {{ ui('allCategories') }}
       </RouterLink>
@@ -172,7 +155,7 @@ useSeoMeta({
     </nav>
 
     <!-- Time filter: years, then the chosen year's months -->
-    <nav :aria-label="ui('timeLabel')" class="no-scrollbar -mx-4 mt-3 flex items-center gap-2 overflow-x-auto px-4 md:mx-0 md:flex-wrap md:px-0">
+    <nav :aria-label="ui('timeLabel')" class="chip-row">
       <RouterLink :to="{ path: '/changelog', query: filterQuery({ year: null }) }" :class="chipClass(activeYear === null)">
         {{ ui('allTime') }}
       </RouterLink>
@@ -208,14 +191,14 @@ useSeoMeta({
     <section
       v-for="group in monthGroups"
       :key="group.key"
-      class="grid gap-y-6 border-b border-border py-10 md:grid-cols-[200px_1fr] md:gap-x-8"
+      class="month grid gap-y-6 md:grid-cols-[152px_1fr] md:gap-x-8"
     >
-      <div class="md:sticky md:top-24 md:self-start">
+      <div class="month-label relative md:sticky md:top-24 md:self-start">
         <h2 class="text-lg font-semibold tracking-tight text-foreground">{{ formatMonthGroup(group) }}</h2>
         <p class="mt-1 text-sm text-muted-foreground"><span class="tabular-nums">{{ group.updates }}</span> {{ ui('updatesSuffix') }}</p>
       </div>
 
-      <div class="flex flex-col gap-12">
+      <div class="days flex flex-col gap-12">
         <article
           v-for="release in group.releases"
           :id="release.id"
@@ -279,21 +262,89 @@ useSeoMeta({
     </section>
 
     <!-- Empty state for a filter combination with no entries (e.g. a reserved year) -->
-    <p v-if="!visibleReleases.length" class="border-t border-border py-16 text-center text-sm text-muted-foreground">
+    <p v-if="!visibleReleases.length" class="surface mt-8 px-6 py-16 text-center text-sm text-muted-foreground">
       {{ ui('emptyFilter') }}
     </p>
-
-    <footer class="mt-6 pt-10 text-sm text-muted-foreground">
-      {{ ui('followOnGitHub') }}
-      <a
-        href="https://github.com/felinics/Memoh/releases"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="ml-1 inline-flex items-center gap-1 font-medium text-foreground hover:underline underline-offset-4 decoration-border"
-      >
-        {{ ui('viewReleases') }}
-        <ArrowUpRight class="h-3.5 w-3.5" />
-      </a>
-    </footer>
-  </main>
+  </ResourcePage>
 </template>
+
+<style scoped>
+/* Headings use the same weight as the other resource pages. */
+:is(h2, h3) {
+  font-weight: 500;
+}
+
+/* Timelines. Each label sits --rail to the right of its line; the dots are
+   centred on the label's first text line. */
+.month,
+.days {
+  --rail: 20px;
+  --line: color-mix(in srgb, var(--foreground) 16%, transparent);
+  position: relative;
+  padding-left: var(--rail);
+}
+.month {
+  padding-block: 40px;
+}
+.month::before,
+.days::before {
+  content: '';
+  position: absolute;
+  left: 4px;
+  width: 1px;
+  background: var(--line);
+}
+/* The month line joins up across sections, from the first dot to the last entry. */
+.month::before {
+  top: 0;
+  bottom: 0;
+}
+.month:first-of-type::before {
+  top: 54px;
+}
+.month:last-of-type::before {
+  bottom: 40px;
+}
+/* The day line covers its own month only, which leaves a gap between months. */
+.days::before {
+  top: 10px;
+  bottom: 0;
+}
+.days > article {
+  position: relative;
+}
+.month-label::before,
+.days > article::before {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  /* The ring cuts the line around the dot. */
+  box-shadow: 0 0 0 4px var(--background);
+}
+.month-label::before {
+  top: 9.5px;
+  left: calc(var(--rail) * -1);
+  width: 9px;
+  height: 9px;
+  background: var(--foreground);
+}
+.days > article::before {
+  top: 6.5px;
+  left: calc(var(--rail) * -1 + 1px);
+  width: 7px;
+  height: 7px;
+  background: color-mix(in srgb, var(--foreground) 45%, var(--background));
+}
+@media (min-width: 768px) {
+  .month,
+  .days {
+    --rail: 28px;
+  }
+  .days::before {
+    top: 14px;
+  }
+  .days > article::before {
+    top: 10.5px;
+  }
+}
+</style>

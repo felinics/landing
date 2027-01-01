@@ -2,7 +2,7 @@
 import { ref, computed } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { onClickOutside } from '@vueuse/core'
-import { Moon, Sun, Languages, ChevronDown, Check } from 'lucide-vue-next'
+import { Moon, Sun, Languages, ChevronDown, Check, Menu, X } from 'lucide-vue-next'
 import { useI18n } from 'vue-i18n'
 import { useThemePreference } from '../composables/useTheme'
 import GitHubStarsLink from './GitHubStarsLink.vue'
@@ -76,6 +76,13 @@ const closeResources = () => {
   resourcesButton.value?.focus()
 }
 
+// Below the md breakpoint the links move into one menu.
+const isMenuOpen = ref(false)
+const menuRef = ref<HTMLElement | null>(null)
+onClickOutside(menuRef, () => {
+  isMenuOpen.value = false
+})
+
 const { locale, t } = useI18n()
 
 const languages = [
@@ -120,7 +127,7 @@ const selectLang = (lang: string) => {
     >
       <div class="flex items-center gap-4 sm:gap-6 md:gap-10">
         <RouterLink to="/" class="flex items-center shrink-0 gap-2">
-          <img src="/logo.png" alt="Memoh Logo" class="w-6 h-6 object-contain brightness-0 invert" />
+          <img src="/logo.png" alt="Memoh Logo" class="w-6 h-6 object-contain brightness-0 dark:invert" />
           <span class="font-bold text-lg tracking-tight" :class="overlay ? 'text-white' : 'text-foreground'">
             Memoh
           </span>
@@ -161,7 +168,7 @@ const selectLang = (lang: string) => {
            target="_blank"
            rel="noopener noreferrer"
            aria-label="Telegram"
-           class="flex items-center justify-center w-9 h-9 min-w-[36px] min-h-[36px] rounded-md bg-transparent transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 shadow-none"
+           class="hidden md:flex items-center justify-center w-9 h-9 min-w-[36px] min-h-[36px] rounded-md bg-transparent transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 shadow-none"
            :class="iconBtnClass">
           <span aria-hidden="true" class="telegram-icon h-4 w-4 shrink-0"></span>
         </a>
@@ -199,6 +206,28 @@ const selectLang = (lang: string) => {
           <Moon v-else class="w-4 h-4 shrink-0" />
         </button>
 
+        <div ref="menuRef" class="relative md:hidden" @keydown.esc="isMenuOpen = false">
+          <button
+            type="button"
+            class="flex items-center justify-center w-9 h-9 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            :class="iconBtnClass"
+            :aria-label="t('nav.menu')"
+            :aria-expanded="isMenuOpen"
+            aria-controls="mobile-menu"
+            @click="isMenuOpen = !isMenuOpen"
+          >
+            <X v-if="isMenuOpen" class="w-5 h-5 shrink-0" />
+            <Menu v-else class="w-5 h-5 shrink-0" />
+          </button>
+          <Transition v-bind="menuTransition">
+            <nav v-if="isMenuOpen" id="mobile-menu" class="menu absolute top-full right-0 mt-1.5 w-52 z-50 p-1.5 flex flex-col" @click="isMenuOpen = false">
+              <a href="/#pricing" :class="[menuItemClass, 'mobile-item']" @click="goToPricing">{{ $t('nav.pricing') }}</a>
+              <p class="mx-2.5 mt-2 border-t border-border pt-3 pb-1 text-xs text-muted-foreground">{{ $t('nav.resources') }}</p>
+              <a href="https://docs.memoh.ai" target="_blank" rel="noopener noreferrer" :class="[menuItemClass, 'mobile-item']">{{ $t('nav.docs') }}</a>
+              <RouterLink v-for="item in resourcePages" :key="item.path" :to="item.path" :class="[menuItemClass, 'mobile-item']">{{ $t(item.label) }}</RouterLink>
+            </nav>
+          </Transition>
+        </div>
       </div>
     </div>
   </header>
@@ -221,5 +250,9 @@ const selectLang = (lang: string) => {
 }
 .menu-item:hover {
   color: var(--foreground);
+}
+.mobile-item {
+  min-height: 42px;
+  font-size: 15px;
 }
 </style>

@@ -7,7 +7,7 @@ defineProps<{ title: string }>()
 <template>
   <div class="guide-cover">
     <div class="guide-cover-eyes">
-      <!-- Eye paths are the mascot's (MemohMascot.vue), cropped to the eye area. -->
+      <!-- Eye paths are the Memoh mascot's, cropped to the eye area. -->
       <svg viewBox="380 600 760 300" aria-hidden="true">
         <path
           d="M520 665 C556 665 586 696 580 736 L571 790 C561 840 517 873 471 873 C435 873 405 844 412 808 L420 756 C430 705 472 665 520 665 Z"
@@ -31,8 +31,6 @@ defineProps<{ title: string }>()
   aspect-ratio: 19 / 10;
   width: 100%;
   overflow: hidden;
-  border-radius: 14px;
-  border: 1px solid var(--border);
 }
 
 .guide-cover-eyes {

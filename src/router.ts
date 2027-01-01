@@ -3,6 +3,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 const HomePage = () => import('./pages/HomePage.vue')
 const DownloadPage = () => import('./pages/DownloadPage.vue')
 const BlogsPage = () => import('./pages/BlogsPage.vue')
+const BlogPostPage = () => import('./pages/BlogPostPage.vue')
 const WaitlistPage = () => import('./pages/WaitlistPage.vue')
 const NotFoundPage = () => import('./pages/NotFoundPage.vue')
 const LegalPage = () => import('./pages/LegalPage.vue')
@@ -26,7 +27,7 @@ export const router = createRouter({
     { path: '/blogs/2026-09-11', redirect: '/blogs/cloud-computer-for-every-agent' },
     { path: '/blogs/2026-09-11-en', redirect: '/blogs/cloud-computer-for-every-agent' },
     { path: '/blogs/2026-09-15', redirect: '/blogs/cloud-computer-for-every-agent' },
-    { path: '/blogs/:slug', name: 'blog-post', component: BlogsPage },
+    { path: '/blogs/:slug', name: 'blog-post', component: BlogPostPage },
     { path: '/guides', name: 'guides', component: GuidesPage },
     { path: '/guides/:slug', name: 'guide', component: GuideDetailPage },
     { path: '/changelog', name: 'changelog', component: ChangelogPage },
@@ -49,10 +50,15 @@ export const router = createRouter({
     // Catch-all: without it, unknown URLs render an empty body between TopBar and footer.
     { path: '/:pathMatch(.*)*', name: 'not-found', component: NotFoundPage },
   ],
-  scrollBehavior(_to, _from, savedPosition) {
+  scrollBehavior(to, from, savedPosition) {
     if (savedPosition) return savedPosition
-    // LegalPage resolves fragments after its Markdown has rendered.
-    if (_to.meta.legal && _to.hash) return false
+    if (to.hash) {
+      // Pages with Markdown resolve the fragment themselves once it has rendered.
+      if (to.meta.legal || !document.getElementById(to.hash.slice(1))) return false
+      return { el: to.hash, top: 80 }
+    }
+    // Filters only change the query, so the reader keeps their place.
+    if (from.matched.length && to.path === from.path) return false
     return { top: 0 }
   },
 })

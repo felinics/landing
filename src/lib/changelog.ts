@@ -52,12 +52,6 @@ const ui = {
   },
   release: { en: 'Release notes', zh: '发布说明', ja: 'リリースノート' },
   readPost: { en: 'Read the post', zh: '阅读博客', ja: 'ブログを読む' },
-  followOnGitHub: {
-    en: 'Full release notes live on GitHub.',
-    zh: '完整的发布说明在 GitHub 上。',
-    ja: '完全なリリースノートは GitHub にあります。',
-  },
-  viewReleases: { en: 'View all releases', zh: '查看全部版本', ja: 'すべてのリリースを見る' },
 } satisfies Record<string, Localized>
 
 export type ChangelogUiKey = keyof typeof ui

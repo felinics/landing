@@ -31,5 +31,5 @@ watch(demoUrl, () => { ready.value = false })
 </template>
 
 <style scoped>
-.hero-demo { background: #191919; color-scheme: dark; }
+.hero-demo { background: #0c0c0c; color-scheme: dark; }
 </style>

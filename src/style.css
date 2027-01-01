@@ -106,11 +106,14 @@ html:lang(ja) {
 @layer components {
   .proof-dark {
     color-scheme: dark;
-    --background: #191919;
-    --foreground: #ededed;
-    --muted: #262626;
-    --muted-foreground: #a1a1aa;
-    --border: #353535;
+    /* Memoh 1.5 的深色界面色值，与 components/computer/computer.css 一致 */
+    --background: #0c0c0c;
+    --foreground: #ececec;
+    --muted: #212121;
+    --muted-foreground: #a1a1a1;
+    --border: #ffffff14;
+    --color-chat-user-bubble: #6544be;
+    --color-chat-user-bubble-fg: #fff;
     --color-background: var(--background);
     --color-foreground: var(--foreground);
     --color-muted: var(--muted);

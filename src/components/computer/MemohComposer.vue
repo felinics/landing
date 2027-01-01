@@ -1,36 +1,66 @@
 <script setup lang="ts">
-import { Plus, ChevronDown, ArrowUp, Square, Monitor, Cloud, Folder, ShieldCheck } from "lucide-vue-next";
+import { ArrowUp, ChevronDown, Folder, Monitor, Plus, Square } from "lucide-vue-next";
 import { useI18n } from "vue-i18n";
-withDefaults(defineProps<{
-  text?: string; model?: string; agent?: string; agentIcon?: string; folder?: string; computer?: string;
-  sending?: boolean; focused?: boolean; busy?: boolean; selectableAgent?: boolean;
-}>(), { text: "", model: "Default", agent: "Memoh", folder: "Daily Planner", computer: "Cloud Computer", agentIcon: "/demo/memoh.svg" });
+import { botAvatar, type BotKey } from "./bots";
+withDefaults(
+  defineProps<{
+    text?: string;
+    model?: string;
+    agent?: string;
+    agentIcon?: string;
+    folder?: string;
+    computer?: string;
+    /** Shows the controls of a session that has not started yet. */
+    draft?: BotKey;
+    focused?: boolean;
+    busy?: boolean;
+  }>(),
+  {
+    text: "",
+    model: "DeepSeek V4.1 Flash",
+    agent: "Memoh",
+    agentIcon: "/demo/memoh.svg",
+    folder: "",
+    computer: "",
+    draft: undefined,
+    focused: false,
+    busy: false,
+  },
+);
 const { t } = useI18n();
 </script>
 <template>
   <div class="memoh-composer-dock">
     <div class="memoh-composer">
       <div class="memoh-input" :class="{ filled: text, focused }">
-        <span v-if="focused" class="memoh-typing-text">{{ text }}<i class="memoh-caret" /></span>
+        <span v-if="focused">{{ text }}<i class="memoh-caret" /></span>
         <span v-else>{{ text || t("computerDemo.askAnything") }}</span>
       </div>
       <div class="memoh-composer-actions">
         <Plus class="memoh-add" />
-        <div class="memoh-model">{{ model }}<ChevronDown /></div>
-        <span class="memoh-send" :class="{ inactive: !text && !sending && !busy }">
+        <span v-if="draft" class="memoh-composer-bot">
+          <img :src="botAvatar(draft)" alt="" /><ChevronDown />
+        </span>
+        <span class="memoh-model">
+          {{ model }}<em>{{ t("computerDemo.effortHigh") }}</em><ChevronDown />
+        </span>
+        <span class="memoh-send" :class="{ inactive: !text && !busy }">
           <Square v-if="busy" class="memoh-stop" /><ArrowUp v-else />
         </span>
       </div>
     </div>
     <div class="memoh-composer-context">
-      <span class="memoh-context-item"><Cloud v-if="computer === 'Cloud Computer'" /><Monitor v-else /><span>{{ computer }}</span></span>
-      <span class="memoh-context-item"><Folder /><span>{{ folder }}</span></span>
-      <span class="memoh-agent-picker memoh-context-item">
-        <img :src="agentIcon" alt="" /><span>{{ agent }}</span><ChevronDown v-if="selectableAgent" />
+      <span class="memoh-context-item">
+        <Monitor /><span>{{ computer || t("computerDemo.cloudComputer") }}</span><ChevronDown />
+      </span>
+      <span v-if="folder" class="memoh-context-item">
+        <Folder /><span>{{ folder }}</span><ChevronDown />
+      </span>
+      <span v-if="draft" class="memoh-agent-picker memoh-context-item">
+        <img :src="agentIcon" alt="" /><span>{{ agent }}</span><ChevronDown />
         <slot />
       </span>
-      <span v-if="agent !== 'Memoh'" class="memoh-context-item"><ShieldCheck /><span>{{ t('computerDemo.defaultPermission') }}</span></span>
-      <span class="memoh-context-ring" />
+      <span v-else class="memoh-context-usage"><i />9%</span>
     </div>
   </div>
 </template>

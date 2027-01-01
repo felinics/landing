@@ -1,6 +1,6 @@
 # Memoh landing 的实现索引
 
-下列路径相对仓库根目录，核对于 2026-09-11。使用前确认当前入口与代码；不要把这份索引当成永久架构约束。
+下列路径相对仓库根目录，核对于2027-01-01（Memoh 1.5）。使用前确认当前入口与代码；不要把这份索引当成永久架构约束。
 
 ## 两种演示同时存在
 
@@ -18,52 +18,53 @@
 - `useDemoCheckpoints.ts`：等待必要的到位事件；重播时清理已到位状态。
 - `DesktopDemo.vue` / `BuildDemo.vue`：聚焦、输入、发送、工具结果和预览的场景顺序。
 - `MemohComposer.vue`：演示焦点、插入符、发送/执行中状态。
-- `MemohWindow.vue` / `MacTrafficLights.vue`：桌面窗口与标签栏的裁剪展示。
+- `MemohWindow.vue`：1.5桌面窗口的外壳，用插槽放入会话、右侧面板和弹层；`MemohSidebar.vue`是Bot与会话侧栏。
+- `MemohSettings.vue`：设置弹窗，账户设置与单个Bot的设置共用；`BotOverview.vue`是右侧面板的概览页。
+- `bots.ts`：四个示例Bot，与内嵌demo一致；头像在`public/demo/bots/`。
 - `ToolCallDemo.vue`：按真实消息组件结构简化的过程展示，仍然是模拟组件，不等于完整产品渲染器。
-- `computer.css`、`src/locales/en.json`、`src/locales/zh.json`：布局、动效与文案。
+- `computer.css`、`src/locales/{en,zh,ja}.json`：布局、配色、动效与文案。界面文案取自产品的`demo-app/apps/web/messages/*.json`。
+- `src/components/proof/`：首页下方的静态卡片，其中定时任务、记忆和Desktop渠道复刻产品界面，配色来自`src/style.css`的`.proof-dark`。
 
 已有尺寸和时序只是这组场景的配置。修改场景后重新量目标，不能把旧坐标和秒数直接挪过去。
 
 ## 真实前端沙盒
 
-先读 `demo-app/README.md`、`demo-app/UPSTREAM.json` 和相关 `AGENTS.md`。UPSTREAM 记录复制来源及版本，具体值以当前文件为准。
+先读`demo-app/README.md`与`demo-app/UPSTREAM.json`。UPSTREAM记录复制来源及版本，具体值以当前文件为准。
 
-- `apps/web/src/demo-entry.ts` → `mocks/bootstrap.ts` → 原应用入口。
-- `mocks/bootstrap.ts`：本次访问的内存存储、初始状态与传输替换；宿主凭证不应进入模拟应用。
-- `mocks/data.ts`、`fixtures.ts`、`contracts.json`：状态与模拟 API 数据。
-- `mocks/http.ts`、`chat.ts`、`terminal.ts`：HTTP、消息流及终端适配。
-- `mocks/workspace-template.json`、`installed-skills.json`：工作区与技能文件数据；目录索引和文件读取应使用同一来源。
-- `mocks/mock.test.ts`：模拟传输/状态回归测试。
-- `patches/README.md`：局部上游补丁及移除条件。
+- `demo-app/apps`、`packages`、`patches`、`scripts`是原样复制的产品源码，不在里面直接改。
+- `demo-app/demo/`是landing自己的代码：入口`src/main.ts`先替换浏览器能力（`isolate.ts`），再挂载应用（`app.ts`）；`overrides.ts`是对产品源码仅有的几处构建期插入，锚点必须恰好匹配一次。
+- `demo-app/mocks/data.ts`、`conversations.ts`、`fixtures.ts`：示例数据、会话脚本、容器与用量等细节。
+- `mocks/http.ts`、`socket.ts`、`terminal.ts`、`desktop.ts`：HTTP、聊天与终端通道、远程桌面画面。
+- `mocks/scenario.json`：Agent、电脑和文件夹，四宫格动画也读取它。
+- `mocks/mock.test.ts`、`demo/overrides.test.ts`：模拟层与插入点的回归测试。
 
-当前 README 描述的是无 API 后端、远程桌面服务或真实终端的沙盒，设置导航也有边界。引用能力前检查当前代码，不把视觉入口当作真实服务承诺。
+沙盒没有API后端、真实桌面或终端。发送消息会保留草稿并提示，设置页不会打开；未覆盖的读取返回501，不支持的写操作返回403。引用能力前检查当前代码，不把视觉入口当作真实服务承诺。
 
 ## 应追踪的产品源码
 
-优先查当前 vendor 或实际运行 checkout，而不是固定依赖开发者机器上的绝对路径。
+优先查当前vendor或实际运行的checkout，而不是固定依赖开发者机器上的绝对路径。
 
-| 关注点 | 源码入口（相对 Memoh 前端 `apps/web/src/`） |
+| 关注点 | 源码入口（相对`demo-app/apps/web/src/`） |
 | --- | --- |
-| 用户气泡、助手正文、过程分段 | `pages/home/components/message-item.vue` |
-| 连续 tool/reasoning 聚合、阶段统计、当前步骤 | `pages/home/components/tool-call-group.vue` |
-| 单条调用标题、目标、diff、详情展开 | `pages/home/components/tool-call-inline.vue`、`tool-call-registry.ts` |
-| 标题间距、箭头、过程详情容器 | `pages/home/components/tool-detail/` |
-| localhost 链接的内部预览行为 | `components/markdown/md-link.vue`、`store/workspace-tabs.ts` |
-| 标签形状、字号、间距、分栏 | `styles/dockview-theme.css`、`pages/home/components/dockview/workspace-tab.vue`、`prefix-header-actions.vue` |
-| Composer 中 Agent 与模型选择 | `pages/home/components/chat-pane.vue` |
-| 商店列表、包详情与安装弹窗 | `pages/supermarket/` 及其引用组件 |
-| 已安装包、依赖、Connector 授权 | `pages/bots/components/bot-packages.vue`、`package-detail-panel.vue` |
-
-Mac 红绿灯还需查看桌面端窗口配置或 demo 的窗口控件适配。原生 Mac 控件与应用 tabs 不属于同一个源码层。
+| 用户气泡、助手正文、过程聚合 | `modules/chat/transcript/` |
+| 输入框、Agent与模型选择 | `modules/chat/composer-ui/`、`modules/chat/composer/` |
+| 侧栏、标题胶囊、窗口外壳 | `application/AppShell.tsx`、`application/shell/` |
+| 右侧面板的标签、文件、终端、浏览器、桌面 | `modules/bots/workspace/RightPanelWorkspace.tsx` |
+| localhost链接在面板中预览 | `shared/markdown/markdown-links.ts` |
+| 应用市场列表、详情与安装弹窗 | `pages/settings/supermarket/` |
+| 安装进度 | `shared/app-operations/AppProgressDialog.tsx` |
+| 已安装应用、Connector授权 | `modules/bots/settings/AppsConnectorsSettingsPanel.tsx`、`modules/bots/settings/apps/` |
+| 颜色、圆角、字号token | `demo-app/packages/ui/src/tokens/tokens.css` |
 
 实际观察过的关键语义：
 
-- 连续工具/思考片段可聚合；单条工具不会凭空多一层组标题。
-- 聚合过程默认收起；执行中显示当前步骤，完成后正文独立出现。展开状态按产品逻辑维持，不能为了展示细节随意自动展开。
-- `write` 等工具可能隐藏通用动作名，以文件名和 diff 表示；具体标题由 registry 决定。
-- 商店列表和安装/授权/管理是不同层级，不能给每个包卡片随意加安装成功或已授权标记。
+- 用户气泡和发送按钮的颜色跟随Bot，界面其余部分保持中性；蓝色只用于未读、链接和开关。
+- 会话没有标签页，标题是居中的胶囊；标签只出现在右侧面板。新会话没有标题，也不显示右侧面板。
+- 桌面以弹层打开，概览页有实时缩略图；文件、终端和浏览器在右侧面板的标签里打开。
+- 应用市场和Bot的应用页都在设置弹窗中，安装与Connector授权是两个步骤。
+- 连续工具调用聚合成一行摘要，默认收起；执行中显示当前步骤，单条调用不加组标题。
 
-这些是观察索引，不是要求其他产品复制 Memoh 的交互。
+这些是观察索引，不是要求其他产品复制Memoh的交互。
 
 ## 参考站点的经验
 
@@ -77,4 +78,4 @@ Mac 红绿灯还需查看桌面端窗口配置或 demo 的窗口控件适配。�
 - `npm run build`：当前会构建 pricing、demo、landing，并执行产物检查。
 - `pnpm --dir demo-app dev`：单独开发内嵌应用。
 
-先读当前 scripts 再执行。Skill 文档变更无需重建整个应用。历史 vendor 类型错误与本次改动引入的问题应分别说明，不为通过模拟演示检查而批量修复无关上游代码。
+先读当前 scripts 再执行。Skill 文档变更无需重建整个应用。不为通过演示检查而修改复制来的产品源码。

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import scenario from "../../../demo-app/mocks/scenario.json";
-import { Check } from "lucide-vue-next";
+import { Check, Plus } from "lucide-vue-next";
 import { useI18n } from "vue-i18n";
 import DemoPlayer from "./DemoPlayer.vue";
 import DemoCursor from "./DemoCursor.vue";
@@ -32,10 +32,17 @@ const cursorTarget = (time: number) => open(time)
     :label="t('computerDemo.agentAlt')"
     v-slot="{ time, playing }"
   >
-    <MemohWindow :title="t('computerDemo.newSession')">
+    <MemohWindow bot="memoh" sidebar>
       <div class="memoh-welcome">
         <h4>{{ t("computerDemo.welcome") }}</h4>
-        <MemohComposer :model="agents[selected(time)]!.model" :agent="agents[selected(time)]!.name" :agent-icon="agents[selected(time)]!.icon" selectable-agent :data-agent-trigger="Math.floor(time / 4)">
+        <MemohComposer
+          draft="memoh"
+          :model="agents[selected(time)]!.model"
+          :agent="agents[selected(time)]!.name"
+          :agent-icon="agents[selected(time)]!.icon"
+          :folder="t('computerDemo.folder')"
+          :data-agent-trigger="Math.floor(time / 4)"
+        >
           <Transition name="menu">
             <div v-if="open(time)" class="memoh-agent-menu">
               <small>Agent</small>
@@ -48,16 +55,21 @@ const cursorTarget = (time: number) => open(time)
                 <img :src="agent.icon" alt="" /><span>{{ agent.name }}</span
                 ><Check v-if="index === selected(time)" />
               </div>
+              <hr />
+              <div><Plus /><span>{{ t("computerDemo.addAgent") }}</span></div>
             </div>
           </Transition>
         </MemohComposer>
+        <div class="memoh-starters">
+          <span v-for="index in 3" :key="index">{{ t(`computerDemo.starters.${index}`) }}</span>
+        </div>
       </div>
     </MemohWindow>
     <DemoCursor
       :playing="playing"
       :target="cursorTarget(time)"
-      :x="open(time) ? 28 : 9.5"
-      :y="open(time) ? 38 + next(time) * 8.8 : 80.5"
+      :x="62"
+      :y="open(time) ? 44 + next(time) * 7 : 70"
       :click="(time % 4 >= 0.7 && time % 4 < 0.85) || (time % 4 >= 2.5 && time % 4 < 2.9)"
       @arrive="arrive"
     />

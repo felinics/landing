@@ -1,6 +1,15 @@
 <script setup lang="ts">
 import { useI18n } from "vue-i18n";
-import { Globe, RotateCw, Plus, Search, Circle, Check } from "lucide-vue-next";
+import {
+  Check,
+  Circle,
+  ExternalLink,
+  Globe,
+  Plus,
+  RotateCw,
+  Search,
+} from "lucide-vue-next";
+import { botAvatar } from "./bots";
 import DemoPlayer from "./DemoPlayer.vue";
 import DemoCursor from "./DemoCursor.vue";
 import MemohWindow from "./MemohWindow.vue";
@@ -35,11 +44,13 @@ const typed = (time: number) =>
     v-slot="{ time, playing, cycle }"
   >
     <MemohWindow
-      :title="t('computerDemo.readingList')"
-      :preview="time >= 14 ? 'localhost:5173' : ''"
+      bot="developer"
+      :title="time >= 6.5 ? t('computerDemo.readingList') : ''"
+      :panel="time >= 14"
     >
-      <div v-if="time < 14" class="memoh-build-chat">
-        <div v-if="time >= 6.5" class="memoh-user-message reveal">
+      <div class="memoh-chat" :class="{ starting: time < 6.5, split: time >= 14 }">
+        <h4 v-if="time < 6.5">{{ t("computerDemo.welcome") }}</h4>
+        <div v-else class="memoh-user-message reveal">
           {{ t("computerDemo.buildRequest") }}
         </div>
         <div v-if="time >= 7.2" class="memoh-assistant-body">
@@ -49,26 +60,32 @@ const typed = (time: number) =>
             :active="time < 10.5"
             :step="`${t('computerDemo.toolRun')} npm run dev`"
           />
-          <div v-if="time >= 11" class="memoh-assistant-message">
-            <p>{{ t("computerDemo.buildReply") }}</p>
+          <p v-if="time >= 11" class="reveal">
+            {{ t("computerDemo.buildReply") }}<br />
             <a
               class="memoh-preview-link"
               href="http://localhost:5173"
               tabindex="-1"
               @click.prevent
-              >http://localhost:5173</a
+              ><Globe />localhost:5173</a
             >
-          </div>
+          </p>
         </div>
-        <MemohComposer folder="Reading Tracker" computer="Cloud Computer"
+        <MemohComposer
+          :draft="time < 6.5 ? 'developer' : undefined"
+          :folder="time < 6.5 ? t('computerDemo.folder') : ''"
           :text="time < 6.5 ? typed(time) : ''"
           :focused="time >= 1.6 && time < 6.5"
           :busy="time >= 6.5 && time < 11"
         />
       </div>
-      <div v-else class="memoh-browser reveal">
+      <template #tabs>
+        <span class="memoh-panel-tab"><img :src="botAvatar('developer')" alt="" /></span>
+        <span class="memoh-panel-tab active"><Globe /><span>localhost:5173</span></span>
+      </template>
+      <template #panel>
         <div class="memoh-browser-address">
-          <Globe /><span>http://localhost:5173</span><span>Go</span><RotateCw />
+          <RotateCw /><span><Globe />localhost:5173</span><ExternalLink />
         </div>
         <div class="reading-page">
           <div class="reading-heading">
@@ -107,7 +124,7 @@ const typed = (time: number) =>
             <div><strong>Deep Work</strong><small>Cal Newport</small></div>
           </div>
         </div>
-      </div>
+      </template>
     </MemohWindow>
     <DemoCursor
       :key="cycle"
@@ -116,9 +133,9 @@ const typed = (time: number) =>
       :target="
         time < 4.9
           ? '.memoh-input'
-          : time < 11.8
+          : time < 6.5
             ? '.memoh-send'
-            : time < 14
+            : time >= 11.8 && time < 14
               ? '.memoh-preview-link'
               : ''
       "

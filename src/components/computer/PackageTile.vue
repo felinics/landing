@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { ExternalLink, MoreHorizontal, Github } from "lucide-vue-next";
+import { ExternalLink, Github, MoreHorizontal } from "lucide-vue-next";
 defineProps<{
   name: string;
   description: string;
   icon?: string;
-  managed?: boolean;
+  /** Installed apps are rows in one card and have a menu; the store shows separate cards. */
+  installed?: boolean;
 }>();
 </script>
 <template>
@@ -12,13 +13,10 @@ defineProps<{
     <span class="package-icon"
       ><img v-if="icon" :src="icon" alt="" /><Github v-else
     /></span>
-    <div class="package-tile-content">
-      <div>
-        <strong>{{ name }}</strong
-        ><ExternalLink />
-      </div>
-      <p>{{ description }}</p>
+    <div>
+      <strong>{{ name }}<ExternalLink v-if="installed" /></strong>
+      <small>{{ description }}</small>
     </div>
-    <MoreHorizontal v-if="managed" class="package-more" />
+    <MoreHorizontal v-if="installed" /><ExternalLink v-else />
   </div>
 </template>

@@ -1,85 +1,32 @@
 <script setup lang="ts">
-import {
-  PanelLeftOpen,
-  ChevronLeft,
-  ChevronRight,
-  Plus,
-  X,
-} from "lucide-vue-next";
+import { PanelLeft, PanelRight, Plus } from "lucide-vue-next";
+import { botAvatar, type BotKey } from "./bots";
 import MacTrafficLights from "./MacTrafficLights.vue";
+import MemohSidebar from "./MemohSidebar.vue";
+// Slots follow the app shell: the conversation, the right panel, and modals above both.
 withDefaults(
-  defineProps<{ title: string; preview?: string; split?: boolean }>(),
-  { preview: "", split: false },
+  defineProps<{ bot: BotKey; title?: string; sidebar?: boolean; panel?: boolean }>(),
+  { title: "", sidebar: false, panel: false },
 );
-// The application tab has an 8px crown and matching outward feet, not a rounded rectangle.
-const tabOutline =
-  "M -8 35 L -7.5 34.5 A 7.5 7.5 0 0 0 .5 27 L .5 8 A 7.5 7.5 0 0 1 8 .5 L 167 .5 A 7.5 7.5 0 0 1 174.5 8 L 174.5 27 A 7.5 7.5 0 0 0 182.5 34.5 L 183 35";
 </script>
 <template>
-  <div class="memoh-window">
-    <div class="memoh-tabbar" :class="{ 'memoh-tabbar-split': split }">
-      <div class="memoh-tab-group">
-        <MacTrafficLights />
-        <div class="memoh-navigation">
-          <PanelLeftOpen /><ChevronLeft /><ChevronRight />
-        </div>
-        <div class="memoh-tab" :class="{ active: !preview }">
-          <svg
-            v-if="!preview"
-            class="memoh-tab-shape"
-            viewBox="-8 0 191 35"
-            preserveAspectRatio="none"
-          >
-            <path :d="`${tabOutline} Z`" fill="#191919" />
-            <path
-              :d="tabOutline"
-              fill="none"
-              stroke="#383838"
-              stroke-width="1"
-            />
-          </svg>
-          <span>{{ title }}</span
-          ><X class="memoh-tab-close" />
-        </div>
-        <div v-if="preview" class="memoh-tab active reveal">
-          <svg
-            class="memoh-tab-shape"
-            viewBox="-8 0 191 35"
-            preserveAspectRatio="none"
-          >
-            <path :d="`${tabOutline} Z`" fill="#191919" />
-            <path
-              :d="tabOutline"
-              fill="none"
-              stroke="#383838"
-              stroke-width="1"
-            />
-          </svg>
-          <span>{{ preview }}</span
-          ><X class="memoh-tab-close" />
-        </div>
-        <Plus class="memoh-new-tab" />
+  <div class="memoh-window" :data-bot="bot">
+    <MemohSidebar v-if="sidebar" :active="bot" />
+    <PanelLeft v-else class="memoh-sidebar-toggle" />
+    <div class="memoh-main">
+      <div v-if="title" class="memoh-title reveal">
+        <img :src="botAvatar(bot)" alt="" /><span>{{ title }}</span>
       </div>
-      <div v-if="split" class="memoh-tab-group memoh-desktop-tab-group">
-        <div class="memoh-tab active">
-          <svg
-            class="memoh-tab-shape"
-            viewBox="-8 0 191 35"
-            preserveAspectRatio="none"
-          >
-            <path :d="`${tabOutline} Z`" fill="#191919" />
-            <path
-              :d="tabOutline"
-              fill="none"
-              stroke="#383838"
-              stroke-width="1"
-            />
-          </svg>
-          <span>Desktop</span><X class="memoh-tab-close" />
-        </div>
-        <Plus class="memoh-new-tab" />
-      </div>
+      <PanelRight v-if="title && !panel" class="memoh-panel-toggle" />
+      <slot />
     </div>
-    <slot />
+    <div v-if="panel" class="memoh-panel reveal">
+      <div class="memoh-panel-tabs">
+        <slot name="tabs" /><Plus /><PanelRight class="memoh-panel-toggle" />
+      </div>
+      <slot name="panel" />
+    </div>
+    <slot name="overlay" />
+    <MacTrafficLights />
   </div>
 </template>

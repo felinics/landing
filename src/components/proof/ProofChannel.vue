@@ -2,7 +2,7 @@
 // S3 渠道：同一个 Ta，在你已经在用的地方各做一件真实的小事——证明「在哪都能找到 Ta」。
 // 视角=用户：自己的消息在右，Ta 的回复在左。每个平台原生深色样式 + 不同对话 + 不同轮数：
 //  · desktop  2 轮｜telegram 3 轮｜wechat 2 轮｜discord 2 轮——长短不一，但都控制在一屏内不溢出。
-//  · desktop  = Memoh 原生聊天（用户右品牌气泡 + 助手左纯文本）
+//  · desktop  = Memoh 1.5 原生聊天（标题胶囊 + 用户右侧 Bot 色气泡 + 助手左侧纯文本 + 输入框）
 //  · telegram = Telegram 原生（蓝色发出气泡 + 深色来向气泡，头部含在线状态）
 //  · wechat   = 微信原生（绿色发出气泡黑字 + 深灰来向气泡）
 //  · discord  = 扁平列表（频道 + 彩色用户名 + 正文）
@@ -13,7 +13,9 @@
 //  · 四个平台的起始 / 思考 / 回复节奏各不相同，刻意错开，不会齐刷刷一起动。
 // 尊重 prefers-reduced-motion：直接铺满，不播放。
 import { computed, ref, watch, onMounted, onUnmounted } from 'vue'
+import { ArrowUp, Plus } from 'lucide-vue-next'
 import { useI18n } from 'vue-i18n'
+import ProofTitle from './ProofTitle.vue'
 
 type Platform = 'desktop' | 'telegram' | 'wechat' | 'discord'
 const props = defineProps<{ platform: Platform }>()
@@ -171,16 +173,21 @@ const cfg = computed(() => im[props.platform as 'telegram' | 'wechat'])
 <template>
   <div ref="root" class="proof-surface w-full overflow-hidden h-full" :class="{ 'proof-dark': platform === 'desktop' }" :style="{ backgroundColor: page }">
     <!-- Memoh 原生聊天：用户右品牌气泡 + 助手左纯文本（流式） -->
-    <div v-if="platform === 'desktop'" class="flex h-full flex-col">
-      <div class="flex shrink-0 items-center border-b border-border px-4 py-3 md:px-3.5 md:py-2.5">
-        <span class="text-[13px] font-[550] tracking-[-0.02em] text-white/70 md:text-[11px]">Felinic</span>
-      </div>
+    <div v-if="platform === 'desktop'" class="relative flex h-full flex-col pt-10">
+      <ProofTitle />
       <TransitionGroup name="msg" tag="div" class="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto no-scrollbar p-4 *:shrink-0 md:[justify-content:safe_end] md:gap-2.5 md:p-3">
         <div v-for="m in rendered" :key="m.key" :class="m.side === 'user' ? 'flex justify-end' : ''">
-          <p v-if="m.side === 'user'" class="w-fit max-w-[86%] rounded-2xl bg-chat-user-bubble px-3.5 py-2 text-[14px] leading-snug text-chat-user-bubble-fg md:px-3 md:py-1.5 md:text-[11.5px]">{{ m.text }}</p>
+          <p v-if="m.side === 'user'" class="w-fit max-w-[86%] rounded-[20px] bg-chat-user-bubble px-3.5 py-2 text-[14px] leading-snug text-chat-user-bubble-fg md:px-3 md:py-1.5 md:text-[11.5px]">{{ m.text }}</p>
           <p v-else class="text-[14px] leading-relaxed text-foreground/90 md:text-[11.5px]">{{ m.text }}</p>
         </div>
       </TransitionGroup>
+      <div class="mx-3 mb-3 shrink-0 rounded-[18px] border border-border bg-muted px-3 py-2.5 text-muted-foreground">
+        <p class="pb-2.5 text-[13px] opacity-70 md:text-[11.5px]">{{ t('computerDemo.askAnything') }}</p>
+        <div class="flex items-center justify-between">
+          <Plus :size="15" :stroke-width="1.6" />
+          <span class="grid size-6 place-items-center rounded-full bg-[#7b52e8] text-white opacity-55"><ArrowUp :size="14" /></span>
+        </div>
+      </div>
     </div>
 
     <!-- Telegram / WeChat 原生气泡（telegram 流式，wechat 直接出现） -->

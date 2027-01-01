@@ -2,6 +2,7 @@
 title: Introduction to Memoh - The Case for an Always-On, Containerized Home Agent
 author: Team Memoh
 date: 2026-02-16
+hidden: true
 ---
 
 # Introduction to Memoh - The Case for an Always-On, Containerized Home Agent

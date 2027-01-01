@@ -20,6 +20,8 @@ export type BlogPost = {
   lead?: string
   readingMinutes: number
   cover?: string
+  /** Left out of the blog list and related posts; its URL keeps working. */
+  hidden: boolean
   body: string
 }
 
@@ -120,6 +122,7 @@ const parseBlogPost = (path: string, raw: string): BlogPost | undefined => {
     lead: meta.excerpt || undefined,
     readingMinutes: getReadingMinutes(bodyWithoutTitle),
     cover: meta.cover || undefined,
+    hidden: meta.hidden === 'true',
     body: bodyWithoutTitle,
   }
 }
@@ -170,7 +173,7 @@ export const getBlogPosts = (locale: string) => {
     // Legacy date slugs are aliases of a canonical post; listing them would duplicate it.
     .filter((slug) => !(slug in slugAliases))
     .map((slug) => pickPost(slug, normalized))
-    .filter((post): post is BlogPost => Boolean(post))
+    .filter((post): post is BlogPost => post !== undefined && !post.hidden)
     .sort((a, b) => b.dateKey.localeCompare(a.dateKey))
 }
 

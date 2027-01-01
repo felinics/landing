@@ -96,8 +96,10 @@ Blog posts live in `src/content/blogs/{locale}/{slug}.md`, where `locale` is `en
    ```
 
    `date` (YYYY-MM-DD) controls display date and list ordering (newest first).
-   Two more fields are optional: `cover` (an image for the featured card on `/blogs`) and
-   `excerpt` (the summary under the title; without it the first paragraph is used).
+   Three more fields are optional: `cover` (an image for the featured card on `/blogs`),
+   `excerpt` (the summary under the title; without it the first paragraph is used) and
+   `hidden: true` (leaves the post out of `/blogs` and related posts while its URL keeps working;
+   set it in every language version, and remove the post from `public/sitemap.xml` and `public/llms.txt`).
 3. Put images in `public/blogs/<slug>/` and reference them as `/blogs/<slug>/image.png`.
 4. Video and working demos use the same image syntax and are told apart by file extension:
    - `![label](/blogs/<slug>/film.mp4)` plays a video. Put `film.jpg` next to it as the poster frame.

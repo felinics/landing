@@ -2,6 +2,7 @@
 title: 提供桌面，我们可以做到更多 - 介绍Memoh的桌面电脑功能
 author: Ran Chen
 date: 2026-05-15
+hidden: true
 ---
 
 # 提供桌面，我们可以做到更多 - 介绍Memoh的桌面电脑功能

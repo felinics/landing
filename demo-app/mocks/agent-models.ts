@@ -9,7 +9,7 @@ const catalog = (rows: string[][]) => ({
   })),
 })
 
-export const codexModels = catalog([
+const codexModels = catalog([
   ['gpt-6-astra', 'GPT 6 Astra'],
   ['gpt-5.6-sol', 'GPT 5.6 Sol'],
   ['gpt-5.6-terra', 'GPT 5.6 Terra'],
@@ -18,7 +18,7 @@ export const codexModels = catalog([
   ['gpt-5.5', 'GPT 5.5'],
 ])
 
-export const claudeCodeModels = catalog([
+const claudeCodeModels = catalog([
   ['claude-sonnet-5', 'Claude Sonnet 5'],
   ['claude-opus-5', 'Claude Opus 5'],
   ['claude-haiku-4-5', 'Claude Haiku 4.5'],
@@ -26,4 +26,7 @@ export const claudeCodeModels = catalog([
   ['claude-fable-5', 'Claude Fable 5', 'Availability depends on your account and provider.'],
 ])
 
-// A separate configured instance using the same simulated model provider.
+export const agentModels: Record<string, ReturnType<typeof catalog>> = {
+  'agent-codex': codexModels,
+  'agent-claude': claudeCodeModels,
+}

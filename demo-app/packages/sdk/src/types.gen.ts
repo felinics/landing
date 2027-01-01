@@ -51,6 +51,11 @@ export type AccountsUpdatePasswordRequest = {
 };
 
 export type AccountsUpdateProfileMetadata = {
+    /**
+     * ChatExamplesSidebarEntryHidden hides the Web sidebar's usage-example
+     * entry for this account, on every device.
+     */
+    chat_examples_sidebar_entry_hidden?: boolean;
     onboarding_completed?: boolean;
 };
 
@@ -227,6 +232,8 @@ export type AdaptersCompactResult = {
     results?: Array<AdaptersMemoryItem>;
 };
 
+export type AdaptersCompactUnavailableReason = 'unsupported' | 'not_configured';
+
 export type AdaptersDeleteResponse = {
     message?: string;
 };
@@ -251,9 +258,24 @@ export type AdaptersIngestResult = {
 
 export type AdaptersMemoryCompactCapability = {
     archive?: boolean;
-    reason?: string;
+    /**
+     * Reason says why Semantic is false.
+     */
+    reason?: AdaptersCompactUnavailableReason;
     rebuild_index?: boolean;
     semantic?: boolean;
+};
+
+export type AdaptersMemoryConfig = {
+    /**
+     * EmbeddingModelID optionally maintains the pgvector semantic seed index
+     * for graph recall. Empty means graph-only recall.
+     */
+    embedding_model_id?: string;
+};
+
+export type AdaptersMemoryConfigUpdateRequest = {
+    embedding_model_id?: string;
 };
 
 export type AdaptersMemoryItem = {
@@ -298,70 +320,6 @@ export type AdaptersMessage = {
     role?: string;
 };
 
-export type AdaptersProviderCollectionStatus = {
-    exists?: boolean;
-    health?: AdaptersHealthStatus;
-    name?: string;
-    points?: number;
-};
-
-export type AdaptersProviderConfigSchema = {
-    fields?: {
-        [key: string]: AdaptersProviderFieldSchema;
-    };
-};
-
-export type AdaptersProviderCreateRequest = {
-    config?: {
-        [key: string]: unknown;
-    };
-    name?: string;
-    provider?: AdaptersProviderType;
-};
-
-export type AdaptersProviderFieldSchema = {
-    description?: string;
-    example?: unknown;
-    required?: boolean;
-    secret?: boolean;
-    title?: string;
-    type?: string;
-};
-
-export type AdaptersProviderGetResponse = {
-    config?: {
-        [key: string]: unknown;
-    };
-    created_at?: string;
-    id?: string;
-    is_default?: boolean;
-    name?: string;
-    provider?: string;
-    updated_at?: string;
-};
-
-export type AdaptersProviderMeta = {
-    config_schema?: AdaptersProviderConfigSchema;
-    display_name?: string;
-    provider?: string;
-};
-
-export type AdaptersProviderStatusResponse = {
-    collections?: Array<AdaptersProviderCollectionStatus>;
-    embedding_model_id?: string;
-    memory_mode?: string;
-    provider_type?: string;
-};
-
-export type AdaptersProviderType = 'builtin' | 'mem0' | 'openviking';
-
-export type AdaptersProviderUpdateRequest = {
-    config?: {
-        [key: string]: unknown;
-    };
-    name?: string;
-};
-
 export type AdaptersRebuildResult = {
     fs_count?: number;
     missing_count?: number;
@@ -385,19 +343,15 @@ export type AdaptersUsageResponse = {
 
 export type AgentcredentialAuthorization = {
     auth_kind: string;
-    authorization_url?: string;
     expires_at: string;
     id: string;
-    interval_seconds?: number;
     runtime: string;
-    status: 'pending' | 'ready' | 'claimed';
-    user_code?: string;
-    verification_url?: string;
+    status: 'ready' | 'claimed';
 };
 
 export type AgentcredentialAuthorizationRequest = {
     auth_kind: string;
-    runtime: 'codex' | 'claude-code';
+    runtime: 'codex' | 'claude-code' | 'grok-build';
     secret?: {
         [key: string]: string;
     };
@@ -419,15 +373,41 @@ export type AgentcredentialPublicCredential = {
     updated_at?: string;
 };
 
-export type ApperrorProblem = {
-    args: {
-        [key: string]: string;
-    };
-    code: string;
-    detail: string;
-    request_id?: string;
-    status: number;
-    type: string;
+export type ApperrorFault = 'client' | 'server' | 'dependency' | 'canceled';
+
+export type AttentionAttention = {
+    /**
+     * At is when the session last needed attention, or when it was marked
+     * unread if it never did; it orders the inbox.
+     */
+    attention_at?: string;
+    attention_kind?: AttentionKind;
+    bot_id?: string;
+    /**
+     * Marked is true when the user marked the session unread themselves; such
+     * a session is not read just because it is already on screen.
+     */
+    marked?: boolean;
+    /**
+     * ReadThrough is the through a client sends to read it: it covers both the
+     * attention and a manual unread mark.
+     */
+    read_through?: string;
+    /**
+     * ScheduleID names the schedule whose run created the session, so a
+     * client can show one schedule's unread runs as one entry.
+     */
+    schedule_id?: string;
+    session_id?: string;
+    title?: string;
+};
+
+export type AttentionKind = 'reply' | 'failed' | 'needs_input' | 'update' | 'marked';
+
+export type AttentionReadStateChange = {
+    session_id?: string;
+    through?: string;
+    unread?: boolean;
 };
 
 export type AudioConfigSchema = {
@@ -590,6 +570,11 @@ export type BotagentsBotAgent = {
         [key: string]: unknown;
     };
     name?: string;
+    /**
+     * ReportsQuota is decided at read time: the Agent's own account login
+     * reports its plan usage (GET .../quota).
+     */
+    reports_quota?: boolean;
     runtime?: string;
     updated_at?: string;
 };
@@ -701,7 +686,7 @@ export type BotbackupRestorePlan = {
     will_restore_workspace?: boolean;
 };
 
-export type BotbackupSection = 'profile' | 'settings' | 'models' | 'acl' | 'channels' | 'mcp' | 'schedules' | 'email' | 'history' | 'assets' | 'workspace';
+export type BotbackupSection = 'profile' | 'settings' | 'models' | 'acl' | 'channels' | 'mcp' | 'schedules' | 'history' | 'assets' | 'workspace';
 
 export type BotbackupSectionSummary = {
     conflict?: boolean;
@@ -993,6 +978,10 @@ export type ChannelReplyRef = {
 
 export type ChannelSendRequest = {
     channel_identity_id?: string;
+    /**
+     * ExcludedTarget is checked after platform target resolution, before publication.
+     */
+    excluded_target?: string;
     message?: ChannelMessage;
     target?: string;
 };
@@ -1122,10 +1111,12 @@ export type CompactionLog = {
     id?: string;
     message_count?: number;
     model_id?: string;
+    request_id?: string;
     session_id?: string;
     started_at?: string;
     status?: string;
     summary?: string;
+    trace_id?: string;
     usage?: unknown;
 };
 
@@ -1172,10 +1163,93 @@ export type ConnectorsConnector = {
     connector_type?: string;
     enabled?: boolean;
     status?: string;
+    /**
+     * ToolDiscoveryError is set when the last attempt to load this
+     * connection's tools for the agent failed, even though the connection
+     * itself is authorized. Empty when the tools loaded or were never asked.
+     */
+    tool_discovery_error?: string;
 };
 
 export type ConnectorsListResponse = {
     items?: Array<ConnectorsConnector>;
+    /**
+     * ToolDiscovery reports the last outcome of loading the bot's connector
+     * tools for the agent; absent until the agent has tried.
+     */
+    tool_discovery?: ConnectorsToolDiscoveryStatus;
+};
+
+export type ConnectorsToolDiscoveryFailure = {
+    alias?: string;
+    connection_id?: string;
+    error?: string;
+};
+
+export type ConnectorsToolDiscoveryStatus = {
+    error?: string;
+    failed_connections?: Array<ConnectorsToolDiscoveryFailure>;
+    observed_at?: string;
+};
+
+export type ContainerEgressProxy = {
+    address?: string;
+    configured?: boolean;
+    fault?: '' | 'unreachable' | 'authentication_failed' | 'tls_verification_failed' | 'handshake_failed';
+    state?: '' | 'applied' | 'applying' | 'next_start';
+    tls?: boolean;
+    tls_server_name?: string;
+    username?: string;
+};
+
+export type ContainerEgressProxySettings = {
+    address: string;
+    password?: string;
+    tls?: boolean;
+    tls_server_name?: string;
+    username?: string;
+};
+
+export type ContainerResourceClass = {
+    code?: string;
+    cpu_millicores?: number;
+    memory_bytes?: number;
+    name?: string;
+};
+
+export type ContainerTeamResourceUsage = {
+    cpu_millicores?: number;
+    memory_bytes?: number;
+    pods?: number;
+    pvcs?: number;
+    storage_bytes?: number;
+    storage_complete?: boolean;
+};
+
+export type ContainerWorkspaceRebuild = {
+    error_code?: string;
+    rebuild_id?: string;
+    source_retained?: boolean;
+    state?: string;
+};
+
+export type ContainerWorkspaceRebuildOptions = {
+    available?: boolean;
+    reason?: string;
+    targets?: Array<ContainerWorkspaceRebuildTarget>;
+};
+
+export type ContainerWorkspaceRebuildStart = {
+    class_code?: string;
+    request_id?: string;
+    target_provider_id?: string;
+    volume_capacity_bytes?: number;
+};
+
+export type ContainerWorkspaceRebuildTarget = {
+    classes?: Array<ContainerResourceClass>;
+    name?: string;
+    provider_id?: string;
 };
 
 export type ContextfragCacheClass = 'stable' | 'dynamic' | 'never';
@@ -1226,7 +1300,7 @@ export type ContextfragContextRef = {
     version?: number;
 };
 
-export type ContextfragKind = 'system_prompt' | 'system_policy' | 'bot_identity' | 'workspace_instruction' | 'platform_identity' | 'tool_usage' | 'conversation_event' | 'current_user_message' | 'attachment_ref' | 'native_image' | 'skills_catalog' | 'hook_context' | 'injected_message' | 'background_summary' | 'runtime_context' | 'memory_recall' | 'conversation_summary';
+export type ContextfragKind = 'system_prompt' | 'system_policy' | 'bot_identity' | 'workspace_instruction' | 'platform_identity' | 'tool_usage' | 'conversation_event' | 'current_user_message' | 'attachment_ref' | 'native_image' | 'skills_catalog' | 'hook_context' | 'runtime_context' | 'memory_recall' | 'conversation_summary';
 
 export type ContextfragKindBreakdown = {
     fragments?: number;
@@ -1247,7 +1321,6 @@ export type ContextfragLifecycleSnapshot = {
     client_type?: string;
     counts?: ContextfragManifestCounts;
     final_input_hash?: string;
-    loop_selection_mode?: string;
     memory_recall?: ContextfragMemoryRecallTrace;
     model?: string;
     mutations?: Array<ContextfragMutationRecord>;
@@ -1295,7 +1368,7 @@ export type ContextfragMemoryRecallTrace = {
     retrieval_mode?: string;
 };
 
-export type ContextfragMutationKind = 'before_model_call_hook' | 'background_summary' | 'mid_task_prune' | 'loop_step_reselection' | 'injected_message' | 'context_view_fallback' | 'context_budget_failure' | 'context_budget_disabled' | 'capability_gate' | 'read_media' | 'renderer_prune' | 'mid_stream_retry' | 'run_abort_observed';
+export type ContextfragMutationKind = 'before_model_call_hook' | 'background_summary' | 'injected_message' | 'context_view_fallback' | 'context_budget_failure' | 'context_budget_disabled' | 'capability_gate' | 'read_media' | 'renderer_prune' | 'mid_stream_retry' | 'current_input_omitted' | 'current_input_images_omitted' | 'run_abort_observed' | 'context_switch';
 
 export type ContextfragMutationRecord = {
     detail?: string;
@@ -1343,15 +1416,8 @@ export type ContextfragSlot = 'system' | 'before_history' | 'history' | 'after_h
 
 export type ContextfragStepSnapshot = {
     attempt?: number;
-    drop_reasons?: {
-        [key: string]: number;
-    };
-    dropped?: number;
     post_prepare_input_hash?: string;
-    reselection_applied?: boolean;
-    reselection_outcome?: string;
     step_index?: number;
-    truncated?: number;
 };
 
 export type ContextfragToolDefAccounting = {
@@ -1432,9 +1498,10 @@ export type ConversationUiForwardRef = {
 export type ConversationUiMessage = {
     approval?: ConversationUiToolApproval;
     /**
-     * Args are the machine-readable parameters of a notice block: the string
-     * values of the runtime_notice event metadata (dep_id and install_task_id
-     * for a workspace dependency notice, for instance). The client renders
+     * Args are the machine-readable parameters of a notice or error block: the
+     * string values of the runtime_notice event metadata (dep_id and
+     * install_task_id for a workspace dependency notice, for instance), or the
+     * catalog args stored with a failure's code. The client renders text and
      * actions from them instead of parsing Content.
      */
     args?: {
@@ -1460,8 +1527,10 @@ export type ConversationUiMessage = {
     output?: unknown;
     progress?: Array<unknown>;
     reasoning_timing?: ConversationUiReasoningTiming;
+    request_id?: string;
     running?: boolean;
     tool_call_id?: string;
+    trace_id?: string;
     type?: ConversationUiMessageType;
     user_input?: ConversationUiUserInput;
 };
@@ -1547,108 +1616,6 @@ export type DisplaySessionInfo = {
     state?: string;
 };
 
-export type EmailBindingResponse = {
-    bot_id?: string;
-    can_delete?: boolean;
-    can_read?: boolean;
-    can_write?: boolean;
-    config?: {
-        [key: string]: unknown;
-    };
-    created_at?: string;
-    email_address?: string;
-    email_provider_id?: string;
-    id?: string;
-    updated_at?: string;
-};
-
-export type EmailConfigSchema = {
-    fields?: Array<EmailFieldSchema>;
-};
-
-export type EmailCreateBindingRequest = {
-    can_delete?: boolean;
-    can_read?: boolean;
-    can_write?: boolean;
-    config?: {
-        [key: string]: unknown;
-    };
-    email_address?: string;
-    email_provider_id?: string;
-};
-
-export type EmailCreateProviderRequest = {
-    config?: {
-        [key: string]: unknown;
-    };
-    name?: string;
-    provider?: string;
-};
-
-export type EmailFieldSchema = {
-    description?: string;
-    enum?: Array<string>;
-    example?: unknown;
-    key?: string;
-    order?: number;
-    required?: boolean;
-    title?: string;
-    type?: string;
-};
-
-export type EmailOutboxItemResponse = {
-    attachments?: Array<unknown>;
-    body_html?: string;
-    body_text?: string;
-    bot_id?: string;
-    created_at?: string;
-    error?: string;
-    from?: string;
-    id?: string;
-    message_id?: string;
-    provider_id?: string;
-    sent_at?: string;
-    status?: string;
-    subject?: string;
-    to?: Array<string>;
-};
-
-export type EmailProviderMeta = {
-    config_schema?: EmailConfigSchema;
-    display_name?: string;
-    provider?: string;
-};
-
-export type EmailProviderResponse = {
-    config?: {
-        [key: string]: unknown;
-    };
-    created_at?: string;
-    id?: string;
-    name?: string;
-    provider?: string;
-    updated_at?: string;
-    user_id?: string;
-};
-
-export type EmailUpdateBindingRequest = {
-    can_delete?: boolean;
-    can_read?: boolean;
-    can_write?: boolean;
-    config?: {
-        [key: string]: unknown;
-    };
-    email_address?: string;
-};
-
-export type EmailUpdateProviderRequest = {
-    config?: {
-        [key: string]: unknown;
-    };
-    name?: string;
-    provider?: string;
-};
-
 export type ExternalControls = {
     capabilities?: TurnRuntimeControlCapabilities;
     commands?: Array<TurnRuntimeCommand>;
@@ -1709,18 +1676,49 @@ export type ExternalReasoningEffortOption = {
     name?: string;
 };
 
-export type ExternalagentCodexDeviceLoginAuthorizeResponse = {
+export type ExternalagentAgentAccountResponse = {
+    email?: string;
+    signed_in: boolean;
+};
+
+export type ExternalagentAgentQuotaResponse = {
+    limit_reached: boolean;
+    windows: Array<ExternalagentAgentQuotaWindow>;
+};
+
+export type ExternalagentAgentQuotaWindow = {
+    /**
+     * Model names the models the window counts alone; absent when it counts all.
+     */
+    model?: string;
+    resets_at?: string;
+    used_percent: number;
+    /**
+     * WindowMinutes is 0 when the runtime does not report the window length.
+     */
+    window_minutes: number;
+};
+
+export type ExternalagentDeviceLoginAuthorizeResponse = {
+    code_required?: boolean;
     login_id: string;
-    user_code: string;
+    user_code?: string;
     verification_url: string;
 };
 
-export type ExternalagentCodexDeviceLoginPollRequest = {
+export type ExternalagentDeviceLoginCodeRequest = {
+    code: string;
     login_id: string;
 };
 
-export type ExternalagentCodexDeviceLoginPollResponse = {
+export type ExternalagentDeviceLoginPollRequest = {
+    login_id: string;
+};
+
+export type ExternalagentDeviceLoginPollResponse = {
+    request_id?: string;
     status: 'pending' | 'success' | 'error' | 'unknown';
+    trace_id?: string;
 };
 
 export type FetchprovidersCreateRequest = {
@@ -1764,7 +1762,7 @@ export type FetchprovidersProviderMeta = {
     provider?: string;
 };
 
-export type FetchprovidersProviderName = 'native' | 'jina' | 'cloudflare_markdown';
+export type FetchprovidersProviderName = 'native' | 'jina' | 'cloudflare_markdown' | 'memoh';
 
 export type FetchprovidersUpdateRequest = {
     config?: {
@@ -1795,10 +1793,6 @@ export type GithubComFelinicsMemohInternalMcpConnection = {
 
 export type HandlersAgentAuthorizationClaimRequest = {
     authorization_id: string;
-};
-
-export type HandlersAgentAuthorizationExchangeRequest = {
-    code: string;
 };
 
 export type HandlersAppConnectorCredentialRequest = {
@@ -1863,12 +1857,18 @@ export type HandlersAppItem = {
     installation_id?: string;
     installed_at?: string;
     last_checked_at?: string;
+    /**
+     * LastError is text recorded by earlier servers. A failure recorded now
+     * carries LastErrorCode, which clients render as errors.<code>.
+     */
     last_error?: string;
+    last_error_code?: string;
     license?: string;
     name?: string;
     reason?: 'user' | 'required';
     registry_id?: string;
     repository?: string;
+    request_id?: string;
     revision?: string;
     skills?: Array<HandlersAppSkillItem>;
     /**
@@ -1876,6 +1876,7 @@ export type HandlersAppItem = {
      */
     status?: 'installed' | 'partial' | 'installing' | 'updating' | 'removing' | 'failed' | 'discovered';
     tags?: Array<string>;
+    trace_id?: string;
     translations?: {
         [key: string]: HandlersSupermarketAppTranslation;
     };
@@ -1884,8 +1885,10 @@ export type HandlersAppItem = {
 };
 
 export type HandlersAppListResponse = {
+    dependency_catalog_refreshing?: boolean;
     dependency_catalog_stale?: boolean;
     items?: Array<HandlersAppItem>;
+    update_checks_incomplete?: boolean;
     workspace_state?: 'running' | 'not_running' | 'missing';
 };
 
@@ -1906,7 +1909,7 @@ export type HandlersAppRemovalPreviewConnector = {
 export type HandlersAppRemovalPreviewDependency = {
     action?: 'remove' | 'keep';
     id?: string;
-    reason?: 'shared' | 'image' | 'absent';
+    reason?: 'shared' | 'image' | 'absent' | 'required';
 };
 
 export type HandlersAppRemovalPreviewResponse = {
@@ -1931,12 +1934,14 @@ export type HandlersAppStreamEvent = {
     code?: string;
     data?: string;
     detail?: string;
+    fault?: ApperrorFault;
     id?: string;
     kind?: 'app' | 'dependency' | 'skills' | 'connector';
     message?: string;
     request_id?: string;
     status?: string;
     stream?: 'stdout' | 'stderr';
+    trace_id?: string;
     type?: 'started' | 'step' | 'log' | 'step_done' | 'done' | 'error';
     version?: string;
 };
@@ -1984,14 +1989,10 @@ export type HandlersChannelMeta = {
     config_schema?: ChannelConfigSchema;
     configless?: boolean;
     display_name?: string;
+    owner_only?: boolean;
     target_spec?: ChannelTargetSpec;
     type?: string;
     user_config_schema?: ChannelConfigSchema;
-};
-
-export type HandlersCommandActionError = {
-    code?: string;
-    message?: string;
 };
 
 export type HandlersCommandActionListItem = {
@@ -2014,12 +2015,23 @@ export type HandlersCommandActionResult = {
 
 export type HandlersCommandEventResponse = {
     action_id?: string;
+    args?: {
+        [key: string]: string;
+    };
+    /**
+     * Code, Args, Message and Fault describe a command_error, as the error
+     * event of a stream does; the client renders the code.
+     */
+    code?: string;
     composer_scope?: string;
-    error?: HandlersCommandActionError;
+    fault?: ApperrorFault;
     invocation_id?: string;
+    message?: string;
+    request_id?: string;
     result?: HandlersCommandActionResult;
     session_id?: string;
     terminal?: boolean;
+    trace_id?: string;
     type?: string;
 };
 
@@ -2037,6 +2049,7 @@ export type HandlersConnectorEnabledRequest = {
 };
 
 export type HandlersContainerCpuMetricsResponse = {
+    cores?: number;
     kernel_nanoseconds?: number;
     usage_nanocores?: number;
     usage_nanoseconds?: number;
@@ -2091,7 +2104,11 @@ export type HandlersContainerResourceLimitValuesResponse = {
 };
 
 export type HandlersContainerStorageMetricsResponse = {
+    limit_bytes?: number;
     path?: string;
+    /**
+     * UsedBytes is omitted when only the allotment is known.
+     */
     used_bytes?: number;
 };
 
@@ -2157,8 +2174,13 @@ export type HandlersContextUsage = {
 export type HandlersCreateContainerRequest = {
     gpu?: HandlersContainerGpuRequest;
     image?: string;
+    /**
+     * RestoreData imports the preserved /data archive into the new workspace
+     * once it is running. Backends that expose snapshot mounts restore the
+     * archive while starting regardless of this flag; the flag matters for
+     * backends that restore through the bridge.
+     */
     restore_data?: boolean;
-    snapshotter?: string;
 };
 
 export type HandlersCreateContainerResponse = {
@@ -2196,17 +2218,6 @@ export type HandlersDailyTokenUsage = {
     reasoning_tokens?: number;
 };
 
-export type HandlersErrorResponse = {
-    args?: {
-        [key: string]: string;
-    };
-    code?: string;
-    http_status?: number;
-    i18n_key?: string;
-    message?: string;
-    reason?: string;
-};
-
 export type HandlersFsArchiveRequest = {
     paths?: Array<string>;
 };
@@ -2242,6 +2253,10 @@ export type HandlersFsListResponse = {
 
 export type HandlersFsMkdirRequest = {
     path?: string;
+    /**
+     * WorkspaceTargetID overrides the Bot's Primary target for this request.
+     */
+    workspace_target_id?: string;
 };
 
 export type HandlersFsReadResponse = {
@@ -2296,11 +2311,15 @@ export type HandlersGetContainerResponse = {
     created_at?: string;
     has_preserved_data?: boolean;
     image?: string;
+    last_error?: string;
     legacy?: boolean;
     namespace?: string;
+    removal?: HandlersWorkspaceRemovalResponse;
+    request_id?: string;
     runtime_backend?: string;
     status?: string;
     task_running?: boolean;
+    trace_id?: string;
     updated_at?: string;
     workspace_backend?: string;
 };
@@ -2345,9 +2364,23 @@ export type HandlersHooksEventsResponse = {
     events?: Array<HandlersHookEventInfo>;
 };
 
+export type HandlersListBotChannelsResponse = {
+    items: Array<ChannelChannelConfig>;
+};
+
 export type HandlersListSnapshotsResponse = {
     snapshots?: Array<HandlersSnapshotInfo>;
     snapshotter?: string;
+};
+
+export type HandlersListWorkspaceClassesResponse = {
+    classes?: Array<ContainerResourceClass>;
+    default_class_code?: string;
+    max_cpu_milli?: number;
+    max_memory_bytes?: number;
+    max_pods?: number;
+    max_pvcs?: number;
+    max_storage_bytes?: number;
 };
 
 export type HandlersLocalChannelMessageRequest = {
@@ -2399,9 +2432,32 @@ export type HandlersModelTokenUsage = {
 };
 
 export type HandlersPingResponse = {
+    /**
+     * CloudRuntime is true when workspaces run on the cloud Agent Runtime (E2B).
+     * The sandbox is provisioned from a server-side template, so the base image
+     * and host GPU/CDI options are not user-selectable and the UI hides them.
+     */
+    cloud_runtime?: boolean;
     commit_hash?: string;
     connectors?: boolean;
     container_backend?: string;
+    /**
+     * DefaultChatEffort is the platform preselect for a new bot's reasoning
+     * effort, in wire terms ("none" = thinking off; the web form maps it to its
+     * own vocabulary). Empty = no platform preselect; the form keeps its default.
+     */
+    default_chat_effort?: string;
+    /**
+     * DefaultChatModel is the platform default chat model (public model_id).
+     * Web UI preselects it on new-bot and on composer when the bot has no model.
+     * Empty in open-source mode.
+     */
+    default_chat_model?: string;
+    /**
+     * ManagedTitleModel is true when the deployment mandates the session-title
+     * model, so the profile page must not offer a per-member choice.
+     */
+    managed_title_model?: boolean;
     snapshot_supported?: boolean;
     status?: string;
     version?: string;
@@ -2471,6 +2527,21 @@ export type HandlersSessionInfoResponse = {
     skills?: Array<string>;
 };
 
+export type HandlersSetReadStateRequest = {
+    items?: Array<AttentionReadStateChange>;
+};
+
+export type HandlersSetReadStateResponse = {
+    items?: Array<AttentionAttention>;
+};
+
+export type HandlersSiteIconResponse = {
+    dark?: string;
+    dark_mask?: string;
+    light?: string;
+    light_mask?: string;
+};
+
 export type HandlersSkillItem = {
     app_id?: string;
     content?: string;
@@ -2514,7 +2585,7 @@ export type HandlersSkillsUpsertRequest = {
     /**
      * SourcePath is the existing SKILL.md being edited when saving a single skill.
      * Empty means create (or overwrite by frontmatter name under
-     * /data/skills/user/personal/<name>/).
+     * /data/skills/<name>/).
      */
     source_path?: string;
 };
@@ -2534,6 +2605,28 @@ export type HandlersSnapshotInfo = {
     source?: string;
     updated_at?: string;
     version?: number;
+};
+
+export type HandlersStarterPrompt = {
+    prompt: string;
+    title: string;
+};
+
+export type HandlersStarterPromptsRefreshRequest = {
+    /**
+     * Avoid lists the prompts currently shown, which the new set must not repeat.
+     */
+    avoid?: Array<string>;
+    /**
+     * Locale is the BCP 47 language tag the suggestions are written in. Defaults to en.
+     */
+    locale?: string;
+};
+
+export type HandlersStarterPromptsResponse = {
+    hash: string;
+    items: Array<HandlersStarterPrompt>;
+    unchanged: boolean;
 };
 
 export type HandlersSupermarketAppCategory = {
@@ -2715,8 +2808,10 @@ export type HandlersSupermarketSkillSource = {
 };
 
 export type HandlersTokenUsageRecord = {
+    billed_credit_micros?: number;
     cache_read_tokens?: number;
     created_at?: string;
+    harness?: string;
     id?: string;
     input_tokens?: number;
     model_id?: string;
@@ -2739,6 +2834,11 @@ export type HandlersTokenUsageResponse = {
     by_model?: Array<HandlersModelTokenUsage>;
     chat?: Array<HandlersDailyTokenUsage>;
     discuss?: Array<HandlersDailyTokenUsage>;
+    /**
+     * Memory is usage of the memory LLM (extract / decide / compact), which
+     * runs outside any session.
+     */
+    memory?: Array<HandlersDailyTokenUsage>;
     schedule?: Array<HandlersDailyTokenUsage>;
 };
 
@@ -2762,12 +2862,6 @@ export type HandlersToolDefBucket = {
     tools?: number;
 };
 
-export type HandlersTriggerCompactResponse = {
-    message_count?: number;
-    status?: string;
-    summary?: string;
-};
-
 export type HandlersUiLocateMessageResponse = {
     items: Array<ConversationUiTurn>;
     target_external_message_id: string;
@@ -2776,6 +2870,10 @@ export type HandlersUiLocateMessageResponse = {
 
 export type HandlersUiMessageListResponse = {
     items: Array<ConversationUiTurn>;
+};
+
+export type HandlersUnreadSessionsResponse = {
+    items?: Array<AttentionAttention>;
 };
 
 export type HandlersUpdateContainerMetricsRequest = {
@@ -2793,6 +2891,10 @@ export type HandlersWorkspaceDependencyCatalogItem = {
     icon_url?: string;
     id?: string;
     name?: string;
+    /**
+     * Requires lists the dependency IDs installed first when missing.
+     */
+    requires?: Array<string>;
     translations?: {
         [key: string]: HandlersWorkspaceDependencyTranslation;
     };
@@ -2805,6 +2907,17 @@ export type HandlersWorkspaceDependencyCatalogResponse = {
 
 export type HandlersWorkspaceDependencyInstallRequest = {
     definition_revision?: string;
+    /**
+     * PrerequisiteRevisions are the definition revisions the confirmation
+     * showed for the dependency's prerequisites, keyed by dependency id. When
+     * present, a missing prerequisite installs only from its confirmed
+     * revision; one without an entry refuses the operation with
+     * workspace_dependency.prerequisites_changed. Omitted, prerequisites
+     * resolve when the operation starts, like an omitted definition_revision.
+     */
+    prerequisite_revisions?: {
+        [key: string]: string;
+    };
     /**
      * SessionID optionally routes operation progress to its originating conversation.
      */
@@ -2849,7 +2962,15 @@ export type HandlersWorkspaceDependencyItem = {
      */
     installed_version?: string;
     last_checked_at?: string;
+    /**
+     * LastError is text recorded by earlier servers, including the script
+     * output they used to keep. A failure recorded now carries LastErrorCode.
+     */
     last_error?: string;
+    /**
+     * LastErrorCode is the catalog code of a recorded failure, which clients
+     * render as errors.<code>.
+     */
     last_error_code?: string;
     /**
      * LatestVersion is the last upstream check result, omitted until a check
@@ -2877,6 +2998,11 @@ export type HandlersWorkspaceDependencyItem = {
      */
     provides?: Array<string>;
     registry_id?: string;
+    request_id?: string;
+    /**
+     * Requires lists the dependency IDs installed first when missing.
+     */
+    requires?: Array<string>;
     retired?: boolean;
     /**
      * Source is image for dependencies shipped with the workspace image and
@@ -2888,6 +3014,7 @@ export type HandlersWorkspaceDependencyItem = {
      * in the workspace.
      */
     status?: 'installed' | 'installing' | 'updating' | 'removing' | 'missing' | 'failed';
+    trace_id?: string;
     translations?: {
         [key: string]: HandlersWorkspaceDependencyTranslation;
     };
@@ -2900,6 +3027,11 @@ export type HandlersWorkspaceDependencyItem = {
 
 export type HandlersWorkspaceDependencyListResponse = {
     catalog_fetched_at?: string;
+    /**
+     * CatalogRefreshing is set while the catalog is refreshed in the
+     * background; listing again shortly may show a newer catalog.
+     */
+    catalog_refreshing?: boolean;
     catalog_stale?: boolean;
     /**
      * DiscoveryError is set when the workspace is running but could not be
@@ -2910,6 +3042,11 @@ export type HandlersWorkspaceDependencyListResponse = {
     discovery_error?: string;
     items?: Array<HandlersWorkspaceDependencyItem>;
     platform?: HandlersWorkspaceDependencyPlatform;
+    /**
+     * UpdateChecksIncomplete is set by check-updates when some checks did not
+     * finish in time; those keep their last result.
+     */
+    update_checks_incomplete?: boolean;
     workspace_state?: 'running' | 'not_running' | 'missing';
 };
 
@@ -2978,9 +3115,11 @@ export type HandlersWorkspaceDependencyStreamEvent = {
     entrypoints?: {
         [key: string]: string;
     };
+    fault?: ApperrorFault;
     message?: string;
     request_id?: string;
     stream?: 'stdout' | 'stderr';
+    trace_id?: string;
     type?: 'started' | 'log' | 'done' | 'error';
     version?: string;
 };
@@ -2990,9 +3129,15 @@ export type HandlersWorkspaceDependencyTranslation = {
     name?: string;
 };
 
-export type HandlersAcpRuntimeCreateRequest = {
-    acp_agent_id?: string;
-    project_path?: string;
+export type HandlersWorkspaceRebuildActionRequest = {
+    action: 'activate' | 'cancel' | 'cleanup';
+    rebuild_id: string;
+};
+
+export type HandlersWorkspaceRemovalResponse = {
+    preserve_data?: boolean;
+    state?: 'removing' | 'failed';
+    updated_at?: string;
 };
 
 export type HandlersAcpRuntimeModeRequest = {
@@ -3031,14 +3176,12 @@ export type HandlersBrowserSessionKeepAliveResponse = {
 };
 
 export type HandlersCreateSessionRequest = {
-    /**
-     * ACPRuntimeID optionally binds a warm pre-session runtime (created via
-     * POST /bots/{bot_id}/acp-runtimes) to the new ACP session. It is a
-     * transient in-memory handle reference, never persisted in metadata.
-     */
-    acp_runtime_id?: string;
     bot_agent_id?: string;
     channel_type?: string;
+    /**
+     * Claim the authenticated user's main conversation on first send.
+     */
+    is_main?: boolean;
     metadata?: {
         [key: string]: unknown;
     };
@@ -3096,15 +3239,6 @@ export type HandlersDisplayWebRtcOfferResponse = {
     sdp?: string;
     session_id?: string;
     type?: string;
-};
-
-export type HandlersEmailOAuthStatusResponse = {
-    configured?: boolean;
-    email_address?: string;
-    expired?: boolean;
-    expires_at?: string;
-    has_token?: boolean;
-    provider?: string;
 };
 
 export type HandlersEnqueueQueueRequest = {
@@ -3176,6 +3310,10 @@ export type HandlersGraphResponse = {
 
 export type HandlersListSessionsResponse = {
     items?: Array<SessionSession>;
+    /**
+     * On the unfiltered first page, empty means this user has no main session.
+     */
+    main_session_id?: string;
     next_cursor?: string;
 };
 
@@ -3237,6 +3375,31 @@ export type HandlersOauthDiscoverRequest = {
 export type HandlersOauthExchangeRequest = {
     code?: string;
     state?: string;
+};
+
+export type HandlersRuntimeDisplaySessionResponse = {
+    expires_at?: string;
+    session_id?: string;
+    token?: string;
+};
+
+export type HandlersSessionInvocationResponse = {
+    /**
+     * Found is false when the session has no run for this invocation, which
+     * is an ordinary answer (never admitted, or not yet) rather than an error.
+     */
+    found?: boolean;
+    invocation_id?: string;
+    run_id?: string;
+    session_id?: string;
+    /**
+     * State is the durable run state as the ledger records it, e.g.
+     * accepted, running, waiting_decision, finishing, completed, aborted,
+     * failed or lost.
+     */
+    state?: string;
+    turn_id?: string;
+    turn_position?: number;
 };
 
 export type HandlersSessionQueueResponse = {
@@ -3447,6 +3610,28 @@ export type McpUpsertRequest = {
     url?: string;
 };
 
+export type ModelcatalogInfo = {
+    checked_at?: string;
+    revision?: string;
+    source?: string;
+    stale?: boolean;
+};
+
+export type ModelcatalogModel = {
+    config?: ModelsModelConfig;
+    model_id?: string;
+    name?: string;
+    type?: ModelsModelType;
+};
+
+export type ModelcatalogResponse = {
+    checked_at?: string;
+    models?: Array<ModelcatalogModel>;
+    revision?: string;
+    source?: string;
+    stale?: boolean;
+};
+
 export type ModelsAddRequest = {
     config?: ModelsModelConfig;
     enable?: boolean;
@@ -3482,53 +3667,122 @@ export type ModelsGetResponse = {
     type?: ModelsModelType;
 };
 
+export type ModelsModality = 'text' | 'image' | 'audio' | 'video' | 'pdf';
+
 export type ModelsModelConfig = {
+    /**
+     * CatalogAvailable is false when a managed catalog stopped listing the model.
+     */
     catalog_available?: boolean;
-    compatibilities?: Array<string>;
+    /**
+     * ClientType is the Cloud catalog protocol override for this model.
+     */
+    client_type?: string;
+    /**
+     * ContextWindow is the context window in tokens, input and output together.
+     */
     context_window?: number;
     description?: string;
+    /**
+     * Dimensions is the embedding vector size.
+     */
     dimensions?: number;
     /**
-     * ReasoningDefaultOn reports whether omitting the thinking field leaves the
-     * model thinking. Separate from off-ability: Claude 4.6 can be turned off *and*
-     * defaults to off, while Opus 5 can be turned off but defaults to on, so
-     * omitting the field there keeps thinking running — billed, and invisible to a
-     * user who believes they turned it off. nil means unknown.
+     * MaxOutputTokens is the most output tokens the model can produce in one
+     * response; nil means unknown. When set, every turn requests an explicit
+     * limit within it.
      */
-    reasoning_default_on?: boolean;
+    max_output_tokens?: number;
+    modalities?: ModelsModelModalities;
     /**
-     * ReasoningDialect declares the wire shape of this model's thinking control,
-     * which cannot be inferred from the tiers it advertises: Gemini 2.5 takes a
-     * token budget while 3.x takes a named level, and the two are mutually
-     * exclusive on the same request. Declared per model because the alternative is
-     * sniffing the model id, and an id is not a capability. Empty leaves provider
-     * policy in charge; Google's adaptor deliberately sends no thinking control so
-     * pre-dialect rows retain their safe pre-upgrade request shape.
+     * Reasoning is nil when the model does not reason.
      */
-    reasoning_dialect?: string;
-    reasoning_efforts?: Array<string>;
+    reasoning?: ModelsModelReasoning;
     /**
-     * ReasoningOffSupport declares how the model answers an explicit request to
-     * stop thinking. Anthropic's per-model table splits models that share a
-     * thinking mode and an identical tier list, so this cannot be derived — see the
-     * reasoning package's OffSupport constants.
+     * SchemaVersion is ModelConfigSchemaVersion on every config this version
+     * writes.
      */
-    reasoning_off_support?: string;
-    thinking_budget_max?: number;
+    schema_version?: number;
     /**
-     * ThinkingBudgetMin/Max bound the budget dialect. The range is per model
-     * family, not per vendor: Gemini 2.5 Pro is 128..32768 and cannot be turned
-     * off, while Flash starts at 0 and can.
+     * StructuredOutput reports support for a JSON schema response format.
      */
-    thinking_budget_min?: number;
-    thinking_mode?: string;
+    structured_output?: boolean;
+    tool_call?: boolean;
+};
+
+export type ModelsModelModalities = {
+    input?: Array<ModelsModality>;
+    output?: Array<ModelsModality>;
+};
+
+export type ModelsModelReasoning = {
+    /**
+     * Budget is the reasoning token budget range; nil means no budget control.
+     */
+    budget?: ModelsReasoningBudget;
+    /**
+     * Default is what the model does when a request sets no reasoning control.
+     */
+    default?: ModelsReasoningDefault;
+    /**
+     * Dialect is the request shape that carries the controls: tier, budget,
+     * toggle, adaptive, or empty when not stated.
+     */
+    dialect?: string;
+    /**
+     * Efforts lists the effort levels the model accepts, weakest to strongest.
+     * Turning reasoning off is Off, not an effort.
+     */
+    efforts?: Array<string>;
+    /**
+     * Off is how the model answers a request to stop reasoning: accepted,
+     * low_effort_only, rejected, or empty when not stated.
+     */
+    off?: string;
+    /**
+     * Replay is how a Chat Completions host reads reasoning back on replayed
+     * messages; nil leaves the provider's compatibility mode in charge.
+     */
+    replay?: ModelsReasoningReplay;
+    /**
+     * Toggle reports a request field that turns reasoning on and off, separate
+     * from any effort level.
+     */
+    toggle?: boolean;
 };
 
 export type ModelsModelType = 'chat' | 'embedding' | 'speech' | 'transcription' | 'video';
 
+export type ModelsReasoningBudget = {
+    max?: number;
+    min?: number;
+};
+
+export type ModelsReasoningDefault = {
+    budget?: number;
+    effort?: string;
+    enabled?: boolean;
+};
+
+export type ModelsReasoningReplay = {
+    field?: string;
+    required?: boolean;
+};
+
 export type ModelsTestResponse = {
+    /**
+     * Args are the catalog args attached to Code (such as upstream for
+     * non-authentication upstream rejections).
+     */
+    args?: {
+        [key: string]: string;
+    };
+    /**
+     * Code is the error catalog code for why the test did not pass. It is
+     * empty on success and when no catalog code describes the failure.
+     */
+    code?: string;
     latency_ms?: number;
-    message?: string;
     reachable?: boolean;
     status?: ModelsTestStatus;
 };
@@ -3581,6 +3835,10 @@ export type ProvidersGetResponse = {
     enable?: boolean;
     icon?: string;
     id?: string;
+    /**
+     * Managed 为 true 表示该 provider 由平台托管，配置只读，但允许租户切换启用状态。
+     */
+    managed?: boolean;
     metadata?: {
         [key: string]: unknown;
     };
@@ -3589,11 +3847,16 @@ export type ProvidersGetResponse = {
     updated_at?: string;
 };
 
+export type ProvidersImportCatalogModelsRequest = {
+    skip_model_ids?: Array<string>;
+};
+
 export type ProvidersImportModelsRequest = {
     default_compatibilities?: Array<string>;
 };
 
 export type ProvidersImportModelsResponse = {
+    catalog?: ModelcatalogInfo;
     created?: number;
     models?: Array<string>;
     skipped?: number;
@@ -3634,9 +3897,26 @@ export type ProvidersOAuthStatus = {
     mode?: string;
 };
 
+export type ProvidersSyncModelsResponse = {
+    deleted?: number;
+    models?: Array<string>;
+    synced?: number;
+};
+
 export type ProvidersTestResponse = {
+    /**
+     * Args are the catalog args attached to Code (such as upstream for
+     * non-authentication upstream rejections).
+     */
+    args?: {
+        [key: string]: string;
+    };
+    /**
+     * Code is the error catalog code for why the test did not pass. It is
+     * empty on success and when no catalog code describes the failure.
+     */
+    code?: string;
     latency_ms?: number;
-    message?: string;
     reachable?: boolean;
     status?: ProvidersTestStatus;
 };
@@ -3706,6 +3986,12 @@ export type ReasoningOptions = {
      */
     default_effort?: string;
     /**
+     * DefaultOff reports that the model is declared to start with reasoning off:
+     * a client picking the model, or reconciling a value it no longer offers,
+     * starts it off instead of on DefaultEffort. Only set when CanDisable is.
+     */
+    default_off?: boolean;
+    /**
      * Efforts are the selectable active tiers, weakest to strongest as advertised.
      */
     efforts?: Array<string>;
@@ -3738,14 +4024,26 @@ export type ScheduleCreateRequest = {
      */
     bot_agent_id?: string;
     command?: string;
+    /**
+     * ContactViaChannels defaults to true.
+     */
+    contact_via_channels?: boolean;
     description?: string;
     enabled?: boolean;
     max_calls?: ScheduleNullableInt;
+    /**
+     * MaxRunSeconds is the execution budget (300-86400 seconds); zero uses one hour.
+     */
+    max_run_seconds?: number;
     /**
      * ModelID is a native model UUID override (models.id).
      */
     model_id?: string;
     name?: string;
+    /**
+     * NotifyPolicy defaults to important.
+     */
+    notify_policy?: 'important' | 'every_run';
     pattern?: string;
     /**
      * ReasoningEffort overrides the reasoning effort for this schedule.
@@ -3788,6 +4086,10 @@ export type ScheduleExecutionConfig = {
      */
     bot_agent_id?: string;
     /**
+     * MaxRunSeconds is the execution budget (300-86400 seconds); zero uses one hour.
+     */
+    max_run_seconds?: number;
+    /**
      * ModelID is a native model UUID override (models.id).
      */
     model_id?: string;
@@ -3825,9 +4127,19 @@ export type ScheduleListResponse = {
     items?: Array<ScheduleSchedule>;
 };
 
+export type ScheduleListRunSessionsResponse = {
+    items?: Array<ScheduleRunSession>;
+    next_cursor?: string;
+};
+
 export type ScheduleLog = {
     bot_id?: string;
     completed_at?: string;
+    error_code?: string;
+    /**
+     * ErrorMessage is the text an earlier server stored; new failures set
+     * ErrorCode and leave it empty.
+     */
     error_message?: string;
     id?: string;
     result_text?: string;
@@ -3841,6 +4153,31 @@ export type ScheduleLog = {
 export type ScheduleNullableInt = {
     set?: boolean;
     value?: number;
+};
+
+export type ScheduleRunSession = {
+    /**
+     * CompletedAt is null while the fire is still running.
+     */
+    completed_at?: string | null;
+    error_code?: string;
+    /**
+     * LogID identifies the fire (schedule_logs.id).
+     */
+    log_id?: string;
+    /**
+     * SessionID is empty when the fire failed before any session existed.
+     */
+    session_id?: string;
+    started_at?: string;
+    /**
+     * Status is running while the fire has not completed, then ok or error.
+     */
+    status?: 'running' | 'ok' | 'error';
+    /**
+     * Title is the session title, empty when there is no session.
+     */
+    title?: string;
 };
 
 export type ScheduleSchedule = {
@@ -3860,6 +4197,11 @@ export type ScheduleSchedule = {
     bot_agent_id?: string;
     bot_id?: string;
     command?: string;
+    /**
+     * ContactViaChannels leaves the bot free to reach the owner on its social
+     * platforms when a run has something for them.
+     */
+    contact_via_channels?: boolean;
     created_at?: string;
     current_calls?: number;
     description?: string;
@@ -3867,10 +4209,19 @@ export type ScheduleSchedule = {
     id?: string;
     max_calls?: number;
     /**
+     * MaxRunSeconds is the execution budget (300-86400 seconds); zero uses one hour.
+     */
+    max_run_seconds?: number;
+    /**
      * ModelID is a native model UUID override (models.id).
      */
     model_id?: string;
     name?: string;
+    /**
+     * NotifyPolicy is when a run tells the owner in Memoh: important (only
+     * when the run asks to, fails or waits for a decision) or every_run.
+     */
+    notify_policy?: 'important' | 'every_run';
     pattern?: string;
     /**
      * ReasoningEffort overrides the reasoning effort for this schedule.
@@ -3900,6 +4251,7 @@ export type ScheduleSchedule = {
 
 export type ScheduleUpdateRequest = {
     command?: string;
+    contact_via_channels?: boolean;
     description?: string;
     enabled?: boolean;
     /**
@@ -3912,6 +4264,10 @@ export type ScheduleUpdateRequest = {
     execution?: ScheduleExecutionConfig;
     max_calls?: ScheduleNullableInt;
     name?: string;
+    /**
+     * NotifyPolicy and ContactViaChannels keep their stored value when absent.
+     */
+    notify_policy?: 'important' | 'every_run';
     pattern?: string;
 };
 
@@ -3956,7 +4312,7 @@ export type SearchprovidersProviderMeta = {
     provider?: string;
 };
 
-export type SearchprovidersProviderName = 'brave' | 'bing' | 'google' | 'tavily' | 'sogou' | 'serper' | 'searxng' | 'jina' | 'exa' | 'bocha' | 'duckduckgo' | 'yandex';
+export type SearchprovidersProviderName = 'brave' | 'bing' | 'google' | 'tavily' | 'sogou' | 'serper' | 'searxng' | 'jina' | 'exa' | 'bocha' | 'duckduckgo' | 'yandex' | 'memoh' | 'deepseek';
 
 export type SearchprovidersUpdateRequest = {
     config?: {
@@ -3967,7 +4323,26 @@ export type SearchprovidersUpdateRequest = {
     provider?: SearchprovidersProviderName;
 };
 
+export type ServerProblem = {
+    args: {
+        [key: string]: string;
+    };
+    code: string;
+    detail: string;
+    fault: ApperrorFault;
+    request_id?: string;
+    status: number;
+    trace_id?: string;
+    type: string;
+};
+
 export type SessionSession = {
+    attention_at?: string;
+    /**
+     * AttentionKind and Unread describe the requesting user's unread state.
+     * They are filled by the attention service for list responses only.
+     */
+    attention_kind?: string;
     bot_agent_id?: string;
     bot_id?: string;
     channel_type?: string;
@@ -3998,6 +4373,7 @@ export type SessionSession = {
     session_mode?: string;
     title?: string;
     type?: string;
+    unread?: boolean;
     updated_at?: string;
     workdir_id?: string;
 };
@@ -4020,22 +4396,36 @@ export type SettingsSettings = {
     chat_model_id?: string;
     chat_runtime?: string;
     command_ui_language?: string;
-    compaction_enabled?: boolean;
-    compaction_model_id?: string;
-    compaction_target_percent?: number | null;
-    compaction_threshold?: number;
     default_bot_agent_id?: string;
     discuss_probe_model_id?: string;
     display_enabled?: boolean;
+    /**
+     * EffectiveTimezone is the timezone the bot runs in: Timezone when set,
+     * otherwise InheritedTimezone. Agent turns and the scheduler use the same
+     * value, so clients read it instead of deriving one from the browser.
+     * Only the settings API fills EffectiveTimezone, InheritedTimezone and
+     * InheritedTimezoneSource; they are empty on settings the server reads for
+     * its own use.
+     */
+    effective_timezone?: string;
     fetch_provider_id?: string;
     image_model_id?: string;
-    language?: string;
-    memory_provider_id?: string;
-    overlay_config?: {
-        [key: string]: unknown;
-    };
-    overlay_enabled?: boolean;
-    overlay_provider?: string;
+    /**
+     * InheritedTimezone is what the bot uses without a Timezone of its own.
+     * InheritedTimezoneSource says whose timezone that is.
+     */
+    inherited_timezone?: string;
+    inherited_timezone_source?: 'owner' | 'system';
+    /**
+     * MemoryEnabled reports whether the bot uses Built-in Memory. It is derived
+     * from MemoryProviderID, which stays internal to the server.
+     */
+    memory_enabled?: boolean;
+    /**
+     * MemoryLLMModelID is the LLM behind memory extract / decide / compact.
+     * Empty falls back to the chat model.
+     */
+    memory_llm_model_id?: string;
     persist_full_tool_results?: boolean;
     /**
      * ReasoningEffort is the single on/off source for reasoning:
@@ -4083,32 +4473,22 @@ export type SettingsUpsertRequest = {
      * Reference fields below use pointer semantics so autosaving clients can
      * clear a selection: nil = keep current, "" = clear, value = set. The
      * service mirrors each into a `<field>_set` SQL flag (same pattern as
-     * FetchProviderID / CompactionModelID); plain strings would make ""
+     * FetchProviderID / MemoryLLMModelID); plain strings would make ""
      * indistinguishable from "not sent".
      */
     chat_model_id?: string;
     chat_runtime?: string;
     command_ui_language?: string;
-    compaction_enabled?: boolean;
-    compaction_model_id?: string;
-    compaction_target_percent?: number;
-    compaction_threshold?: number;
     default_bot_agent_id?: string;
     discuss_probe_model_id?: string;
     display_enabled?: boolean;
     fetch_provider_id?: string;
     image_model_id?: string;
     /**
-     * Language follows the same pointer rule; "" normalizes to DefaultLanguage
-     * ("auto") rather than clearing the column.
+     * MemoryEnabled turns Built-in Memory on or off; nil keeps the current state.
      */
-    language?: string;
-    memory_provider_id?: string;
-    overlay_config?: {
-        [key: string]: unknown;
-    };
-    overlay_enabled?: boolean;
-    overlay_provider?: string;
+    memory_enabled?: boolean;
+    memory_llm_model_id?: string;
     persist_full_tool_results?: boolean;
     reasoning_effort?: string;
     search_provider_id?: string;
@@ -4139,12 +4519,17 @@ export type TurnRuntimeCommand = {
     kind?: TurnRuntimeCommandKind;
     name?: string;
     running_text?: string;
+    /**
+     * Skill marks a prompt skill, which clients list apart from the runtime's own commands.
+     */
+    skill?: boolean;
 };
 
 export type TurnRuntimeCommandKind = 'turn' | 'read' | 'operation';
 
 export type TurnRuntimeControlCapabilities = {
     compact?: boolean;
+    fork_latest_only?: boolean;
     goal?: boolean;
     permission_modes?: boolean;
     plan_mode?: boolean;
@@ -4316,6 +4701,17 @@ export type WorkdirCreateRequest = {
     workspace_target_id?: string;
 };
 
+export type WorkdirDirectoriesResponse = {
+    directories?: Array<WorkdirDirectory>;
+    path?: string;
+    workspace_target_id?: string;
+};
+
+export type WorkdirDirectory = {
+    name?: string;
+    path?: string;
+};
+
 export type WorkdirGitBranchResponse = {
     branch?: string;
     branches?: Array<string>;
@@ -4422,23 +4818,23 @@ export type PostAgentAuthorizationsErrors = {
     /**
      * Bad Request
      */
-    400: ApperrorProblem;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: ApperrorProblem;
+    403: ServerProblem;
     /**
      * Conflict
      */
-    409: ApperrorProblem;
+    409: ServerProblem;
     /**
      * Too Many Requests
      */
-    429: ApperrorProblem;
+    429: ServerProblem;
     /**
      * Service Unavailable
      */
-    503: ApperrorProblem;
+    503: ServerProblem;
 };
 
 export type PostAgentAuthorizationsError = PostAgentAuthorizationsErrors[keyof PostAgentAuthorizationsErrors];
@@ -4468,15 +4864,15 @@ export type DeleteAgentAuthorizationsByIdErrors = {
     /**
      * Bad Request
      */
-    400: ApperrorProblem;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: ApperrorProblem;
+    403: ServerProblem;
     /**
      * Service Unavailable
      */
-    503: ApperrorProblem;
+    503: ServerProblem;
 };
 
 export type DeleteAgentAuthorizationsByIdError = DeleteAgentAuthorizationsByIdErrors[keyof DeleteAgentAuthorizationsByIdErrors];
@@ -4504,15 +4900,15 @@ export type GetAgentAuthorizationsByIdErrors = {
     /**
      * Forbidden
      */
-    403: ApperrorProblem;
+    403: ServerProblem;
     /**
      * Gone
      */
-    410: ApperrorProblem;
+    410: ServerProblem;
     /**
      * Service Unavailable
      */
-    503: ApperrorProblem;
+    503: ServerProblem;
 };
 
 export type GetAgentAuthorizationsByIdError = GetAgentAuthorizationsByIdErrors[keyof GetAgentAuthorizationsByIdErrors];
@@ -4525,89 +4921,6 @@ export type GetAgentAuthorizationsByIdResponses = {
 };
 
 export type GetAgentAuthorizationsByIdResponse = GetAgentAuthorizationsByIdResponses[keyof GetAgentAuthorizationsByIdResponses];
-
-export type PostAgentAuthorizationsByIdExchangeData = {
-    /**
-     * Authorization code
-     */
-    body: HandlersAgentAuthorizationExchangeRequest;
-    path: {
-        /**
-         * Authorization ID
-         */
-        id: string;
-    };
-    query?: never;
-    url: '/agent-authorizations/{id}/exchange';
-};
-
-export type PostAgentAuthorizationsByIdExchangeErrors = {
-    /**
-     * Bad Request
-     */
-    400: ApperrorProblem;
-    /**
-     * Forbidden
-     */
-    403: ApperrorProblem;
-    /**
-     * Gone
-     */
-    410: ApperrorProblem;
-    /**
-     * Service Unavailable
-     */
-    503: ApperrorProblem;
-};
-
-export type PostAgentAuthorizationsByIdExchangeError = PostAgentAuthorizationsByIdExchangeErrors[keyof PostAgentAuthorizationsByIdExchangeErrors];
-
-export type PostAgentAuthorizationsByIdExchangeResponses = {
-    /**
-     * OK
-     */
-    200: AgentcredentialAuthorization;
-};
-
-export type PostAgentAuthorizationsByIdExchangeResponse = PostAgentAuthorizationsByIdExchangeResponses[keyof PostAgentAuthorizationsByIdExchangeResponses];
-
-export type PostAgentAuthorizationsByIdPollData = {
-    body?: never;
-    path: {
-        /**
-         * Authorization ID
-         */
-        id: string;
-    };
-    query?: never;
-    url: '/agent-authorizations/{id}/poll';
-};
-
-export type PostAgentAuthorizationsByIdPollErrors = {
-    /**
-     * Forbidden
-     */
-    403: ApperrorProblem;
-    /**
-     * Gone
-     */
-    410: ApperrorProblem;
-    /**
-     * Service Unavailable
-     */
-    503: ApperrorProblem;
-};
-
-export type PostAgentAuthorizationsByIdPollError = PostAgentAuthorizationsByIdPollErrors[keyof PostAgentAuthorizationsByIdPollErrors];
-
-export type PostAgentAuthorizationsByIdPollResponses = {
-    /**
-     * OK
-     */
-    200: AgentcredentialAuthorization;
-};
-
-export type PostAgentAuthorizationsByIdPollResponse = PostAgentAuthorizationsByIdPollResponses[keyof PostAgentAuthorizationsByIdPollResponses];
 
 export type PostAuthLoginData = {
     /**
@@ -4623,15 +4936,19 @@ export type PostAuthLoginErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Unauthorized
      */
-    401: HandlersErrorResponse;
+    401: ServerProblem;
+    /**
+     * Forbidden
+     */
+    403: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type PostAuthLoginError = PostAuthLoginErrors[keyof PostAuthLoginErrors];
@@ -4656,11 +4973,11 @@ export type PostAuthRefreshErrors = {
     /**
      * Unauthorized
      */
-    401: HandlersErrorResponse;
+    401: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type PostAuthRefreshError = PostAuthRefreshErrors[keyof PostAuthRefreshErrors];
@@ -4690,15 +5007,15 @@ export type GetBotsErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type GetBotsError = GetBotsErrors[keyof GetBotsErrors];
@@ -4717,6 +5034,12 @@ export type PostBotsData = {
      * Bot payload
      */
     body: BotsCreateBotRequest;
+    headers?: {
+        /**
+         * Client-generated key for one logical create. A resend with the same key is answered with the bot the first attempt created instead of a second one.
+         */
+        'Idempotency-Key'?: string;
+    };
     path?: never;
     query?: never;
     url: '/bots';
@@ -4726,19 +5049,19 @@ export type PostBotsErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Conflict
      */
-    409: ApperrorProblem;
+    409: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type PostBotsError = PostBotsErrors[keyof PostBotsErrors];
@@ -4784,15 +5107,15 @@ export type PostBotsBackupImportErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type PostBotsBackupImportError = PostBotsBackupImportErrors[keyof PostBotsBackupImportErrors];
@@ -4838,11 +5161,11 @@ export type PostBotsBackupImportPreviewErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type PostBotsBackupImportPreviewError = PostBotsBackupImportPreviewErrors[keyof PostBotsBackupImportPreviewErrors];
@@ -4876,11 +5199,11 @@ export type GetBotsNameAvailabilityErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type GetBotsNameAvailabilityError = GetBotsNameAvailabilityErrors[keyof GetBotsNameAvailabilityErrors];
@@ -4914,11 +5237,11 @@ export type GetBotsUserAccessCandidatesErrors = {
     /**
      * Unauthorized
      */
-    401: HandlersErrorResponse;
+    401: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type GetBotsUserAccessCandidatesError = GetBotsUserAccessCandidatesErrors[keyof GetBotsUserAccessCandidatesErrors];
@@ -4957,15 +5280,15 @@ export type GetBotsByBotIdAclChannelIdentitiesErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type GetBotsByBotIdAclChannelIdentitiesError = GetBotsByBotIdAclChannelIdentitiesErrors[keyof GetBotsByBotIdAclChannelIdentitiesErrors];
@@ -4999,15 +5322,15 @@ export type GetBotsByBotIdAclChannelIdentitiesByChannelIdentityIdConversationsEr
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type GetBotsByBotIdAclChannelIdentitiesByChannelIdentityIdConversationsError = GetBotsByBotIdAclChannelIdentitiesByChannelIdentityIdConversationsErrors[keyof GetBotsByBotIdAclChannelIdentitiesByChannelIdentityIdConversationsErrors];
@@ -5041,15 +5364,15 @@ export type GetBotsByBotIdAclChannelTypesByChannelTypeConversationsErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type GetBotsByBotIdAclChannelTypesByChannelTypeConversationsError = GetBotsByBotIdAclChannelTypesByChannelTypeConversationsErrors[keyof GetBotsByBotIdAclChannelTypesByChannelTypeConversationsErrors];
@@ -5079,15 +5402,15 @@ export type GetBotsByBotIdAclDefaultEffectErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type GetBotsByBotIdAclDefaultEffectError = GetBotsByBotIdAclDefaultEffectErrors[keyof GetBotsByBotIdAclDefaultEffectErrors];
@@ -5120,15 +5443,15 @@ export type PutBotsByBotIdAclDefaultEffectErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type PutBotsByBotIdAclDefaultEffectError = PutBotsByBotIdAclDefaultEffectErrors[keyof PutBotsByBotIdAclDefaultEffectErrors];
@@ -5156,15 +5479,15 @@ export type GetBotsByBotIdAclRulesErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type GetBotsByBotIdAclRulesError = GetBotsByBotIdAclRulesErrors[keyof GetBotsByBotIdAclRulesErrors];
@@ -5197,15 +5520,15 @@ export type PostBotsByBotIdAclRulesErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type PostBotsByBotIdAclRulesError = PostBotsByBotIdAclRulesErrors[keyof PostBotsByBotIdAclRulesErrors];
@@ -5239,15 +5562,15 @@ export type DeleteBotsByBotIdAclRulesByRuleIdErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type DeleteBotsByBotIdAclRulesByRuleIdError = DeleteBotsByBotIdAclRulesByRuleIdErrors[keyof DeleteBotsByBotIdAclRulesByRuleIdErrors];
@@ -5282,15 +5605,15 @@ export type PutBotsByBotIdAclRulesByRuleIdErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type PutBotsByBotIdAclRulesByRuleIdError = PutBotsByBotIdAclRulesByRuleIdErrors[keyof PutBotsByBotIdAclRulesByRuleIdErrors];
@@ -5304,323 +5627,72 @@ export type PutBotsByBotIdAclRulesByRuleIdResponses = {
 
 export type PutBotsByBotIdAclRulesByRuleIdResponse = PutBotsByBotIdAclRulesByRuleIdResponses[keyof PutBotsByBotIdAclRulesByRuleIdResponses];
 
-export type PostBotsByBotIdAcpRuntimesData = {
-    /**
-     * Runtime spec
-     */
-    body: HandlersAcpRuntimeCreateRequest;
-    path: {
-        /**
-         * Bot ID
-         */
-        bot_id: string;
-    };
-    query?: never;
-    url: '/bots/{bot_id}/acp-runtimes';
-};
-
-export type PostBotsByBotIdAcpRuntimesErrors = {
-    /**
-     * Bad Request
-     */
-    400: ApperrorProblem;
-    /**
-     * Forbidden
-     */
-    403: ApperrorProblem;
-    /**
-     * Not Found
-     */
-    404: ApperrorProblem;
-    /**
-     * Too Many Requests
-     */
-    429: ApperrorProblem;
-    /**
-     * Internal Server Error
-     */
-    500: ApperrorProblem;
-};
-
-export type PostBotsByBotIdAcpRuntimesError = PostBotsByBotIdAcpRuntimesErrors[keyof PostBotsByBotIdAcpRuntimesErrors];
-
-export type PostBotsByBotIdAcpRuntimesResponses = {
-    /**
-     * OK
-     */
-    200: AcpagentRuntimeStatus;
-};
-
-export type PostBotsByBotIdAcpRuntimesResponse = PostBotsByBotIdAcpRuntimesResponses[keyof PostBotsByBotIdAcpRuntimesResponses];
-
-export type DeleteBotsByBotIdAcpRuntimesByRuntimeIdData = {
+export type GetBotsByBotIdAcpOptionsData = {
     body?: never;
     path: {
         /**
          * Bot ID
          */
         bot_id: string;
-        /**
-         * Runtime ID
-         */
-        runtime_id: string;
     };
-    query?: never;
-    url: '/bots/{bot_id}/acp-runtimes/{runtime_id}';
+    query: {
+        /**
+         * ACP agent ID
+         */
+        acp_agent_id: string;
+        /**
+         * Agent instance ID
+         */
+        bot_agent_id?: string;
+        /**
+         * Project the conversation will run in; /data when omitted
+         */
+        project_path?: string;
+        /**
+         * Model whose reasoning efforts to report; the agent's current model when omitted
+         */
+        model_id?: string;
+    };
+    url: '/bots/{bot_id}/acp-options';
 };
 
-export type DeleteBotsByBotIdAcpRuntimesByRuntimeIdErrors = {
+export type GetBotsByBotIdAcpOptionsErrors = {
     /**
      * Bad Request
      */
-    400: ApperrorProblem;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: ApperrorProblem;
+    403: ServerProblem;
     /**
      * Not Found
      */
-    404: ApperrorProblem;
+    404: ServerProblem;
     /**
      * Conflict
      */
-    409: ApperrorProblem;
+    409: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: ApperrorProblem;
-};
-
-export type DeleteBotsByBotIdAcpRuntimesByRuntimeIdError = DeleteBotsByBotIdAcpRuntimesByRuntimeIdErrors[keyof DeleteBotsByBotIdAcpRuntimesByRuntimeIdErrors];
-
-export type DeleteBotsByBotIdAcpRuntimesByRuntimeIdResponses = {
-    /**
-     * No Content
-     */
-    204: unknown;
-};
-
-export type GetBotsByBotIdAcpRuntimesByRuntimeIdData = {
-    body?: never;
-    path: {
-        /**
-         * Bot ID
-         */
-        bot_id: string;
-        /**
-         * Runtime ID
-         */
-        runtime_id: string;
-    };
-    query?: never;
-    url: '/bots/{bot_id}/acp-runtimes/{runtime_id}';
-};
-
-export type GetBotsByBotIdAcpRuntimesByRuntimeIdErrors = {
-    /**
-     * Bad Request
-     */
-    400: ApperrorProblem;
-    /**
-     * Forbidden
-     */
-    403: ApperrorProblem;
-    /**
-     * Not Found
-     */
-    404: ApperrorProblem;
-    /**
-     * Conflict
-     */
-    409: ApperrorProblem;
-    /**
-     * Internal Server Error
-     */
-    500: ApperrorProblem;
-};
-
-export type GetBotsByBotIdAcpRuntimesByRuntimeIdError = GetBotsByBotIdAcpRuntimesByRuntimeIdErrors[keyof GetBotsByBotIdAcpRuntimesByRuntimeIdErrors];
-
-export type GetBotsByBotIdAcpRuntimesByRuntimeIdResponses = {
-    /**
-     * OK
-     */
-    200: AcpagentRuntimeStatus;
-};
-
-export type GetBotsByBotIdAcpRuntimesByRuntimeIdResponse = GetBotsByBotIdAcpRuntimesByRuntimeIdResponses[keyof GetBotsByBotIdAcpRuntimesByRuntimeIdResponses];
-
-export type PatchBotsByBotIdAcpRuntimesByRuntimeIdModeData = {
-    /**
-     * Mode selection
-     */
-    body: HandlersAcpRuntimeModeRequest;
-    path: {
-        /**
-         * Bot ID
-         */
-        bot_id: string;
-        /**
-         * Runtime ID
-         */
-        runtime_id: string;
-    };
-    query?: never;
-    url: '/bots/{bot_id}/acp-runtimes/{runtime_id}/mode';
-};
-
-export type PatchBotsByBotIdAcpRuntimesByRuntimeIdModeErrors = {
-    /**
-     * Bad Request
-     */
-    400: ApperrorProblem;
-    /**
-     * Forbidden
-     */
-    403: ApperrorProblem;
-    /**
-     * Not Found
-     */
-    404: ApperrorProblem;
-    /**
-     * Conflict
-     */
-    409: ApperrorProblem;
-    /**
-     * Internal Server Error
-     */
-    500: ApperrorProblem;
+    500: ServerProblem;
     /**
      * Bad Gateway
      */
-    502: ApperrorProblem;
+    502: ServerProblem;
 };
 
-export type PatchBotsByBotIdAcpRuntimesByRuntimeIdModeError = PatchBotsByBotIdAcpRuntimesByRuntimeIdModeErrors[keyof PatchBotsByBotIdAcpRuntimesByRuntimeIdModeErrors];
+export type GetBotsByBotIdAcpOptionsError = GetBotsByBotIdAcpOptionsErrors[keyof GetBotsByBotIdAcpOptionsErrors];
 
-export type PatchBotsByBotIdAcpRuntimesByRuntimeIdModeResponses = {
+export type GetBotsByBotIdAcpOptionsResponses = {
     /**
      * OK
      */
     200: AcpagentRuntimeStatus;
 };
 
-export type PatchBotsByBotIdAcpRuntimesByRuntimeIdModeResponse = PatchBotsByBotIdAcpRuntimesByRuntimeIdModeResponses[keyof PatchBotsByBotIdAcpRuntimesByRuntimeIdModeResponses];
-
-export type PatchBotsByBotIdAcpRuntimesByRuntimeIdModelData = {
-    /**
-     * Model selection
-     */
-    body: HandlersAcpRuntimeModelRequest;
-    path: {
-        /**
-         * Bot ID
-         */
-        bot_id: string;
-        /**
-         * Runtime ID
-         */
-        runtime_id: string;
-    };
-    query?: never;
-    url: '/bots/{bot_id}/acp-runtimes/{runtime_id}/model';
-};
-
-export type PatchBotsByBotIdAcpRuntimesByRuntimeIdModelErrors = {
-    /**
-     * Bad Request
-     */
-    400: ApperrorProblem;
-    /**
-     * Forbidden
-     */
-    403: ApperrorProblem;
-    /**
-     * Not Found
-     */
-    404: ApperrorProblem;
-    /**
-     * Conflict
-     */
-    409: ApperrorProblem;
-    /**
-     * Internal Server Error
-     */
-    500: ApperrorProblem;
-    /**
-     * Bad Gateway
-     */
-    502: ApperrorProblem;
-};
-
-export type PatchBotsByBotIdAcpRuntimesByRuntimeIdModelError = PatchBotsByBotIdAcpRuntimesByRuntimeIdModelErrors[keyof PatchBotsByBotIdAcpRuntimesByRuntimeIdModelErrors];
-
-export type PatchBotsByBotIdAcpRuntimesByRuntimeIdModelResponses = {
-    /**
-     * OK
-     */
-    200: AcpagentRuntimeStatus;
-};
-
-export type PatchBotsByBotIdAcpRuntimesByRuntimeIdModelResponse = PatchBotsByBotIdAcpRuntimesByRuntimeIdModelResponses[keyof PatchBotsByBotIdAcpRuntimesByRuntimeIdModelResponses];
-
-export type PatchBotsByBotIdAcpRuntimesByRuntimeIdReasoningData = {
-    /**
-     * Reasoning effort selection
-     */
-    body: HandlersAcpRuntimeReasoningRequest;
-    path: {
-        /**
-         * Bot ID
-         */
-        bot_id: string;
-        /**
-         * Runtime ID
-         */
-        runtime_id: string;
-    };
-    query?: never;
-    url: '/bots/{bot_id}/acp-runtimes/{runtime_id}/reasoning';
-};
-
-export type PatchBotsByBotIdAcpRuntimesByRuntimeIdReasoningErrors = {
-    /**
-     * Bad Request
-     */
-    400: ApperrorProblem;
-    /**
-     * Forbidden
-     */
-    403: ApperrorProblem;
-    /**
-     * Not Found
-     */
-    404: ApperrorProblem;
-    /**
-     * Conflict
-     */
-    409: ApperrorProblem;
-    /**
-     * Internal Server Error
-     */
-    500: ApperrorProblem;
-    /**
-     * Bad Gateway
-     */
-    502: ApperrorProblem;
-};
-
-export type PatchBotsByBotIdAcpRuntimesByRuntimeIdReasoningError = PatchBotsByBotIdAcpRuntimesByRuntimeIdReasoningErrors[keyof PatchBotsByBotIdAcpRuntimesByRuntimeIdReasoningErrors];
-
-export type PatchBotsByBotIdAcpRuntimesByRuntimeIdReasoningResponses = {
-    /**
-     * OK
-     */
-    200: AcpagentRuntimeStatus;
-};
-
-export type PatchBotsByBotIdAcpRuntimesByRuntimeIdReasoningResponse = PatchBotsByBotIdAcpRuntimesByRuntimeIdReasoningResponses[keyof PatchBotsByBotIdAcpRuntimesByRuntimeIdReasoningResponses];
+export type GetBotsByBotIdAcpOptionsResponse = GetBotsByBotIdAcpOptionsResponses[keyof GetBotsByBotIdAcpOptionsResponses];
 
 export type GetBotsByBotIdAgentsData = {
     body?: never;
@@ -5638,7 +5710,7 @@ export type GetBotsByBotIdAgentsErrors = {
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
 };
 
 export type GetBotsByBotIdAgentsError = GetBotsByBotIdAgentsErrors[keyof GetBotsByBotIdAgentsErrors];
@@ -5671,15 +5743,15 @@ export type PostBotsByBotIdAgentsErrors = {
     /**
      * Bad Request
      */
-    400: ApperrorProblem;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Conflict
      */
-    409: ApperrorProblem;
+    409: ServerProblem;
 };
 
 export type PostBotsByBotIdAgentsError = PostBotsByBotIdAgentsErrors[keyof PostBotsByBotIdAgentsErrors];
@@ -5713,15 +5785,15 @@ export type DeleteBotsByBotIdAgentsByIdErrors = {
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Not Found
      */
-    404: ApperrorProblem;
+    404: ServerProblem;
     /**
      * Conflict
      */
-    409: ApperrorProblem;
+    409: ServerProblem;
 };
 
 export type DeleteBotsByBotIdAgentsByIdError = DeleteBotsByBotIdAgentsByIdErrors[keyof DeleteBotsByBotIdAgentsByIdErrors];
@@ -5753,11 +5825,11 @@ export type GetBotsByBotIdAgentsByIdErrors = {
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Not Found
      */
-    404: ApperrorProblem;
+    404: ServerProblem;
 };
 
 export type GetBotsByBotIdAgentsByIdError = GetBotsByBotIdAgentsByIdErrors[keyof GetBotsByBotIdAgentsByIdErrors];
@@ -5794,19 +5866,19 @@ export type PatchBotsByBotIdAgentsByIdErrors = {
     /**
      * Bad Request
      */
-    400: ApperrorProblem;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Not Found
      */
-    404: ApperrorProblem;
+    404: ServerProblem;
     /**
      * Conflict
      */
-    409: ApperrorProblem;
+    409: ServerProblem;
 };
 
 export type PatchBotsByBotIdAgentsByIdError = PatchBotsByBotIdAgentsByIdErrors[keyof PatchBotsByBotIdAgentsByIdErrors];
@@ -5820,7 +5892,7 @@ export type PatchBotsByBotIdAgentsByIdResponses = {
 
 export type PatchBotsByBotIdAgentsByIdResponse = PatchBotsByBotIdAgentsByIdResponses[keyof PatchBotsByBotIdAgentsByIdResponses];
 
-export type PostBotsByBotIdAgentsByIdCodexLoginDeviceAuthorizeData = {
+export type GetBotsByBotIdAgentsByIdAccountData = {
     body?: never;
     path: {
         /**
@@ -5833,114 +5905,38 @@ export type PostBotsByBotIdAgentsByIdCodexLoginDeviceAuthorizeData = {
         id: string;
     };
     query?: never;
-    url: '/bots/{bot_id}/agents/{id}/codex/login/device/authorize';
+    url: '/bots/{bot_id}/agents/{id}/account';
 };
 
-export type PostBotsByBotIdAgentsByIdCodexLoginDeviceAuthorizeErrors = {
-    /**
-     * Bad Request
-     */
-    400: HandlersErrorResponse;
+export type GetBotsByBotIdAgentsByIdAccountErrors = {
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
+    /**
+     * Not Found
+     */
+    404: ServerProblem;
+    /**
+     * Unprocessable Entity
+     */
+    422: ServerProblem;
     /**
      * Service Unavailable
      */
-    503: ApperrorProblem;
+    503: ServerProblem;
 };
 
-export type PostBotsByBotIdAgentsByIdCodexLoginDeviceAuthorizeError = PostBotsByBotIdAgentsByIdCodexLoginDeviceAuthorizeErrors[keyof PostBotsByBotIdAgentsByIdCodexLoginDeviceAuthorizeErrors];
+export type GetBotsByBotIdAgentsByIdAccountError = GetBotsByBotIdAgentsByIdAccountErrors[keyof GetBotsByBotIdAgentsByIdAccountErrors];
 
-export type PostBotsByBotIdAgentsByIdCodexLoginDeviceAuthorizeResponses = {
+export type GetBotsByBotIdAgentsByIdAccountResponses = {
     /**
      * OK
      */
-    200: ExternalagentCodexDeviceLoginAuthorizeResponse;
+    200: ExternalagentAgentAccountResponse;
 };
 
-export type PostBotsByBotIdAgentsByIdCodexLoginDeviceAuthorizeResponse = PostBotsByBotIdAgentsByIdCodexLoginDeviceAuthorizeResponses[keyof PostBotsByBotIdAgentsByIdCodexLoginDeviceAuthorizeResponses];
-
-export type PostBotsByBotIdAgentsByIdCodexLoginDeviceCancelData = {
-    /**
-     * Login reference
-     */
-    body: ExternalagentCodexDeviceLoginPollRequest;
-    path: {
-        /**
-         * Bot ID
-         */
-        bot_id: string;
-        /**
-         * Bot Agent ID
-         */
-        id: string;
-    };
-    query?: never;
-    url: '/bots/{bot_id}/agents/{id}/codex/login/device/cancel';
-};
-
-export type PostBotsByBotIdAgentsByIdCodexLoginDeviceCancelErrors = {
-    /**
-     * Bad Request
-     */
-    400: HandlersErrorResponse;
-    /**
-     * Forbidden
-     */
-    403: HandlersErrorResponse;
-};
-
-export type PostBotsByBotIdAgentsByIdCodexLoginDeviceCancelError = PostBotsByBotIdAgentsByIdCodexLoginDeviceCancelErrors[keyof PostBotsByBotIdAgentsByIdCodexLoginDeviceCancelErrors];
-
-export type PostBotsByBotIdAgentsByIdCodexLoginDeviceCancelResponses = {
-    /**
-     * No Content
-     */
-    204: unknown;
-};
-
-export type PostBotsByBotIdAgentsByIdCodexLoginDevicePollData = {
-    /**
-     * Login reference
-     */
-    body: ExternalagentCodexDeviceLoginPollRequest;
-    path: {
-        /**
-         * Bot ID
-         */
-        bot_id: string;
-        /**
-         * Bot Agent ID
-         */
-        id: string;
-    };
-    query?: never;
-    url: '/bots/{bot_id}/agents/{id}/codex/login/device/poll';
-};
-
-export type PostBotsByBotIdAgentsByIdCodexLoginDevicePollErrors = {
-    /**
-     * Bad Request
-     */
-    400: HandlersErrorResponse;
-    /**
-     * Forbidden
-     */
-    403: HandlersErrorResponse;
-};
-
-export type PostBotsByBotIdAgentsByIdCodexLoginDevicePollError = PostBotsByBotIdAgentsByIdCodexLoginDevicePollErrors[keyof PostBotsByBotIdAgentsByIdCodexLoginDevicePollErrors];
-
-export type PostBotsByBotIdAgentsByIdCodexLoginDevicePollResponses = {
-    /**
-     * OK
-     */
-    200: ExternalagentCodexDeviceLoginPollResponse;
-};
-
-export type PostBotsByBotIdAgentsByIdCodexLoginDevicePollResponse = PostBotsByBotIdAgentsByIdCodexLoginDevicePollResponses[keyof PostBotsByBotIdAgentsByIdCodexLoginDevicePollResponses];
+export type GetBotsByBotIdAgentsByIdAccountResponse = GetBotsByBotIdAgentsByIdAccountResponses[keyof GetBotsByBotIdAgentsByIdAccountResponses];
 
 export type DeleteBotsByBotIdAgentsByIdCredentialData = {
     body?: never;
@@ -5962,7 +5958,7 @@ export type DeleteBotsByBotIdAgentsByIdCredentialErrors = {
     /**
      * Not Found
      */
-    404: ApperrorProblem;
+    404: ServerProblem;
 };
 
 export type DeleteBotsByBotIdAgentsByIdCredentialError = DeleteBotsByBotIdAgentsByIdCredentialErrors[keyof DeleteBotsByBotIdAgentsByIdCredentialErrors];
@@ -5994,7 +5990,7 @@ export type GetBotsByBotIdAgentsByIdCredentialErrors = {
     /**
      * Not Found
      */
-    404: ApperrorProblem;
+    404: ServerProblem;
 };
 
 export type GetBotsByBotIdAgentsByIdCredentialError = GetBotsByBotIdAgentsByIdCredentialErrors[keyof GetBotsByBotIdAgentsByIdCredentialErrors];
@@ -6031,19 +6027,19 @@ export type PutBotsByBotIdAgentsByIdCredentialErrors = {
     /**
      * Bad Request
      */
-    400: ApperrorProblem;
+    400: ServerProblem;
     /**
      * Not Found
      */
-    404: ApperrorProblem;
+    404: ServerProblem;
     /**
      * Unprocessable Entity
      */
-    422: ApperrorProblem;
+    422: ServerProblem;
     /**
      * Service Unavailable
      */
-    503: ApperrorProblem;
+    503: ServerProblem;
 };
 
 export type PutBotsByBotIdAgentsByIdCredentialError = PutBotsByBotIdAgentsByIdCredentialErrors[keyof PutBotsByBotIdAgentsByIdCredentialErrors];
@@ -6080,27 +6076,27 @@ export type PostBotsByBotIdAgentsByIdCredentialClaimErrors = {
     /**
      * Bad Request
      */
-    400: ApperrorProblem;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: ApperrorProblem;
+    403: ServerProblem;
     /**
      * Not Found
      */
-    404: ApperrorProblem;
+    404: ServerProblem;
     /**
      * Conflict
      */
-    409: ApperrorProblem;
+    409: ServerProblem;
     /**
      * Gone
      */
-    410: ApperrorProblem;
+    410: ServerProblem;
     /**
      * Service Unavailable
      */
-    503: ApperrorProblem;
+    503: ServerProblem;
 };
 
 export type PostBotsByBotIdAgentsByIdCredentialClaimError = PostBotsByBotIdAgentsByIdCredentialClaimErrors[keyof PostBotsByBotIdAgentsByIdCredentialClaimErrors];
@@ -6113,6 +6109,187 @@ export type PostBotsByBotIdAgentsByIdCredentialClaimResponses = {
 };
 
 export type PostBotsByBotIdAgentsByIdCredentialClaimResponse = PostBotsByBotIdAgentsByIdCredentialClaimResponses[keyof PostBotsByBotIdAgentsByIdCredentialClaimResponses];
+
+export type PostBotsByBotIdAgentsByIdLoginDeviceAuthorizeData = {
+    body?: never;
+    path: {
+        /**
+         * Bot ID
+         */
+        bot_id: string;
+        /**
+         * Bot Agent ID
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/bots/{bot_id}/agents/{id}/login/device/authorize';
+};
+
+export type PostBotsByBotIdAgentsByIdLoginDeviceAuthorizeErrors = {
+    /**
+     * Bad Request
+     */
+    400: ServerProblem;
+    /**
+     * Forbidden
+     */
+    403: ServerProblem;
+    /**
+     * Not Found
+     */
+    404: ServerProblem;
+    /**
+     * Service Unavailable
+     */
+    503: ServerProblem;
+};
+
+export type PostBotsByBotIdAgentsByIdLoginDeviceAuthorizeError = PostBotsByBotIdAgentsByIdLoginDeviceAuthorizeErrors[keyof PostBotsByBotIdAgentsByIdLoginDeviceAuthorizeErrors];
+
+export type PostBotsByBotIdAgentsByIdLoginDeviceAuthorizeResponses = {
+    /**
+     * OK
+     */
+    200: ExternalagentDeviceLoginAuthorizeResponse;
+};
+
+export type PostBotsByBotIdAgentsByIdLoginDeviceAuthorizeResponse = PostBotsByBotIdAgentsByIdLoginDeviceAuthorizeResponses[keyof PostBotsByBotIdAgentsByIdLoginDeviceAuthorizeResponses];
+
+export type PostBotsByBotIdAgentsByIdLoginDeviceCancelData = {
+    /**
+     * Sign-in reference
+     */
+    body: ExternalagentDeviceLoginPollRequest;
+    path: {
+        /**
+         * Bot ID
+         */
+        bot_id: string;
+        /**
+         * Bot Agent ID
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/bots/{bot_id}/agents/{id}/login/device/cancel';
+};
+
+export type PostBotsByBotIdAgentsByIdLoginDeviceCancelErrors = {
+    /**
+     * Bad Request
+     */
+    400: ServerProblem;
+    /**
+     * Forbidden
+     */
+    403: ServerProblem;
+    /**
+     * Not Found
+     */
+    404: ServerProblem;
+};
+
+export type PostBotsByBotIdAgentsByIdLoginDeviceCancelError = PostBotsByBotIdAgentsByIdLoginDeviceCancelErrors[keyof PostBotsByBotIdAgentsByIdLoginDeviceCancelErrors];
+
+export type PostBotsByBotIdAgentsByIdLoginDeviceCancelResponses = {
+    /**
+     * No Content
+     */
+    204: unknown;
+};
+
+export type PostBotsByBotIdAgentsByIdLoginDeviceCodeData = {
+    /**
+     * Sign-in reference and code
+     */
+    body: ExternalagentDeviceLoginCodeRequest;
+    path: {
+        /**
+         * Bot ID
+         */
+        bot_id: string;
+        /**
+         * Bot Agent ID
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/bots/{bot_id}/agents/{id}/login/device/code';
+};
+
+export type PostBotsByBotIdAgentsByIdLoginDeviceCodeErrors = {
+    /**
+     * Bad Request
+     */
+    400: ServerProblem;
+    /**
+     * Forbidden
+     */
+    403: ServerProblem;
+    /**
+     * Not Found
+     */
+    404: ServerProblem;
+    /**
+     * Service Unavailable
+     */
+    503: ServerProblem;
+};
+
+export type PostBotsByBotIdAgentsByIdLoginDeviceCodeError = PostBotsByBotIdAgentsByIdLoginDeviceCodeErrors[keyof PostBotsByBotIdAgentsByIdLoginDeviceCodeErrors];
+
+export type PostBotsByBotIdAgentsByIdLoginDeviceCodeResponses = {
+    /**
+     * No Content
+     */
+    204: unknown;
+};
+
+export type PostBotsByBotIdAgentsByIdLoginDevicePollData = {
+    /**
+     * Sign-in reference
+     */
+    body: ExternalagentDeviceLoginPollRequest;
+    path: {
+        /**
+         * Bot ID
+         */
+        bot_id: string;
+        /**
+         * Bot Agent ID
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/bots/{bot_id}/agents/{id}/login/device/poll';
+};
+
+export type PostBotsByBotIdAgentsByIdLoginDevicePollErrors = {
+    /**
+     * Bad Request
+     */
+    400: ServerProblem;
+    /**
+     * Forbidden
+     */
+    403: ServerProblem;
+    /**
+     * Not Found
+     */
+    404: ServerProblem;
+};
+
+export type PostBotsByBotIdAgentsByIdLoginDevicePollError = PostBotsByBotIdAgentsByIdLoginDevicePollErrors[keyof PostBotsByBotIdAgentsByIdLoginDevicePollErrors];
+
+export type PostBotsByBotIdAgentsByIdLoginDevicePollResponses = {
+    /**
+     * OK
+     */
+    200: ExternalagentDeviceLoginPollResponse;
+};
+
+export type PostBotsByBotIdAgentsByIdLoginDevicePollResponse = PostBotsByBotIdAgentsByIdLoginDevicePollResponses[keyof PostBotsByBotIdAgentsByIdLoginDevicePollResponses];
 
 export type GetBotsByBotIdAgentsByIdModelsData = {
     body?: never;
@@ -6143,15 +6320,15 @@ export type GetBotsByBotIdAgentsByIdModelsErrors = {
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Not Found
      */
-    404: ApperrorProblem;
+    404: ServerProblem;
     /**
      * Service Unavailable
      */
-    503: ApperrorProblem;
+    503: ServerProblem;
 };
 
 export type GetBotsByBotIdAgentsByIdModelsError = GetBotsByBotIdAgentsByIdModelsErrors[keyof GetBotsByBotIdAgentsByIdModelsErrors];
@@ -6165,6 +6342,52 @@ export type GetBotsByBotIdAgentsByIdModelsResponses = {
 
 export type GetBotsByBotIdAgentsByIdModelsResponse = GetBotsByBotIdAgentsByIdModelsResponses[keyof GetBotsByBotIdAgentsByIdModelsResponses];
 
+export type GetBotsByBotIdAgentsByIdQuotaData = {
+    body?: never;
+    path: {
+        /**
+         * Bot ID
+         */
+        bot_id: string;
+        /**
+         * Bot Agent ID
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/bots/{bot_id}/agents/{id}/quota';
+};
+
+export type GetBotsByBotIdAgentsByIdQuotaErrors = {
+    /**
+     * Forbidden
+     */
+    403: ServerProblem;
+    /**
+     * Not Found
+     */
+    404: ServerProblem;
+    /**
+     * Unprocessable Entity
+     */
+    422: ServerProblem;
+    /**
+     * Service Unavailable
+     */
+    503: ServerProblem;
+};
+
+export type GetBotsByBotIdAgentsByIdQuotaError = GetBotsByBotIdAgentsByIdQuotaErrors[keyof GetBotsByBotIdAgentsByIdQuotaErrors];
+
+export type GetBotsByBotIdAgentsByIdQuotaResponses = {
+    /**
+     * OK
+     */
+    200: ExternalagentAgentQuotaResponse;
+};
+
+export type GetBotsByBotIdAgentsByIdQuotaResponse = GetBotsByBotIdAgentsByIdQuotaResponses[keyof GetBotsByBotIdAgentsByIdQuotaResponses];
+
 export type GetBotsByBotIdAgentsByIdRuntimeControlsData = {
     body?: never;
     path: {
@@ -6177,7 +6400,12 @@ export type GetBotsByBotIdAgentsByIdRuntimeControlsData = {
          */
         id: string;
     };
-    query?: never;
+    query?: {
+        /**
+         * Folder a draft would run in, which decides its project commands
+         */
+        workdir_id?: string;
+    };
     url: '/bots/{bot_id}/agents/{id}/runtime-controls';
 };
 
@@ -6185,15 +6413,15 @@ export type GetBotsByBotIdAgentsByIdRuntimeControlsErrors = {
     /**
      * Forbidden
      */
-    403: ApperrorProblem;
+    403: ServerProblem;
     /**
      * Not Found
      */
-    404: ApperrorProblem;
+    404: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: ApperrorProblem;
+    500: ServerProblem;
 };
 
 export type GetBotsByBotIdAgentsByIdRuntimeControlsError = GetBotsByBotIdAgentsByIdRuntimeControlsErrors[keyof GetBotsByBotIdAgentsByIdRuntimeControlsErrors];
@@ -6228,23 +6456,27 @@ export type GetBotsByBotIdAppsErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: ApperrorProblem;
+    500: ServerProblem;
     /**
      * Service Unavailable
      */
-    503: ApperrorProblem;
+    503: ServerProblem;
+    /**
+     * Gateway Timeout
+     */
+    504: ServerProblem;
 };
 
 export type GetBotsByBotIdAppsError = GetBotsByBotIdAppsErrors[keyof GetBotsByBotIdAppsErrors];
@@ -6277,19 +6509,19 @@ export type PostBotsByBotIdAppsErrors = {
     /**
      * Bad Request
      */
-    400: ApperrorProblem;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Not Found
      */
-    404: ApperrorProblem;
+    404: ServerProblem;
     /**
      * Bad Gateway
      */
-    502: ApperrorProblem;
+    502: ServerProblem;
 };
 
 export type PostBotsByBotIdAppsError = PostBotsByBotIdAppsErrors[keyof PostBotsByBotIdAppsErrors];
@@ -6319,15 +6551,23 @@ export type PostBotsByBotIdAppsCheckUpdatesErrors = {
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: ApperrorProblem;
+    500: ServerProblem;
     /**
      * Bad Gateway
      */
-    502: ApperrorProblem;
+    502: ServerProblem;
+    /**
+     * Service Unavailable
+     */
+    503: ServerProblem;
+    /**
+     * Gateway Timeout
+     */
+    504: ServerProblem;
 };
 
 export type PostBotsByBotIdAppsCheckUpdatesError = PostBotsByBotIdAppsCheckUpdatesErrors[keyof PostBotsByBotIdAppsCheckUpdatesErrors];
@@ -6360,19 +6600,19 @@ export type PostBotsByBotIdAppsUpdateErrors = {
     /**
      * Bad Request
      */
-    400: ApperrorProblem;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Not Found
      */
-    404: ApperrorProblem;
+    404: ServerProblem;
     /**
      * Bad Gateway
      */
-    502: ApperrorProblem;
+    502: ServerProblem;
 };
 
 export type PostBotsByBotIdAppsUpdateError = PostBotsByBotIdAppsUpdateErrors[keyof PostBotsByBotIdAppsUpdateErrors];
@@ -6411,11 +6651,11 @@ export type DeleteBotsByBotIdAppsByInstallationIdErrors = {
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Not Found
      */
-    404: ApperrorProblem;
+    404: ServerProblem;
 };
 
 export type DeleteBotsByBotIdAppsByInstallationIdError = DeleteBotsByBotIdAppsByInstallationIdErrors[keyof DeleteBotsByBotIdAppsByInstallationIdErrors];
@@ -6449,15 +6689,23 @@ export type GetBotsByBotIdAppsByInstallationIdErrors = {
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Not Found
      */
-    404: ApperrorProblem;
+    404: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: ApperrorProblem;
+    500: ServerProblem;
+    /**
+     * Service Unavailable
+     */
+    503: ServerProblem;
+    /**
+     * Gateway Timeout
+     */
+    504: ServerProblem;
 };
 
 export type GetBotsByBotIdAppsByInstallationIdError = GetBotsByBotIdAppsByInstallationIdErrors[keyof GetBotsByBotIdAppsByInstallationIdErrors];
@@ -6498,23 +6746,27 @@ export type PostBotsByBotIdAppsByInstallationIdConnectorsByConnectorTypeApiKeyEr
     /**
      * Bad Request
      */
-    400: ApperrorProblem;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Not Found
      */
-    404: ApperrorProblem;
+    404: ServerProblem;
     /**
      * Bad Gateway
      */
-    502: ApperrorProblem;
+    502: ServerProblem;
     /**
      * Service Unavailable
      */
-    503: ApperrorProblem;
+    503: ServerProblem;
+    /**
+     * Gateway Timeout
+     */
+    504: ServerProblem;
 };
 
 export type PostBotsByBotIdAppsByInstallationIdConnectorsByConnectorTypeApiKeyError = PostBotsByBotIdAppsByInstallationIdConnectorsByConnectorTypeApiKeyErrors[keyof PostBotsByBotIdAppsByInstallationIdConnectorsByConnectorTypeApiKeyErrors];
@@ -6555,23 +6807,27 @@ export type PostBotsByBotIdAppsByInstallationIdConnectorsByConnectorTypeOauthErr
     /**
      * Bad Request
      */
-    400: ApperrorProblem;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Not Found
      */
-    404: ApperrorProblem;
+    404: ServerProblem;
     /**
      * Bad Gateway
      */
-    502: ApperrorProblem;
+    502: ServerProblem;
     /**
      * Service Unavailable
      */
-    503: ApperrorProblem;
+    503: ServerProblem;
+    /**
+     * Gateway Timeout
+     */
+    504: ServerProblem;
 };
 
 export type PostBotsByBotIdAppsByInstallationIdConnectorsByConnectorTypeOauthError = PostBotsByBotIdAppsByInstallationIdConnectorsByConnectorTypeOauthErrors[keyof PostBotsByBotIdAppsByInstallationIdConnectorsByConnectorTypeOauthErrors];
@@ -6605,15 +6861,23 @@ export type GetBotsByBotIdAppsByInstallationIdRemovalPreviewErrors = {
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Not Found
      */
-    404: ApperrorProblem;
+    404: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: ApperrorProblem;
+    500: ServerProblem;
+    /**
+     * Service Unavailable
+     */
+    503: ServerProblem;
+    /**
+     * Gateway Timeout
+     */
+    504: ServerProblem;
 };
 
 export type GetBotsByBotIdAppsByInstallationIdRemovalPreviewError = GetBotsByBotIdAppsByInstallationIdRemovalPreviewErrors[keyof GetBotsByBotIdAppsByInstallationIdRemovalPreviewErrors];
@@ -6647,11 +6911,11 @@ export type PostBotsByBotIdAppsByInstallationIdResumeErrors = {
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Not Found
      */
-    404: ApperrorProblem;
+    404: ServerProblem;
 };
 
 export type PostBotsByBotIdAppsByInstallationIdResumeError = PostBotsByBotIdAppsByInstallationIdResumeErrors[keyof PostBotsByBotIdAppsByInstallationIdResumeErrors];
@@ -6684,15 +6948,15 @@ export type PostBotsByBotIdBackupExportErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type PostBotsByBotIdBackupExportError = PostBotsByBotIdBackupExportErrors[keyof PostBotsByBotIdBackupExportErrors];
@@ -6720,11 +6984,11 @@ export type GetBotsByBotIdBackupSummaryErrors = {
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type GetBotsByBotIdBackupSummaryError = GetBotsByBotIdBackupSummaryErrors[keyof GetBotsByBotIdBackupSummaryErrors];
@@ -6754,15 +7018,15 @@ export type GetBotsByBotIdChannelManagersErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type GetBotsByBotIdChannelManagersError = GetBotsByBotIdChannelManagersErrors[keyof GetBotsByBotIdChannelManagersErrors];
@@ -6795,15 +7059,15 @@ export type PostBotsByBotIdChannelManagersErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type PostBotsByBotIdChannelManagersError = PostBotsByBotIdChannelManagersErrors[keyof PostBotsByBotIdChannelManagersErrors];
@@ -6835,52 +7099,20 @@ export type DeleteBotsByBotIdChannelManagersByChannelIdentityIdErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type DeleteBotsByBotIdChannelManagersByChannelIdentityIdError = DeleteBotsByBotIdChannelManagersByChannelIdentityIdErrors[keyof DeleteBotsByBotIdChannelManagersByChannelIdentityIdErrors];
 
 export type DeleteBotsByBotIdChannelManagersByChannelIdentityIdResponses = {
-    /**
-     * No Content
-     */
-    204: unknown;
-};
-
-export type DeleteBotsByBotIdCompactionLogsData = {
-    body?: never;
-    path: {
-        /**
-         * Bot ID
-         */
-        bot_id: string;
-    };
-    query?: never;
-    url: '/bots/{bot_id}/compaction/logs';
-};
-
-export type DeleteBotsByBotIdCompactionLogsErrors = {
-    /**
-     * Bad Request
-     */
-    400: HandlersErrorResponse;
-    /**
-     * Internal Server Error
-     */
-    500: HandlersErrorResponse;
-};
-
-export type DeleteBotsByBotIdCompactionLogsError = DeleteBotsByBotIdCompactionLogsErrors[keyof DeleteBotsByBotIdCompactionLogsErrors];
-
-export type DeleteBotsByBotIdCompactionLogsResponses = {
     /**
      * No Content
      */
@@ -6912,11 +7144,11 @@ export type GetBotsByBotIdCompactionLogsErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type GetBotsByBotIdCompactionLogsError = GetBotsByBotIdCompactionLogsErrors[keyof GetBotsByBotIdCompactionLogsErrors];
@@ -6946,23 +7178,23 @@ export type GetBotsByBotIdConnectorsErrors = {
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Not Found
      */
-    404: ApperrorProblem;
+    404: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: ApperrorProblem;
+    500: ServerProblem;
     /**
      * Bad Gateway
      */
-    502: ApperrorProblem;
+    502: ServerProblem;
     /**
      * Service Unavailable
      */
-    503: ApperrorProblem;
+    503: ServerProblem;
 };
 
 export type GetBotsByBotIdConnectorsError = GetBotsByBotIdConnectorsErrors[keyof GetBotsByBotIdConnectorsErrors];
@@ -6996,31 +7228,31 @@ export type DeleteBotsByBotIdConnectorsByConnectionIdErrors = {
     /**
      * Bad Request
      */
-    400: ApperrorProblem;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Not Found
      */
-    404: ApperrorProblem;
+    404: ServerProblem;
     /**
      * Conflict
      */
-    409: ApperrorProblem;
+    409: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: ApperrorProblem;
+    500: ServerProblem;
     /**
      * Bad Gateway
      */
-    502: ApperrorProblem;
+    502: ServerProblem;
     /**
      * Service Unavailable
      */
-    503: ApperrorProblem;
+    503: ServerProblem;
 };
 
 export type DeleteBotsByBotIdConnectorsByConnectionIdError = DeleteBotsByBotIdConnectorsByConnectionIdErrors[keyof DeleteBotsByBotIdConnectorsByConnectionIdErrors];
@@ -7052,27 +7284,27 @@ export type GetBotsByBotIdConnectorsByConnectionIdErrors = {
     /**
      * Bad Request
      */
-    400: ApperrorProblem;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Not Found
      */
-    404: ApperrorProblem;
+    404: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: ApperrorProblem;
+    500: ServerProblem;
     /**
      * Bad Gateway
      */
-    502: ApperrorProblem;
+    502: ServerProblem;
     /**
      * Service Unavailable
      */
-    503: ApperrorProblem;
+    503: ServerProblem;
 };
 
 export type GetBotsByBotIdConnectorsByConnectionIdError = GetBotsByBotIdConnectorsByConnectionIdErrors[keyof GetBotsByBotIdConnectorsByConnectionIdErrors];
@@ -7109,27 +7341,27 @@ export type PatchBotsByBotIdConnectorsByConnectionIdErrors = {
     /**
      * Bad Request
      */
-    400: ApperrorProblem;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Not Found
      */
-    404: ApperrorProblem;
+    404: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: ApperrorProblem;
+    500: ServerProblem;
     /**
      * Bad Gateway
      */
-    502: ApperrorProblem;
+    502: ServerProblem;
     /**
      * Service Unavailable
      */
-    503: ApperrorProblem;
+    503: ServerProblem;
 };
 
 export type PatchBotsByBotIdConnectorsByConnectionIdError = PatchBotsByBotIdConnectorsByConnectionIdErrors[keyof PatchBotsByBotIdConnectorsByConnectionIdErrors];
@@ -7161,31 +7393,31 @@ export type PostBotsByBotIdConnectorsByConnectionIdReauthErrors = {
     /**
      * Bad Request
      */
-    400: ApperrorProblem;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Not Found
      */
-    404: ApperrorProblem;
+    404: ServerProblem;
     /**
      * Conflict
      */
-    409: ApperrorProblem;
+    409: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: ApperrorProblem;
+    500: ServerProblem;
     /**
      * Bad Gateway
      */
-    502: ApperrorProblem;
+    502: ServerProblem;
     /**
      * Service Unavailable
      */
-    503: ApperrorProblem;
+    503: ServerProblem;
 };
 
 export type PostBotsByBotIdConnectorsByConnectionIdReauthError = PostBotsByBotIdConnectorsByConnectionIdReauthErrors[keyof PostBotsByBotIdConnectorsByConnectionIdReauthErrors];
@@ -7220,20 +7452,20 @@ export type DeleteBotsByBotIdContainerErrors = {
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type DeleteBotsByBotIdContainerError = DeleteBotsByBotIdContainerErrors[keyof DeleteBotsByBotIdContainerErrors];
 
 export type DeleteBotsByBotIdContainerResponses = {
     /**
-     * No Content
+     * Accepted
      */
-    204: unknown;
+    202: unknown;
 };
 
 export type GetBotsByBotIdContainerData = {
@@ -7252,11 +7484,11 @@ export type GetBotsByBotIdContainerErrors = {
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type GetBotsByBotIdContainerError = GetBotsByBotIdContainerErrors[keyof GetBotsByBotIdContainerErrors];
@@ -7289,11 +7521,11 @@ export type PostBotsByBotIdContainerErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type PostBotsByBotIdContainerError = PostBotsByBotIdContainerErrors[keyof PostBotsByBotIdContainerErrors];
@@ -7326,19 +7558,19 @@ export type PostBotsByBotIdContainerBrowserSessionsErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Unauthorized
      */
-    401: HandlersErrorResponse;
+    401: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type PostBotsByBotIdContainerBrowserSessionsError = PostBotsByBotIdContainerBrowserSessionsErrors[keyof PostBotsByBotIdContainerBrowserSessionsErrors];
@@ -7372,11 +7604,11 @@ export type DeleteBotsByBotIdContainerBrowserSessionsBySessionIdErrors = {
     /**
      * Unauthorized
      */
-    401: HandlersErrorResponse;
+    401: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
 };
 
 export type DeleteBotsByBotIdContainerBrowserSessionsBySessionIdError = DeleteBotsByBotIdContainerBrowserSessionsBySessionIdErrors[keyof DeleteBotsByBotIdContainerBrowserSessionsBySessionIdErrors];
@@ -7408,15 +7640,15 @@ export type PostBotsByBotIdContainerBrowserSessionsBySessionIdKeepaliveErrors = 
     /**
      * Unauthorized
      */
-    401: HandlersErrorResponse;
+    401: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
 };
 
 export type PostBotsByBotIdContainerBrowserSessionsBySessionIdKeepaliveError = PostBotsByBotIdContainerBrowserSessionsBySessionIdKeepaliveErrors[keyof PostBotsByBotIdContainerBrowserSessionsBySessionIdKeepaliveErrors];
@@ -7446,11 +7678,11 @@ export type PostBotsByBotIdContainerDataRestoreErrors = {
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type PostBotsByBotIdContainerDataRestoreError = PostBotsByBotIdContainerDataRestoreErrors[keyof PostBotsByBotIdContainerDataRestoreErrors];
@@ -7482,7 +7714,7 @@ export type GetBotsByBotIdContainerDisplayErrors = {
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
 };
 
 export type GetBotsByBotIdContainerDisplayError = GetBotsByBotIdContainerDisplayErrors[keyof GetBotsByBotIdContainerDisplayErrors];
@@ -7512,7 +7744,7 @@ export type PostBotsByBotIdContainerDisplayPrepareErrors = {
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
 };
 
 export type PostBotsByBotIdContainerDisplayPrepareError = PostBotsByBotIdContainerDisplayPrepareErrors[keyof PostBotsByBotIdContainerDisplayPrepareErrors];
@@ -7525,6 +7757,56 @@ export type PostBotsByBotIdContainerDisplayPrepareResponses = {
 };
 
 export type PostBotsByBotIdContainerDisplayPrepareResponse = PostBotsByBotIdContainerDisplayPrepareResponses[keyof PostBotsByBotIdContainerDisplayPrepareResponses];
+
+export type PostBotsByBotIdContainerDisplayRuntimeSessionData = {
+    body?: never;
+    path: {
+        /**
+         * Bot ID
+         */
+        bot_id: string;
+    };
+    query?: never;
+    url: '/bots/{bot_id}/container/display/runtime-session';
+};
+
+export type PostBotsByBotIdContainerDisplayRuntimeSessionErrors = {
+    /**
+     * Bad Request
+     */
+    400: ServerProblem;
+    /**
+     * Forbidden
+     */
+    403: ServerProblem;
+    /**
+     * Not Found
+     */
+    404: ServerProblem;
+    /**
+     * Conflict
+     */
+    409: ServerProblem;
+    /**
+     * Internal Server Error
+     */
+    500: ServerProblem;
+    /**
+     * Service Unavailable
+     */
+    503: ServerProblem;
+};
+
+export type PostBotsByBotIdContainerDisplayRuntimeSessionError = PostBotsByBotIdContainerDisplayRuntimeSessionErrors[keyof PostBotsByBotIdContainerDisplayRuntimeSessionErrors];
+
+export type PostBotsByBotIdContainerDisplayRuntimeSessionResponses = {
+    /**
+     * OK
+     */
+    200: HandlersRuntimeDisplaySessionResponse;
+};
+
+export type PostBotsByBotIdContainerDisplayRuntimeSessionResponse = PostBotsByBotIdContainerDisplayRuntimeSessionResponses[keyof PostBotsByBotIdContainerDisplayRuntimeSessionResponses];
 
 export type GetBotsByBotIdContainerDisplaySessionsData = {
     body?: never;
@@ -7542,7 +7824,7 @@ export type GetBotsByBotIdContainerDisplaySessionsErrors = {
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
 };
 
 export type GetBotsByBotIdContainerDisplaySessionsError = GetBotsByBotIdContainerDisplaySessionsErrors[keyof GetBotsByBotIdContainerDisplaySessionsErrors];
@@ -7576,7 +7858,7 @@ export type DeleteBotsByBotIdContainerDisplaySessionsBySessionIdErrors = {
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
 };
 
 export type DeleteBotsByBotIdContainerDisplaySessionsBySessionIdError = DeleteBotsByBotIdContainerDisplaySessionsBySessionIdErrors[keyof DeleteBotsByBotIdContainerDisplaySessionsBySessionIdErrors];
@@ -7607,11 +7889,11 @@ export type PostBotsByBotIdContainerDisplayWebrtcOfferErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Service Unavailable
      */
-    503: HandlersErrorResponse;
+    503: ServerProblem;
 };
 
 export type PostBotsByBotIdContainerDisplayWebrtcOfferError = PostBotsByBotIdContainerDisplayWebrtcOfferErrors[keyof PostBotsByBotIdContainerDisplayWebrtcOfferErrors];
@@ -7624,6 +7906,159 @@ export type PostBotsByBotIdContainerDisplayWebrtcOfferResponses = {
 };
 
 export type PostBotsByBotIdContainerDisplayWebrtcOfferResponse = PostBotsByBotIdContainerDisplayWebrtcOfferResponses[keyof PostBotsByBotIdContainerDisplayWebrtcOfferResponses];
+
+export type DeleteBotsByBotIdContainerEgressProxyData = {
+    body?: never;
+    path: {
+        /**
+         * Bot ID
+         */
+        bot_id: string;
+    };
+    query?: never;
+    url: '/bots/{bot_id}/container/egress-proxy';
+};
+
+export type DeleteBotsByBotIdContainerEgressProxyErrors = {
+    /**
+     * Forbidden
+     */
+    403: ServerProblem;
+    /**
+     * Not Found
+     */
+    404: ServerProblem;
+    /**
+     * Conflict
+     */
+    409: ServerProblem;
+    /**
+     * Internal Server Error
+     */
+    500: ServerProblem;
+    /**
+     * Not Implemented
+     */
+    501: ServerProblem;
+    /**
+     * Service Unavailable
+     */
+    503: ServerProblem;
+};
+
+export type DeleteBotsByBotIdContainerEgressProxyError = DeleteBotsByBotIdContainerEgressProxyErrors[keyof DeleteBotsByBotIdContainerEgressProxyErrors];
+
+export type DeleteBotsByBotIdContainerEgressProxyResponses = {
+    /**
+     * OK
+     */
+    200: ContainerEgressProxy;
+};
+
+export type DeleteBotsByBotIdContainerEgressProxyResponse = DeleteBotsByBotIdContainerEgressProxyResponses[keyof DeleteBotsByBotIdContainerEgressProxyResponses];
+
+export type GetBotsByBotIdContainerEgressProxyData = {
+    body?: never;
+    path: {
+        /**
+         * Bot ID
+         */
+        bot_id: string;
+    };
+    query?: never;
+    url: '/bots/{bot_id}/container/egress-proxy';
+};
+
+export type GetBotsByBotIdContainerEgressProxyErrors = {
+    /**
+     * Not Found
+     */
+    404: ServerProblem;
+    /**
+     * Conflict
+     */
+    409: ServerProblem;
+    /**
+     * Internal Server Error
+     */
+    500: ServerProblem;
+    /**
+     * Not Implemented
+     */
+    501: ServerProblem;
+    /**
+     * Service Unavailable
+     */
+    503: ServerProblem;
+};
+
+export type GetBotsByBotIdContainerEgressProxyError = GetBotsByBotIdContainerEgressProxyErrors[keyof GetBotsByBotIdContainerEgressProxyErrors];
+
+export type GetBotsByBotIdContainerEgressProxyResponses = {
+    /**
+     * OK
+     */
+    200: ContainerEgressProxy;
+};
+
+export type GetBotsByBotIdContainerEgressProxyResponse = GetBotsByBotIdContainerEgressProxyResponses[keyof GetBotsByBotIdContainerEgressProxyResponses];
+
+export type PutBotsByBotIdContainerEgressProxyData = {
+    /**
+     * SOCKS5 proxy
+     */
+    body: ContainerEgressProxySettings;
+    path: {
+        /**
+         * Bot ID
+         */
+        bot_id: string;
+    };
+    query?: never;
+    url: '/bots/{bot_id}/container/egress-proxy';
+};
+
+export type PutBotsByBotIdContainerEgressProxyErrors = {
+    /**
+     * Bad Request
+     */
+    400: ServerProblem;
+    /**
+     * Forbidden
+     */
+    403: ServerProblem;
+    /**
+     * Not Found
+     */
+    404: ServerProblem;
+    /**
+     * Conflict
+     */
+    409: ServerProblem;
+    /**
+     * Internal Server Error
+     */
+    500: ServerProblem;
+    /**
+     * Not Implemented
+     */
+    501: ServerProblem;
+    /**
+     * Service Unavailable
+     */
+    503: ServerProblem;
+};
+
+export type PutBotsByBotIdContainerEgressProxyError = PutBotsByBotIdContainerEgressProxyErrors[keyof PutBotsByBotIdContainerEgressProxyErrors];
+
+export type PutBotsByBotIdContainerEgressProxyResponses = {
+    /**
+     * OK
+     */
+    200: ContainerEgressProxy;
+};
+
+export type PutBotsByBotIdContainerEgressProxyResponse = PutBotsByBotIdContainerEgressProxyResponses[keyof PutBotsByBotIdContainerEgressProxyResponses];
 
 export type GetBotsByBotIdContainerFsData = {
     body?: never;
@@ -7646,23 +8081,23 @@ export type GetBotsByBotIdContainerFsErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
     /**
      * Service Unavailable
      */
-    503: ApperrorProblem;
+    503: ServerProblem;
 };
 
 export type GetBotsByBotIdContainerFsError = GetBotsByBotIdContainerFsErrors[keyof GetBotsByBotIdContainerFsErrors];
@@ -7695,23 +8130,23 @@ export type PostBotsByBotIdContainerFsArchiveErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
     /**
      * Service Unavailable
      */
-    503: ApperrorProblem;
+    503: ServerProblem;
 };
 
 export type PostBotsByBotIdContainerFsArchiveError = PostBotsByBotIdContainerFsArchiveErrors[keyof PostBotsByBotIdContainerFsArchiveErrors];
@@ -7742,23 +8177,23 @@ export type PostBotsByBotIdContainerFsDeleteErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
     /**
      * Service Unavailable
      */
-    503: ApperrorProblem;
+    503: ServerProblem;
 };
 
 export type PostBotsByBotIdContainerFsDeleteError = PostBotsByBotIdContainerFsDeleteErrors[keyof PostBotsByBotIdContainerFsDeleteErrors];
@@ -7793,19 +8228,19 @@ export type GetBotsByBotIdContainerFsDownloadErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
     /**
      * Service Unavailable
      */
-    503: ApperrorProblem;
+    503: ServerProblem;
 };
 
 export type GetBotsByBotIdContainerFsDownloadError = GetBotsByBotIdContainerFsDownloadErrors[keyof GetBotsByBotIdContainerFsDownloadErrors];
@@ -7836,27 +8271,27 @@ export type PostBotsByBotIdContainerFsExtractErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
     /**
      * Conflict
      */
-    409: HandlersErrorResponse;
+    409: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
     /**
      * Service Unavailable
      */
-    503: ApperrorProblem;
+    503: ServerProblem;
 };
 
 export type PostBotsByBotIdContainerFsExtractError = PostBotsByBotIdContainerFsExtractErrors[keyof PostBotsByBotIdContainerFsExtractErrors];
@@ -7891,19 +8326,19 @@ export type GetBotsByBotIdContainerFsListErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
     /**
      * Service Unavailable
      */
-    503: ApperrorProblem;
+    503: ServerProblem;
 };
 
 export type GetBotsByBotIdContainerFsListError = GetBotsByBotIdContainerFsListErrors[keyof GetBotsByBotIdContainerFsListErrors];
@@ -7936,19 +8371,23 @@ export type PostBotsByBotIdContainerFsMkdirErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
+    /**
+     * Not Found
+     */
+    404: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
     /**
      * Service Unavailable
      */
-    503: ApperrorProblem;
+    503: ServerProblem;
 };
 
 export type PostBotsByBotIdContainerFsMkdirError = PostBotsByBotIdContainerFsMkdirErrors[keyof PostBotsByBotIdContainerFsMkdirErrors];
@@ -7983,19 +8422,19 @@ export type GetBotsByBotIdContainerFsReadErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
     /**
      * Service Unavailable
      */
-    503: ApperrorProblem;
+    503: ServerProblem;
 };
 
 export type GetBotsByBotIdContainerFsReadError = GetBotsByBotIdContainerFsReadErrors[keyof GetBotsByBotIdContainerFsReadErrors];
@@ -8028,23 +8467,23 @@ export type PostBotsByBotIdContainerFsRenameErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
     /**
      * Service Unavailable
      */
-    503: ApperrorProblem;
+    503: ServerProblem;
 };
 
 export type PostBotsByBotIdContainerFsRenameError = PostBotsByBotIdContainerFsRenameErrors[keyof PostBotsByBotIdContainerFsRenameErrors];
@@ -8083,19 +8522,19 @@ export type PostBotsByBotIdContainerFsUploadErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
     /**
      * Service Unavailable
      */
-    503: ApperrorProblem;
+    503: ServerProblem;
 };
 
 export type PostBotsByBotIdContainerFsUploadError = PostBotsByBotIdContainerFsUploadErrors[keyof PostBotsByBotIdContainerFsUploadErrors];
@@ -8128,19 +8567,23 @@ export type PostBotsByBotIdContainerFsWriteErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
+    /**
+     * Conflict
+     */
+    409: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
     /**
      * Service Unavailable
      */
-    503: ApperrorProblem;
+    503: ServerProblem;
 };
 
 export type PostBotsByBotIdContainerFsWriteError = PostBotsByBotIdContainerFsWriteErrors[keyof PostBotsByBotIdContainerFsWriteErrors];
@@ -8170,7 +8613,7 @@ export type GetBotsByBotIdContainerMetricsErrors = {
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type GetBotsByBotIdContainerMetricsError = GetBotsByBotIdContainerMetricsErrors[keyof GetBotsByBotIdContainerMetricsErrors];
@@ -8203,11 +8646,31 @@ export type PutBotsByBotIdContainerMetricsErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
+    /**
+     * Forbidden
+     */
+    403: ServerProblem;
+    /**
+     * Not Found
+     */
+    404: ServerProblem;
+    /**
+     * Conflict
+     */
+    409: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
+    /**
+     * Not Implemented
+     */
+    501: ServerProblem;
+    /**
+     * Service Unavailable
+     */
+    503: ServerProblem;
 };
 
 export type PutBotsByBotIdContainerMetricsError = PutBotsByBotIdContainerMetricsErrors[keyof PutBotsByBotIdContainerMetricsErrors];
@@ -8220,6 +8683,232 @@ export type PutBotsByBotIdContainerMetricsResponses = {
 };
 
 export type PutBotsByBotIdContainerMetricsResponse = PutBotsByBotIdContainerMetricsResponses[keyof PutBotsByBotIdContainerMetricsResponses];
+
+export type GetBotsByBotIdContainerRebuildData = {
+    body?: never;
+    path: {
+        /**
+         * Bot ID
+         */
+        bot_id: string;
+    };
+    query?: never;
+    url: '/bots/{bot_id}/container/rebuild';
+};
+
+export type GetBotsByBotIdContainerRebuildErrors = {
+    /**
+     * Not Found
+     */
+    404: ServerProblem;
+    /**
+     * Internal Server Error
+     */
+    500: ServerProblem;
+    /**
+     * Not Implemented
+     */
+    501: ServerProblem;
+    /**
+     * Service Unavailable
+     */
+    503: ServerProblem;
+};
+
+export type GetBotsByBotIdContainerRebuildError = GetBotsByBotIdContainerRebuildErrors[keyof GetBotsByBotIdContainerRebuildErrors];
+
+export type GetBotsByBotIdContainerRebuildResponses = {
+    /**
+     * OK
+     */
+    200: ContainerWorkspaceRebuild;
+};
+
+export type GetBotsByBotIdContainerRebuildResponse = GetBotsByBotIdContainerRebuildResponses[keyof GetBotsByBotIdContainerRebuildResponses];
+
+export type PostBotsByBotIdContainerRebuildData = {
+    /**
+     * Rebuild target
+     */
+    body: ContainerWorkspaceRebuildStart;
+    path: {
+        /**
+         * Bot ID
+         */
+        bot_id: string;
+    };
+    query?: never;
+    url: '/bots/{bot_id}/container/rebuild';
+};
+
+export type PostBotsByBotIdContainerRebuildErrors = {
+    /**
+     * Bad Request
+     */
+    400: ServerProblem;
+    /**
+     * Forbidden
+     */
+    403: ServerProblem;
+    /**
+     * Not Found
+     */
+    404: ServerProblem;
+    /**
+     * Conflict
+     */
+    409: ServerProblem;
+    /**
+     * Internal Server Error
+     */
+    500: ServerProblem;
+    /**
+     * Not Implemented
+     */
+    501: ServerProblem;
+    /**
+     * Service Unavailable
+     */
+    503: ServerProblem;
+};
+
+export type PostBotsByBotIdContainerRebuildError = PostBotsByBotIdContainerRebuildErrors[keyof PostBotsByBotIdContainerRebuildErrors];
+
+export type PostBotsByBotIdContainerRebuildResponses = {
+    /**
+     * OK
+     */
+    200: ContainerWorkspaceRebuild;
+};
+
+export type PostBotsByBotIdContainerRebuildResponse = PostBotsByBotIdContainerRebuildResponses[keyof PostBotsByBotIdContainerRebuildResponses];
+
+export type PostBotsByBotIdContainerRebuildActionsData = {
+    /**
+     * Rebuild action
+     */
+    body: HandlersWorkspaceRebuildActionRequest;
+    path: {
+        /**
+         * Bot ID
+         */
+        bot_id: string;
+    };
+    query?: never;
+    url: '/bots/{bot_id}/container/rebuild/actions';
+};
+
+export type PostBotsByBotIdContainerRebuildActionsErrors = {
+    /**
+     * Bad Request
+     */
+    400: ServerProblem;
+    /**
+     * Forbidden
+     */
+    403: ServerProblem;
+    /**
+     * Not Found
+     */
+    404: ServerProblem;
+    /**
+     * Conflict
+     */
+    409: ServerProblem;
+    /**
+     * Internal Server Error
+     */
+    500: ServerProblem;
+    /**
+     * Not Implemented
+     */
+    501: ServerProblem;
+    /**
+     * Service Unavailable
+     */
+    503: ServerProblem;
+};
+
+export type PostBotsByBotIdContainerRebuildActionsError = PostBotsByBotIdContainerRebuildActionsErrors[keyof PostBotsByBotIdContainerRebuildActionsErrors];
+
+export type PostBotsByBotIdContainerRebuildActionsResponses = {
+    /**
+     * OK
+     */
+    200: ContainerWorkspaceRebuild;
+};
+
+export type PostBotsByBotIdContainerRebuildActionsResponse = PostBotsByBotIdContainerRebuildActionsResponses[keyof PostBotsByBotIdContainerRebuildActionsResponses];
+
+export type GetBotsByBotIdContainerRebuildOptionsData = {
+    body?: never;
+    path: {
+        /**
+         * Bot ID
+         */
+        bot_id: string;
+    };
+    query?: never;
+    url: '/bots/{bot_id}/container/rebuild/options';
+};
+
+export type GetBotsByBotIdContainerRebuildOptionsErrors = {
+    /**
+     * Not Found
+     */
+    404: ServerProblem;
+    /**
+     * Internal Server Error
+     */
+    500: ServerProblem;
+    /**
+     * Not Implemented
+     */
+    501: ServerProblem;
+    /**
+     * Service Unavailable
+     */
+    503: ServerProblem;
+};
+
+export type GetBotsByBotIdContainerRebuildOptionsError = GetBotsByBotIdContainerRebuildOptionsErrors[keyof GetBotsByBotIdContainerRebuildOptionsErrors];
+
+export type GetBotsByBotIdContainerRebuildOptionsResponses = {
+    /**
+     * OK
+     */
+    200: ContainerWorkspaceRebuildOptions;
+};
+
+export type GetBotsByBotIdContainerRebuildOptionsResponse = GetBotsByBotIdContainerRebuildOptionsResponses[keyof GetBotsByBotIdContainerRebuildOptionsResponses];
+
+export type PostBotsByBotIdContainerRemovalCancelData = {
+    body?: never;
+    path: {
+        /**
+         * Bot ID
+         */
+        bot_id: string;
+    };
+    query?: never;
+    url: '/bots/{bot_id}/container/removal/cancel';
+};
+
+export type PostBotsByBotIdContainerRemovalCancelErrors = {
+    /**
+     * Internal Server Error
+     */
+    500: ServerProblem;
+};
+
+export type PostBotsByBotIdContainerRemovalCancelError = PostBotsByBotIdContainerRemovalCancelErrors[keyof PostBotsByBotIdContainerRemovalCancelErrors];
+
+export type PostBotsByBotIdContainerRemovalCancelResponses = {
+    /**
+     * No Content
+     */
+    204: unknown;
+};
 
 export type DeleteBotsByBotIdContainerSkillsData = {
     /**
@@ -8240,23 +8929,23 @@ export type DeleteBotsByBotIdContainerSkillsErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
     /**
      * Conflict
      */
-    409: ApperrorProblem;
+    409: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
     /**
      * Service Unavailable
      */
-    503: ApperrorProblem;
+    503: ServerProblem;
 };
 
 export type DeleteBotsByBotIdContainerSkillsError = DeleteBotsByBotIdContainerSkillsErrors[keyof DeleteBotsByBotIdContainerSkillsErrors];
@@ -8291,19 +8980,19 @@ export type GetBotsByBotIdContainerSkillsErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type GetBotsByBotIdContainerSkillsError = GetBotsByBotIdContainerSkillsErrors[keyof GetBotsByBotIdContainerSkillsErrors];
@@ -8336,23 +9025,23 @@ export type PostBotsByBotIdContainerSkillsErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
     /**
      * Conflict
      */
-    409: ApperrorProblem;
+    409: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: ApperrorProblem;
+    500: ServerProblem;
     /**
      * Service Unavailable
      */
-    503: ApperrorProblem;
+    503: ServerProblem;
 };
 
 export type PostBotsByBotIdContainerSkillsError = PostBotsByBotIdContainerSkillsErrors[keyof PostBotsByBotIdContainerSkillsErrors];
@@ -8385,23 +9074,23 @@ export type PostBotsByBotIdContainerSkillsActionsErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
     /**
      * Conflict
      */
-    409: ApperrorProblem;
+    409: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
     /**
      * Service Unavailable
      */
-    503: ApperrorProblem;
+    503: ServerProblem;
 };
 
 export type PostBotsByBotIdContainerSkillsActionsError = PostBotsByBotIdContainerSkillsActionsErrors[keyof PostBotsByBotIdContainerSkillsActionsErrors];
@@ -8436,7 +9125,7 @@ export type GetBotsByBotIdContainerSnapshotsErrors = {
     /**
      * Snapshots currently not supported on this backend
      */
-    501: HandlersErrorResponse;
+    501: ServerProblem;
 };
 
 export type GetBotsByBotIdContainerSnapshotsError = GetBotsByBotIdContainerSnapshotsErrors[keyof GetBotsByBotIdContainerSnapshotsErrors];
@@ -8469,15 +9158,15 @@ export type PostBotsByBotIdContainerSnapshotsErrors = {
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
     /**
      * Snapshots currently not supported on this backend
      */
-    501: HandlersErrorResponse;
+    501: ServerProblem;
 };
 
 export type PostBotsByBotIdContainerSnapshotsError = PostBotsByBotIdContainerSnapshotsErrors[keyof PostBotsByBotIdContainerSnapshotsErrors];
@@ -8510,11 +9199,11 @@ export type PostBotsByBotIdContainerSnapshotsRollbackErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type PostBotsByBotIdContainerSnapshotsRollbackError = PostBotsByBotIdContainerSnapshotsRollbackErrors[keyof PostBotsByBotIdContainerSnapshotsRollbackErrors];
@@ -8546,11 +9235,11 @@ export type PostBotsByBotIdContainerStartErrors = {
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type PostBotsByBotIdContainerStartError = PostBotsByBotIdContainerStartErrors[keyof PostBotsByBotIdContainerStartErrors];
@@ -8582,11 +9271,11 @@ export type PostBotsByBotIdContainerStopErrors = {
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type PostBotsByBotIdContainerStopError = PostBotsByBotIdContainerStopErrors[keyof PostBotsByBotIdContainerStopErrors];
@@ -8618,7 +9307,7 @@ export type GetBotsByBotIdContainerTerminalErrors = {
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
 };
 
 export type GetBotsByBotIdContainerTerminalError = GetBotsByBotIdContainerTerminalErrors[keyof GetBotsByBotIdContainerTerminalErrors];
@@ -8661,11 +9350,15 @@ export type GetBotsByBotIdContainerTerminalWsErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
+    /**
+     * Service Unavailable
+     */
+    503: ServerProblem;
 };
 
 export type GetBotsByBotIdContainerTerminalWsError = GetBotsByBotIdContainerTerminalWsErrors[keyof GetBotsByBotIdContainerTerminalWsErrors];
@@ -8691,23 +9384,23 @@ export type GetBotsByBotIdDependenciesErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: ApperrorProblem;
+    500: ServerProblem;
     /**
      * Service Unavailable
      */
-    503: ApperrorProblem;
+    503: ServerProblem;
 };
 
 export type GetBotsByBotIdDependenciesError = GetBotsByBotIdDependenciesErrors[keyof GetBotsByBotIdDependenciesErrors];
@@ -8737,23 +9430,23 @@ export type PostBotsByBotIdDependenciesCheckUpdatesErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: ApperrorProblem;
+    500: ServerProblem;
     /**
      * Service Unavailable
      */
-    503: ApperrorProblem;
+    503: ServerProblem;
 };
 
 export type PostBotsByBotIdDependenciesCheckUpdatesError = PostBotsByBotIdDependenciesCheckUpdatesErrors[keyof PostBotsByBotIdDependenciesCheckUpdatesErrors];
@@ -8786,23 +9479,23 @@ export type PostBotsByBotIdDependenciesPreflightErrors = {
     /**
      * Bad Request
      */
-    400: ApperrorProblem;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: ApperrorProblem;
+    500: ServerProblem;
     /**
      * Service Unavailable
      */
-    503: ApperrorProblem;
+    503: ServerProblem;
 };
 
 export type PostBotsByBotIdDependenciesPreflightError = PostBotsByBotIdDependenciesPreflightErrors[keyof PostBotsByBotIdDependenciesPreflightErrors];
@@ -8839,23 +9532,23 @@ export type PostBotsByBotIdDependenciesByDepIdInstallErrors = {
     /**
      * Bad Request
      */
-    400: ApperrorProblem;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Not Found
      */
-    404: ApperrorProblem;
+    404: ServerProblem;
     /**
      * Unprocessable Entity
      */
-    422: ApperrorProblem;
+    422: ServerProblem;
     /**
      * Service Unavailable
      */
-    503: ApperrorProblem;
+    503: ServerProblem;
 };
 
 export type PostBotsByBotIdDependenciesByDepIdInstallError = PostBotsByBotIdDependenciesByDepIdInstallErrors[keyof PostBotsByBotIdDependenciesByDepIdInstallErrors];
@@ -8892,23 +9585,23 @@ export type PostBotsByBotIdDependenciesByDepIdReinstallErrors = {
     /**
      * Bad Request
      */
-    400: ApperrorProblem;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Not Found
      */
-    404: ApperrorProblem;
+    404: ServerProblem;
     /**
      * Unprocessable Entity
      */
-    422: ApperrorProblem;
+    422: ServerProblem;
     /**
      * Service Unavailable
      */
-    503: ApperrorProblem;
+    503: ServerProblem;
 };
 
 export type PostBotsByBotIdDependenciesByDepIdReinstallError = PostBotsByBotIdDependenciesByDepIdReinstallErrors[keyof PostBotsByBotIdDependenciesByDepIdReinstallErrors];
@@ -8942,31 +9635,31 @@ export type PostBotsByBotIdDependenciesByDepIdRollbackErrors = {
     /**
      * Bad Request
      */
-    400: ApperrorProblem;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Not Found
      */
-    404: ApperrorProblem;
+    404: ServerProblem;
     /**
      * Conflict
      */
-    409: ApperrorProblem;
+    409: ServerProblem;
     /**
      * Unprocessable Entity
      */
-    422: ApperrorProblem;
+    422: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: ApperrorProblem;
+    500: ServerProblem;
     /**
      * Service Unavailable
      */
-    503: ApperrorProblem;
+    503: ServerProblem;
 };
 
 export type PostBotsByBotIdDependenciesByDepIdRollbackError = PostBotsByBotIdDependenciesByDepIdRollbackErrors[keyof PostBotsByBotIdDependenciesByDepIdRollbackErrors];
@@ -9009,23 +9702,23 @@ export type GetBotsByBotIdDependenciesByDepIdScriptErrors = {
     /**
      * Bad Request
      */
-    400: ApperrorProblem;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Not Found
      */
-    404: ApperrorProblem;
+    404: ServerProblem;
     /**
      * Unprocessable Entity
      */
-    422: ApperrorProblem;
+    422: ServerProblem;
     /**
      * Service Unavailable
      */
-    503: ApperrorProblem;
+    503: ServerProblem;
 };
 
 export type GetBotsByBotIdDependenciesByDepIdScriptError = GetBotsByBotIdDependenciesByDepIdScriptErrors[keyof GetBotsByBotIdDependenciesByDepIdScriptErrors];
@@ -9062,23 +9755,23 @@ export type PostBotsByBotIdDependenciesByDepIdUpdateErrors = {
     /**
      * Bad Request
      */
-    400: ApperrorProblem;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Not Found
      */
-    404: ApperrorProblem;
+    404: ServerProblem;
     /**
      * Unprocessable Entity
      */
-    422: ApperrorProblem;
+    422: ServerProblem;
     /**
      * Service Unavailable
      */
-    503: ApperrorProblem;
+    503: ServerProblem;
 };
 
 export type PostBotsByBotIdDependenciesByDepIdUpdateError = PostBotsByBotIdDependenciesByDepIdUpdateErrors[keyof PostBotsByBotIdDependenciesByDepIdUpdateErrors];
@@ -9091,221 +9784,6 @@ export type PostBotsByBotIdDependenciesByDepIdUpdateResponses = {
 };
 
 export type PostBotsByBotIdDependenciesByDepIdUpdateResponse = PostBotsByBotIdDependenciesByDepIdUpdateResponses[keyof PostBotsByBotIdDependenciesByDepIdUpdateResponses];
-
-export type GetBotsByBotIdEmailBindingsData = {
-    body?: never;
-    path: {
-        /**
-         * Bot ID
-         */
-        bot_id: string;
-    };
-    query?: never;
-    url: '/bots/{bot_id}/email-bindings';
-};
-
-export type GetBotsByBotIdEmailBindingsErrors = {
-    /**
-     * Internal Server Error
-     */
-    500: HandlersErrorResponse;
-};
-
-export type GetBotsByBotIdEmailBindingsError = GetBotsByBotIdEmailBindingsErrors[keyof GetBotsByBotIdEmailBindingsErrors];
-
-export type GetBotsByBotIdEmailBindingsResponses = {
-    /**
-     * OK
-     */
-    200: Array<EmailBindingResponse>;
-};
-
-export type GetBotsByBotIdEmailBindingsResponse = GetBotsByBotIdEmailBindingsResponses[keyof GetBotsByBotIdEmailBindingsResponses];
-
-export type PostBotsByBotIdEmailBindingsData = {
-    /**
-     * Binding configuration
-     */
-    body: EmailCreateBindingRequest;
-    path: {
-        /**
-         * Bot ID
-         */
-        bot_id: string;
-    };
-    query?: never;
-    url: '/bots/{bot_id}/email-bindings';
-};
-
-export type PostBotsByBotIdEmailBindingsErrors = {
-    /**
-     * Bad Request
-     */
-    400: HandlersErrorResponse;
-    /**
-     * Internal Server Error
-     */
-    500: HandlersErrorResponse;
-};
-
-export type PostBotsByBotIdEmailBindingsError = PostBotsByBotIdEmailBindingsErrors[keyof PostBotsByBotIdEmailBindingsErrors];
-
-export type PostBotsByBotIdEmailBindingsResponses = {
-    /**
-     * Created
-     */
-    201: EmailBindingResponse;
-};
-
-export type PostBotsByBotIdEmailBindingsResponse = PostBotsByBotIdEmailBindingsResponses[keyof PostBotsByBotIdEmailBindingsResponses];
-
-export type DeleteBotsByBotIdEmailBindingsByIdData = {
-    body?: never;
-    path: {
-        /**
-         * Bot ID
-         */
-        bot_id: string;
-        /**
-         * Binding ID
-         */
-        id: string;
-    };
-    query?: never;
-    url: '/bots/{bot_id}/email-bindings/{id}';
-};
-
-export type DeleteBotsByBotIdEmailBindingsByIdErrors = {
-    /**
-     * Internal Server Error
-     */
-    500: HandlersErrorResponse;
-};
-
-export type DeleteBotsByBotIdEmailBindingsByIdError = DeleteBotsByBotIdEmailBindingsByIdErrors[keyof DeleteBotsByBotIdEmailBindingsByIdErrors];
-
-export type DeleteBotsByBotIdEmailBindingsByIdResponses = {
-    /**
-     * No Content
-     */
-    204: unknown;
-};
-
-export type PutBotsByBotIdEmailBindingsByIdData = {
-    /**
-     * Updated binding
-     */
-    body: EmailUpdateBindingRequest;
-    path: {
-        /**
-         * Bot ID
-         */
-        bot_id: string;
-        /**
-         * Binding ID
-         */
-        id: string;
-    };
-    query?: never;
-    url: '/bots/{bot_id}/email-bindings/{id}';
-};
-
-export type PutBotsByBotIdEmailBindingsByIdErrors = {
-    /**
-     * Bad Request
-     */
-    400: HandlersErrorResponse;
-    /**
-     * Internal Server Error
-     */
-    500: HandlersErrorResponse;
-};
-
-export type PutBotsByBotIdEmailBindingsByIdError = PutBotsByBotIdEmailBindingsByIdErrors[keyof PutBotsByBotIdEmailBindingsByIdErrors];
-
-export type PutBotsByBotIdEmailBindingsByIdResponses = {
-    /**
-     * OK
-     */
-    200: EmailBindingResponse;
-};
-
-export type PutBotsByBotIdEmailBindingsByIdResponse = PutBotsByBotIdEmailBindingsByIdResponses[keyof PutBotsByBotIdEmailBindingsByIdResponses];
-
-export type GetBotsByBotIdEmailOutboxData = {
-    body?: never;
-    path: {
-        /**
-         * Bot ID
-         */
-        bot_id: string;
-    };
-    query?: {
-        /**
-         * Limit
-         */
-        limit?: number;
-        /**
-         * Offset
-         */
-        offset?: number;
-    };
-    url: '/bots/{bot_id}/email-outbox';
-};
-
-export type GetBotsByBotIdEmailOutboxErrors = {
-    /**
-     * Internal Server Error
-     */
-    500: HandlersErrorResponse;
-};
-
-export type GetBotsByBotIdEmailOutboxError = GetBotsByBotIdEmailOutboxErrors[keyof GetBotsByBotIdEmailOutboxErrors];
-
-export type GetBotsByBotIdEmailOutboxResponses = {
-    /**
-     * OK
-     */
-    200: {
-        [key: string]: unknown;
-    };
-};
-
-export type GetBotsByBotIdEmailOutboxResponse = GetBotsByBotIdEmailOutboxResponses[keyof GetBotsByBotIdEmailOutboxResponses];
-
-export type GetBotsByBotIdEmailOutboxByIdData = {
-    body?: never;
-    path: {
-        /**
-         * Bot ID
-         */
-        bot_id: string;
-        /**
-         * Email ID
-         */
-        id: string;
-    };
-    query?: never;
-    url: '/bots/{bot_id}/email-outbox/{id}';
-};
-
-export type GetBotsByBotIdEmailOutboxByIdErrors = {
-    /**
-     * Not Found
-     */
-    404: HandlersErrorResponse;
-};
-
-export type GetBotsByBotIdEmailOutboxByIdError = GetBotsByBotIdEmailOutboxByIdErrors[keyof GetBotsByBotIdEmailOutboxByIdErrors];
-
-export type GetBotsByBotIdEmailOutboxByIdResponses = {
-    /**
-     * OK
-     */
-    200: EmailOutboxItemResponse;
-};
-
-export type GetBotsByBotIdEmailOutboxByIdResponse = GetBotsByBotIdEmailOutboxByIdResponses[keyof GetBotsByBotIdEmailOutboxByIdResponses];
 
 export type GetBotsByBotIdHooksEventsData = {
     body?: never;
@@ -9323,15 +9801,15 @@ export type GetBotsByBotIdHooksEventsErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type GetBotsByBotIdHooksEventsError = GetBotsByBotIdHooksEventsErrors[keyof GetBotsByBotIdHooksEventsErrors];
@@ -9364,15 +9842,15 @@ export type PostBotsByBotIdHooksTestErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type PostBotsByBotIdHooksTestError = PostBotsByBotIdHooksTestErrors[keyof PostBotsByBotIdHooksTestErrors];
@@ -9388,7 +9866,12 @@ export type PostBotsByBotIdHooksTestResponse = PostBotsByBotIdHooksTestResponses
 
 export type GetBotsByBotIdMcpData = {
     body?: never;
-    path?: never;
+    path: {
+        /**
+         * Bot ID
+         */
+        bot_id: string;
+    };
     query?: never;
     url: '/bots/{bot_id}/mcp';
 };
@@ -9397,19 +9880,19 @@ export type GetBotsByBotIdMcpErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type GetBotsByBotIdMcpError = GetBotsByBotIdMcpErrors[keyof GetBotsByBotIdMcpErrors];
@@ -9428,7 +9911,12 @@ export type PostBotsByBotIdMcpData = {
      * MCP payload
      */
     body: McpUpsertRequest;
-    path?: never;
+    path: {
+        /**
+         * Bot ID
+         */
+        bot_id: string;
+    };
     query?: never;
     url: '/bots/{bot_id}/mcp';
 };
@@ -9437,19 +9925,19 @@ export type PostBotsByBotIdMcpErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type PostBotsByBotIdMcpError = PostBotsByBotIdMcpErrors[keyof PostBotsByBotIdMcpErrors];
@@ -9468,7 +9956,12 @@ export type PostBotsByBotIdMcpOpsBatchDeleteData = {
      * IDs to delete
      */
     body: HandlersBatchDeleteRequest;
-    path?: never;
+    path: {
+        /**
+         * Bot ID
+         */
+        bot_id: string;
+    };
     query?: never;
     url: '/bots/{bot_id}/mcp-ops/batch-delete';
 };
@@ -9477,15 +9970,15 @@ export type PostBotsByBotIdMcpOpsBatchDeleteErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type PostBotsByBotIdMcpOpsBatchDeleteError = PostBotsByBotIdMcpOpsBatchDeleteErrors[keyof PostBotsByBotIdMcpOpsBatchDeleteErrors];
@@ -9499,7 +9992,12 @@ export type PostBotsByBotIdMcpOpsBatchDeleteResponses = {
 
 export type GetBotsByBotIdMcpOpsExportData = {
     body?: never;
-    path?: never;
+    path: {
+        /**
+         * Bot ID
+         */
+        bot_id: string;
+    };
     query?: never;
     url: '/bots/{bot_id}/mcp-ops/export';
 };
@@ -9508,15 +10006,15 @@ export type GetBotsByBotIdMcpOpsExportErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type GetBotsByBotIdMcpOpsExportError = GetBotsByBotIdMcpOpsExportErrors[keyof GetBotsByBotIdMcpOpsExportErrors];
@@ -9535,7 +10033,12 @@ export type PutBotsByBotIdMcpOpsImportData = {
      * mcpServers dict
      */
     body: McpImportRequest;
-    path?: never;
+    path: {
+        /**
+         * Bot ID
+         */
+        bot_id: string;
+    };
     query?: never;
     url: '/bots/{bot_id}/mcp-ops/import';
 };
@@ -9544,15 +10047,15 @@ export type PutBotsByBotIdMcpOpsImportErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type PutBotsByBotIdMcpOpsImportError = PutBotsByBotIdMcpOpsImportErrors[keyof PutBotsByBotIdMcpOpsImportErrors];
@@ -9585,15 +10088,15 @@ export type PostBotsByBotIdMcpStdioErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type PostBotsByBotIdMcpStdioError = PostBotsByBotIdMcpStdioErrors[keyof PostBotsByBotIdMcpStdioErrors];
@@ -9632,15 +10135,15 @@ export type PostBotsByBotIdMcpStdioByConnectionIdErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type PostBotsByBotIdMcpStdioByConnectionIdError = PostBotsByBotIdMcpStdioByConnectionIdErrors[keyof PostBotsByBotIdMcpStdioByConnectionIdErrors];
@@ -9660,6 +10163,10 @@ export type DeleteBotsByBotIdMcpByIdData = {
     body?: never;
     path: {
         /**
+         * Bot ID
+         */
+        bot_id: string;
+        /**
          * MCP ID
          */
         id: string;
@@ -9672,19 +10179,19 @@ export type DeleteBotsByBotIdMcpByIdErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type DeleteBotsByBotIdMcpByIdError = DeleteBotsByBotIdMcpByIdErrors[keyof DeleteBotsByBotIdMcpByIdErrors];
@@ -9700,6 +10207,10 @@ export type GetBotsByBotIdMcpByIdData = {
     body?: never;
     path: {
         /**
+         * Bot ID
+         */
+        bot_id: string;
+        /**
          * MCP ID
          */
         id: string;
@@ -9712,19 +10223,19 @@ export type GetBotsByBotIdMcpByIdErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type GetBotsByBotIdMcpByIdError = GetBotsByBotIdMcpByIdErrors[keyof GetBotsByBotIdMcpByIdErrors];
@@ -9745,6 +10256,10 @@ export type PutBotsByBotIdMcpByIdData = {
     body: McpUpsertRequest;
     path: {
         /**
+         * Bot ID
+         */
+        bot_id: string;
+        /**
          * MCP ID
          */
         id: string;
@@ -9757,19 +10272,19 @@ export type PutBotsByBotIdMcpByIdErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type PutBotsByBotIdMcpByIdError = PutBotsByBotIdMcpByIdErrors[keyof PutBotsByBotIdMcpByIdErrors];
@@ -9790,6 +10305,10 @@ export type PostBotsByBotIdMcpByIdOauthAuthorizeData = {
     body?: HandlersOauthAuthorizeRequest;
     path: {
         /**
+         * Bot ID
+         */
+        bot_id: string;
+        /**
          * MCP connection ID
          */
         id: string;
@@ -9802,11 +10321,11 @@ export type PostBotsByBotIdMcpByIdOauthAuthorizeErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
 };
 
 export type PostBotsByBotIdMcpByIdOauthAuthorizeError = PostBotsByBotIdMcpByIdOauthAuthorizeErrors[keyof PostBotsByBotIdMcpByIdOauthAuthorizeErrors];
@@ -9827,6 +10346,10 @@ export type PostBotsByBotIdMcpByIdOauthDiscoverData = {
     body?: HandlersOauthDiscoverRequest;
     path: {
         /**
+         * Bot ID
+         */
+        bot_id: string;
+        /**
          * MCP connection ID
          */
         id: string;
@@ -9839,11 +10362,11 @@ export type PostBotsByBotIdMcpByIdOauthDiscoverErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
 };
 
 export type PostBotsByBotIdMcpByIdOauthDiscoverError = PostBotsByBotIdMcpByIdOauthDiscoverErrors[keyof PostBotsByBotIdMcpByIdOauthDiscoverErrors];
@@ -9862,7 +10385,16 @@ export type PostBotsByBotIdMcpByIdOauthExchangeData = {
      * Authorization code and state
      */
     body: HandlersOauthExchangeRequest;
-    path?: never;
+    path: {
+        /**
+         * Bot ID
+         */
+        bot_id: string;
+        /**
+         * MCP connection ID
+         */
+        id: string;
+    };
     query?: never;
     url: '/bots/{bot_id}/mcp/{id}/oauth/exchange';
 };
@@ -9871,7 +10403,11 @@ export type PostBotsByBotIdMcpByIdOauthExchangeErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
+    /**
+     * Bad Gateway
+     */
+    502: ServerProblem;
 };
 
 export type PostBotsByBotIdMcpByIdOauthExchangeError = PostBotsByBotIdMcpByIdOauthExchangeErrors[keyof PostBotsByBotIdMcpByIdOauthExchangeErrors];
@@ -9891,6 +10427,10 @@ export type GetBotsByBotIdMcpByIdOauthStatusData = {
     body?: never;
     path: {
         /**
+         * Bot ID
+         */
+        bot_id: string;
+        /**
          * MCP connection ID
          */
         id: string;
@@ -9903,11 +10443,11 @@ export type GetBotsByBotIdMcpByIdOauthStatusErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
 };
 
 export type GetBotsByBotIdMcpByIdOauthStatusError = GetBotsByBotIdMcpByIdOauthStatusErrors[keyof GetBotsByBotIdMcpByIdOauthStatusErrors];
@@ -9925,6 +10465,10 @@ export type DeleteBotsByBotIdMcpByIdOauthTokenData = {
     body?: never;
     path: {
         /**
+         * Bot ID
+         */
+        bot_id: string;
+        /**
          * MCP connection ID
          */
         id: string;
@@ -9937,7 +10481,7 @@ export type DeleteBotsByBotIdMcpByIdOauthTokenErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
 };
 
 export type DeleteBotsByBotIdMcpByIdOauthTokenError = DeleteBotsByBotIdMcpByIdOauthTokenErrors[keyof DeleteBotsByBotIdMcpByIdOauthTokenErrors];
@@ -9953,6 +10497,10 @@ export type PostBotsByBotIdMcpByIdProbeData = {
     body?: never;
     path: {
         /**
+         * Bot ID
+         */
+        bot_id: string;
+        /**
          * MCP connection ID
          */
         id: string;
@@ -9965,19 +10513,19 @@ export type PostBotsByBotIdMcpByIdProbeErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type PostBotsByBotIdMcpByIdProbeError = PostBotsByBotIdMcpByIdProbeErrors[keyof PostBotsByBotIdMcpByIdProbeErrors];
@@ -10010,19 +10558,19 @@ export type DeleteBotsByBotIdMemoryErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
     /**
      * Service Unavailable
      */
-    503: HandlersErrorResponse;
+    503: ServerProblem;
 };
 
 export type DeleteBotsByBotIdMemoryError = DeleteBotsByBotIdMemoryErrors[keyof DeleteBotsByBotIdMemoryErrors];
@@ -10057,19 +10605,19 @@ export type GetBotsByBotIdMemoryErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
     /**
      * Service Unavailable
      */
-    503: HandlersErrorResponse;
+    503: ServerProblem;
 };
 
 export type GetBotsByBotIdMemoryError = GetBotsByBotIdMemoryErrors[keyof GetBotsByBotIdMemoryErrors];
@@ -10102,19 +10650,19 @@ export type PostBotsByBotIdMemoryErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
     /**
      * Service Unavailable
      */
-    503: HandlersErrorResponse;
+    503: ServerProblem;
 };
 
 export type PostBotsByBotIdMemoryError = PostBotsByBotIdMemoryErrors[keyof PostBotsByBotIdMemoryErrors];
@@ -10147,23 +10695,23 @@ export type PostBotsByBotIdMemoryCompactErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
     /**
      * Not Implemented
      */
-    501: HandlersErrorResponse;
+    501: ServerProblem;
     /**
      * Service Unavailable
      */
-    503: HandlersErrorResponse;
+    503: ServerProblem;
 };
 
 export type PostBotsByBotIdMemoryCompactError = PostBotsByBotIdMemoryCompactErrors[keyof PostBotsByBotIdMemoryCompactErrors];
@@ -10193,15 +10741,15 @@ export type GetBotsByBotIdMemoryGraphErrors = {
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
     /**
      * Service Unavailable
      */
-    503: HandlersErrorResponse;
+    503: ServerProblem;
 };
 
 export type GetBotsByBotIdMemoryGraphError = GetBotsByBotIdMemoryGraphErrors[keyof GetBotsByBotIdMemoryGraphErrors];
@@ -10231,23 +10779,23 @@ export type PostBotsByBotIdMemoryIngestErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Conflict
      */
-    409: HandlersErrorResponse;
+    409: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
     /**
      * Service Unavailable
      */
-    503: HandlersErrorResponse;
+    503: ServerProblem;
 };
 
 export type PostBotsByBotIdMemoryIngestError = PostBotsByBotIdMemoryIngestErrors[keyof PostBotsByBotIdMemoryIngestErrors];
@@ -10277,23 +10825,23 @@ export type PostBotsByBotIdMemoryRebuildErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Conflict
      */
-    409: HandlersErrorResponse;
+    409: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
     /**
      * Service Unavailable
      */
-    503: HandlersErrorResponse;
+    503: ServerProblem;
 };
 
 export type PostBotsByBotIdMemoryRebuildError = PostBotsByBotIdMemoryRebuildErrors[keyof PostBotsByBotIdMemoryRebuildErrors];
@@ -10326,23 +10874,23 @@ export type PostBotsByBotIdMemorySearchErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
     /**
      * Service Unavailable
      */
-    503: HandlersErrorResponse;
+    503: ServerProblem;
 };
 
 export type PostBotsByBotIdMemorySearchError = PostBotsByBotIdMemorySearchErrors[keyof PostBotsByBotIdMemorySearchErrors];
@@ -10372,23 +10920,23 @@ export type GetBotsByBotIdMemoryStatusErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Conflict
      */
-    409: HandlersErrorResponse;
+    409: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
     /**
      * Service Unavailable
      */
-    503: HandlersErrorResponse;
+    503: ServerProblem;
 };
 
 export type GetBotsByBotIdMemoryStatusError = GetBotsByBotIdMemoryStatusErrors[keyof GetBotsByBotIdMemoryStatusErrors];
@@ -10418,19 +10966,19 @@ export type GetBotsByBotIdMemoryUsageErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
     /**
      * Service Unavailable
      */
-    503: HandlersErrorResponse;
+    503: ServerProblem;
 };
 
 export type GetBotsByBotIdMemoryUsageError = GetBotsByBotIdMemoryUsageErrors[keyof GetBotsByBotIdMemoryUsageErrors];
@@ -10464,19 +11012,19 @@ export type DeleteBotsByBotIdMemoryByIdErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
     /**
      * Service Unavailable
      */
-    503: HandlersErrorResponse;
+    503: ServerProblem;
 };
 
 export type DeleteBotsByBotIdMemoryByIdError = DeleteBotsByBotIdMemoryByIdErrors[keyof DeleteBotsByBotIdMemoryByIdErrors];
@@ -10513,19 +11061,19 @@ export type PutBotsByBotIdMemoryByMemoryIdErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
     /**
      * Service Unavailable
      */
-    503: HandlersErrorResponse;
+    503: ServerProblem;
 };
 
 export type PutBotsByBotIdMemoryByMemoryIdError = PutBotsByBotIdMemoryByMemoryIdErrors[keyof PutBotsByBotIdMemoryByMemoryIdErrors];
@@ -10555,15 +11103,15 @@ export type DeleteBotsByBotIdMessagesErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type DeleteBotsByBotIdMessagesError = DeleteBotsByBotIdMessagesErrors[keyof DeleteBotsByBotIdMessagesErrors];
@@ -10608,19 +11156,19 @@ export type GetBotsByBotIdMessagesErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type GetBotsByBotIdMessagesError = GetBotsByBotIdMessagesErrors[keyof GetBotsByBotIdMessagesErrors];
@@ -10667,19 +11215,19 @@ export type GetBotsByBotIdMessagesLocateErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type GetBotsByBotIdMessagesLocateError = GetBotsByBotIdMessagesLocateErrors[keyof GetBotsByBotIdMessagesLocateErrors];
@@ -10712,15 +11260,15 @@ export type PostBotsByBotIdQuickActionsExecuteErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type PostBotsByBotIdQuickActionsExecuteError = PostBotsByBotIdQuickActionsExecuteErrors[keyof PostBotsByBotIdQuickActionsExecuteErrors];
@@ -10750,11 +11298,11 @@ export type GetBotsByBotIdScheduleErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type GetBotsByBotIdScheduleError = GetBotsByBotIdScheduleErrors[keyof GetBotsByBotIdScheduleErrors];
@@ -10787,11 +11335,11 @@ export type PostBotsByBotIdScheduleErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type PostBotsByBotIdScheduleError = PostBotsByBotIdScheduleErrors[keyof PostBotsByBotIdScheduleErrors];
@@ -10821,11 +11369,11 @@ export type DeleteBotsByBotIdScheduleLogsErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type DeleteBotsByBotIdScheduleLogsError = DeleteBotsByBotIdScheduleLogsErrors[keyof DeleteBotsByBotIdScheduleLogsErrors];
@@ -10862,11 +11410,11 @@ export type GetBotsByBotIdScheduleLogsErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type GetBotsByBotIdScheduleLogsError = GetBotsByBotIdScheduleLogsErrors[keyof GetBotsByBotIdScheduleLogsErrors];
@@ -10900,11 +11448,11 @@ export type DeleteBotsByBotIdScheduleByIdErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type DeleteBotsByBotIdScheduleByIdError = DeleteBotsByBotIdScheduleByIdErrors[keyof DeleteBotsByBotIdScheduleByIdErrors];
@@ -10936,15 +11484,15 @@ export type GetBotsByBotIdScheduleByIdErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type GetBotsByBotIdScheduleByIdError = GetBotsByBotIdScheduleByIdErrors[keyof GetBotsByBotIdScheduleByIdErrors];
@@ -10981,11 +11529,11 @@ export type PutBotsByBotIdScheduleByIdErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type PutBotsByBotIdScheduleByIdError = PutBotsByBotIdScheduleByIdErrors[keyof PutBotsByBotIdScheduleByIdErrors];
@@ -11028,11 +11576,11 @@ export type GetBotsByBotIdScheduleByIdLogsErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type GetBotsByBotIdScheduleByIdLogsError = GetBotsByBotIdScheduleByIdLogsErrors[keyof GetBotsByBotIdScheduleByIdLogsErrors];
@@ -11045,6 +11593,61 @@ export type GetBotsByBotIdScheduleByIdLogsResponses = {
 };
 
 export type GetBotsByBotIdScheduleByIdLogsResponse = GetBotsByBotIdScheduleByIdLogsResponses[keyof GetBotsByBotIdScheduleByIdLogsResponses];
+
+export type GetBotsByBotIdScheduleByIdSessionsData = {
+    body?: never;
+    path: {
+        /**
+         * Bot ID
+         */
+        bot_id: string;
+        /**
+         * Schedule ID
+         */
+        id: string;
+    };
+    query?: {
+        /**
+         * Page size (1..100)
+         */
+        limit?: number;
+        /**
+         * Opaque cursor returned as next_cursor on a previous page
+         */
+        cursor?: string;
+    };
+    url: '/bots/{bot_id}/schedule/{id}/sessions';
+};
+
+export type GetBotsByBotIdScheduleByIdSessionsErrors = {
+    /**
+     * Bad Request
+     */
+    400: ServerProblem;
+    /**
+     * Forbidden
+     */
+    403: ServerProblem;
+    /**
+     * Not Found
+     */
+    404: ServerProblem;
+    /**
+     * Internal Server Error
+     */
+    500: ServerProblem;
+};
+
+export type GetBotsByBotIdScheduleByIdSessionsError = GetBotsByBotIdScheduleByIdSessionsErrors[keyof GetBotsByBotIdScheduleByIdSessionsErrors];
+
+export type GetBotsByBotIdScheduleByIdSessionsResponses = {
+    /**
+     * OK
+     */
+    200: ScheduleListRunSessionsResponse;
+};
+
+export type GetBotsByBotIdScheduleByIdSessionsResponse = GetBotsByBotIdScheduleByIdSessionsResponses[keyof GetBotsByBotIdScheduleByIdSessionsResponses];
 
 export type GetBotsByBotIdSessionsData = {
     body?: never;
@@ -11068,6 +11671,10 @@ export type GetBotsByBotIdSessionsData = {
          */
         workdir_id?: string;
         /**
+         * Leave out sessions schedule runs created, except one a schedule still runs in. The sidebar lists them under their schedule.
+         */
+        hide_schedule_runs?: boolean;
+        /**
          * Page size (1..200). Defaults to 50.
          */
         limit?: number;
@@ -11083,11 +11690,11 @@ export type GetBotsByBotIdSessionsErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
 };
 
 export type GetBotsByBotIdSessionsError = GetBotsByBotIdSessionsErrors[keyof GetBotsByBotIdSessionsErrors];
@@ -11120,11 +11727,19 @@ export type PostBotsByBotIdSessionsErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
+    /**
+     * Not Found
+     */
+    404: ServerProblem;
+    /**
+     * Conflict
+     */
+    409: ServerProblem;
 };
 
 export type PostBotsByBotIdSessionsError = PostBotsByBotIdSessionsErrors[keyof PostBotsByBotIdSessionsErrors];
@@ -11154,15 +11769,15 @@ export type GetBotsByBotIdSessionsEventsErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type GetBotsByBotIdSessionsEventsError = GetBotsByBotIdSessionsEventsErrors[keyof GetBotsByBotIdSessionsEventsErrors];
@@ -11192,11 +11807,11 @@ export type GetBotsByBotIdSessionsModelPreferenceSeedErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
 };
 
 export type GetBotsByBotIdSessionsModelPreferenceSeedError = GetBotsByBotIdSessionsModelPreferenceSeedErrors[keyof GetBotsByBotIdSessionsModelPreferenceSeedErrors];
@@ -11230,11 +11845,11 @@ export type DeleteBotsByBotIdSessionsBySessionIdErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
 };
 
 export type DeleteBotsByBotIdSessionsBySessionIdError = DeleteBotsByBotIdSessionsBySessionIdErrors[keyof DeleteBotsByBotIdSessionsBySessionIdErrors];
@@ -11266,15 +11881,15 @@ export type GetBotsByBotIdSessionsBySessionIdErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
 };
 
 export type GetBotsByBotIdSessionsBySessionIdError = GetBotsByBotIdSessionsBySessionIdErrors[keyof GetBotsByBotIdSessionsBySessionIdErrors];
@@ -11311,19 +11926,19 @@ export type PatchBotsByBotIdSessionsBySessionIdErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
     /**
      * Conflict
      */
-    409: ApperrorProblem;
+    409: ServerProblem;
 };
 
 export type PatchBotsByBotIdSessionsBySessionIdError = PatchBotsByBotIdSessionsBySessionIdErrors[keyof PatchBotsByBotIdSessionsBySessionIdErrors];
@@ -11357,23 +11972,23 @@ export type GetBotsByBotIdSessionsBySessionIdAcpRuntimeErrors = {
     /**
      * Bad Request
      */
-    400: ApperrorProblem;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: ApperrorProblem;
+    403: ServerProblem;
     /**
      * Not Found
      */
-    404: ApperrorProblem;
+    404: ServerProblem;
     /**
      * Conflict
      */
-    409: ApperrorProblem;
+    409: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: ApperrorProblem;
+    500: ServerProblem;
 };
 
 export type GetBotsByBotIdSessionsBySessionIdAcpRuntimeError = GetBotsByBotIdSessionsBySessionIdAcpRuntimeErrors[keyof GetBotsByBotIdSessionsBySessionIdAcpRuntimeErrors];
@@ -11407,27 +12022,27 @@ export type PostBotsByBotIdSessionsBySessionIdAcpRuntimeErrors = {
     /**
      * Bad Request
      */
-    400: ApperrorProblem;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: ApperrorProblem;
+    403: ServerProblem;
     /**
      * Not Found
      */
-    404: ApperrorProblem;
+    404: ServerProblem;
     /**
      * Conflict
      */
-    409: ApperrorProblem;
+    409: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: ApperrorProblem;
+    500: ServerProblem;
     /**
      * Bad Gateway
      */
-    502: ApperrorProblem;
+    502: ServerProblem;
 };
 
 export type PostBotsByBotIdSessionsBySessionIdAcpRuntimeError = PostBotsByBotIdSessionsBySessionIdAcpRuntimeErrors[keyof PostBotsByBotIdSessionsBySessionIdAcpRuntimeErrors];
@@ -11464,27 +12079,27 @@ export type PatchBotsByBotIdSessionsBySessionIdAcpRuntimeModeErrors = {
     /**
      * Bad Request
      */
-    400: ApperrorProblem;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: ApperrorProblem;
+    403: ServerProblem;
     /**
      * Not Found
      */
-    404: ApperrorProblem;
+    404: ServerProblem;
     /**
      * Conflict
      */
-    409: ApperrorProblem;
+    409: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: ApperrorProblem;
+    500: ServerProblem;
     /**
      * Bad Gateway
      */
-    502: ApperrorProblem;
+    502: ServerProblem;
 };
 
 export type PatchBotsByBotIdSessionsBySessionIdAcpRuntimeModeError = PatchBotsByBotIdSessionsBySessionIdAcpRuntimeModeErrors[keyof PatchBotsByBotIdSessionsBySessionIdAcpRuntimeModeErrors];
@@ -11521,27 +12136,27 @@ export type PatchBotsByBotIdSessionsBySessionIdAcpRuntimeModelErrors = {
     /**
      * Bad Request
      */
-    400: ApperrorProblem;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: ApperrorProblem;
+    403: ServerProblem;
     /**
      * Not Found
      */
-    404: ApperrorProblem;
+    404: ServerProblem;
     /**
      * Conflict
      */
-    409: ApperrorProblem;
+    409: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: ApperrorProblem;
+    500: ServerProblem;
     /**
      * Bad Gateway
      */
-    502: ApperrorProblem;
+    502: ServerProblem;
 };
 
 export type PatchBotsByBotIdSessionsBySessionIdAcpRuntimeModelError = PatchBotsByBotIdSessionsBySessionIdAcpRuntimeModelErrors[keyof PatchBotsByBotIdSessionsBySessionIdAcpRuntimeModelErrors];
@@ -11554,6 +12169,54 @@ export type PatchBotsByBotIdSessionsBySessionIdAcpRuntimeModelResponses = {
 };
 
 export type PatchBotsByBotIdSessionsBySessionIdAcpRuntimeModelResponse = PatchBotsByBotIdSessionsBySessionIdAcpRuntimeModelResponses[keyof PatchBotsByBotIdSessionsBySessionIdAcpRuntimeModelResponses];
+
+export type DeleteBotsByBotIdSessionsBySessionIdAcpRuntimeNativeSessionData = {
+    body?: never;
+    path: {
+        /**
+         * Bot ID
+         */
+        bot_id: string;
+        /**
+         * Session ID
+         */
+        session_id: string;
+    };
+    query?: never;
+    url: '/bots/{bot_id}/sessions/{session_id}/acp-runtime/native-session';
+};
+
+export type DeleteBotsByBotIdSessionsBySessionIdAcpRuntimeNativeSessionErrors = {
+    /**
+     * Bad Request
+     */
+    400: ServerProblem;
+    /**
+     * Forbidden
+     */
+    403: ServerProblem;
+    /**
+     * Not Found
+     */
+    404: ServerProblem;
+    /**
+     * Conflict
+     */
+    409: ServerProblem;
+    /**
+     * Internal Server Error
+     */
+    500: ServerProblem;
+};
+
+export type DeleteBotsByBotIdSessionsBySessionIdAcpRuntimeNativeSessionError = DeleteBotsByBotIdSessionsBySessionIdAcpRuntimeNativeSessionErrors[keyof DeleteBotsByBotIdSessionsBySessionIdAcpRuntimeNativeSessionErrors];
+
+export type DeleteBotsByBotIdSessionsBySessionIdAcpRuntimeNativeSessionResponses = {
+    /**
+     * No Content
+     */
+    204: unknown;
+};
 
 export type PatchBotsByBotIdSessionsBySessionIdAcpRuntimeReasoningData = {
     /**
@@ -11578,27 +12241,27 @@ export type PatchBotsByBotIdSessionsBySessionIdAcpRuntimeReasoningErrors = {
     /**
      * Bad Request
      */
-    400: ApperrorProblem;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: ApperrorProblem;
+    403: ServerProblem;
     /**
      * Not Found
      */
-    404: ApperrorProblem;
+    404: ServerProblem;
     /**
      * Conflict
      */
-    409: ApperrorProblem;
+    409: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: ApperrorProblem;
+    500: ServerProblem;
     /**
      * Bad Gateway
      */
-    502: ApperrorProblem;
+    502: ServerProblem;
 };
 
 export type PatchBotsByBotIdSessionsBySessionIdAcpRuntimeReasoningError = PatchBotsByBotIdSessionsBySessionIdAcpRuntimeReasoningErrors[keyof PatchBotsByBotIdSessionsBySessionIdAcpRuntimeReasoningErrors];
@@ -11611,44 +12274,6 @@ export type PatchBotsByBotIdSessionsBySessionIdAcpRuntimeReasoningResponses = {
 };
 
 export type PatchBotsByBotIdSessionsBySessionIdAcpRuntimeReasoningResponse = PatchBotsByBotIdSessionsBySessionIdAcpRuntimeReasoningResponses[keyof PatchBotsByBotIdSessionsBySessionIdAcpRuntimeReasoningResponses];
-
-export type PostBotsByBotIdSessionsBySessionIdCompactData = {
-    body?: never;
-    path: {
-        /**
-         * Bot ID
-         */
-        bot_id: string;
-        /**
-         * Session ID
-         */
-        session_id: string;
-    };
-    query?: never;
-    url: '/bots/{bot_id}/sessions/{session_id}/compact';
-};
-
-export type PostBotsByBotIdSessionsBySessionIdCompactErrors = {
-    /**
-     * Bad Request
-     */
-    400: ApperrorProblem;
-    /**
-     * Internal Server Error
-     */
-    500: HandlersErrorResponse;
-};
-
-export type PostBotsByBotIdSessionsBySessionIdCompactError = PostBotsByBotIdSessionsBySessionIdCompactErrors[keyof PostBotsByBotIdSessionsBySessionIdCompactErrors];
-
-export type PostBotsByBotIdSessionsBySessionIdCompactResponses = {
-    /**
-     * OK
-     */
-    200: HandlersTriggerCompactResponse;
-};
-
-export type PostBotsByBotIdSessionsBySessionIdCompactResponse = PostBotsByBotIdSessionsBySessionIdCompactResponses[keyof PostBotsByBotIdSessionsBySessionIdCompactResponses];
 
 export type GetBotsByBotIdSessionsBySessionIdContextLifecycleData = {
     body?: never;
@@ -11675,23 +12300,23 @@ export type GetBotsByBotIdSessionsBySessionIdContextLifecycleErrors = {
     /**
      * Bad Request
      */
-    400: ApperrorProblem;
+    400: ServerProblem;
     /**
      * Unauthorized
      */
-    401: ApperrorProblem;
+    401: ServerProblem;
     /**
      * Forbidden
      */
-    403: ApperrorProblem;
+    403: ServerProblem;
     /**
      * Not Found
      */
-    404: ApperrorProblem;
+    404: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: ApperrorProblem;
+    500: ServerProblem;
 };
 
 export type GetBotsByBotIdSessionsBySessionIdContextLifecycleError = GetBotsByBotIdSessionsBySessionIdContextLifecycleErrors[keyof GetBotsByBotIdSessionsBySessionIdContextLifecycleErrors];
@@ -11725,7 +12350,7 @@ export type GetBotsByBotIdSessionsBySessionIdFollowUpQueueErrors = {
     /**
      * Forbidden
      */
-    403: ApperrorProblem;
+    403: ServerProblem;
 };
 
 export type GetBotsByBotIdSessionsBySessionIdFollowUpQueueError = GetBotsByBotIdSessionsBySessionIdFollowUpQueueErrors[keyof GetBotsByBotIdSessionsBySessionIdFollowUpQueueErrors];
@@ -11762,15 +12387,15 @@ export type PostBotsByBotIdSessionsBySessionIdFollowUpQueueErrors = {
     /**
      * Bad Request
      */
-    400: ApperrorProblem;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: ApperrorProblem;
+    403: ServerProblem;
     /**
      * Conflict
      */
-    409: ApperrorProblem;
+    409: ServerProblem;
 };
 
 export type PostBotsByBotIdSessionsBySessionIdFollowUpQueueError = PostBotsByBotIdSessionsBySessionIdFollowUpQueueErrors[keyof PostBotsByBotIdSessionsBySessionIdFollowUpQueueErrors];
@@ -11807,15 +12432,15 @@ export type PutBotsByBotIdSessionsBySessionIdFollowUpQueueReorderErrors = {
     /**
      * Bad Request
      */
-    400: ApperrorProblem;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: ApperrorProblem;
+    403: ServerProblem;
     /**
      * Conflict
      */
-    409: ApperrorProblem;
+    409: ServerProblem;
 };
 
 export type PutBotsByBotIdSessionsBySessionIdFollowUpQueueReorderError = PutBotsByBotIdSessionsBySessionIdFollowUpQueueReorderErrors[keyof PutBotsByBotIdSessionsBySessionIdFollowUpQueueReorderErrors];
@@ -11853,15 +12478,15 @@ export type DeleteBotsByBotIdSessionsBySessionIdFollowUpQueueByItemIdErrors = {
     /**
      * Bad Request
      */
-    400: ApperrorProblem;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: ApperrorProblem;
+    403: ServerProblem;
     /**
      * Conflict
      */
-    409: ApperrorProblem;
+    409: ServerProblem;
 };
 
 export type DeleteBotsByBotIdSessionsBySessionIdFollowUpQueueByItemIdError = DeleteBotsByBotIdSessionsBySessionIdFollowUpQueueByItemIdErrors[keyof DeleteBotsByBotIdSessionsBySessionIdFollowUpQueueByItemIdErrors];
@@ -11900,15 +12525,15 @@ export type PatchBotsByBotIdSessionsBySessionIdFollowUpQueueByItemIdErrors = {
     /**
      * Bad Request
      */
-    400: ApperrorProblem;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: ApperrorProblem;
+    403: ServerProblem;
     /**
      * Conflict
      */
-    409: ApperrorProblem;
+    409: ServerProblem;
 };
 
 export type PatchBotsByBotIdSessionsBySessionIdFollowUpQueueByItemIdError = PatchBotsByBotIdSessionsBySessionIdFollowUpQueueByItemIdErrors[keyof PatchBotsByBotIdSessionsBySessionIdFollowUpQueueByItemIdErrors];
@@ -11946,15 +12571,15 @@ export type PostBotsByBotIdSessionsBySessionIdFollowUpQueueByItemIdSteerErrors =
     /**
      * Bad Request
      */
-    400: ApperrorProblem;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: ApperrorProblem;
+    403: ServerProblem;
     /**
      * Conflict
      */
-    409: ApperrorProblem;
+    409: ServerProblem;
 };
 
 export type PostBotsByBotIdSessionsBySessionIdFollowUpQueueByItemIdSteerError = PostBotsByBotIdSessionsBySessionIdFollowUpQueueByItemIdSteerErrors[keyof PostBotsByBotIdSessionsBySessionIdFollowUpQueueByItemIdSteerErrors];
@@ -11991,19 +12616,19 @@ export type PostBotsByBotIdSessionsBySessionIdForkErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
     /**
      * Conflict
      */
-    409: HandlersErrorResponse;
+    409: ServerProblem;
 };
 
 export type PostBotsByBotIdSessionsBySessionIdForkError = PostBotsByBotIdSessionsBySessionIdForkErrors[keyof PostBotsByBotIdSessionsBySessionIdForkErrors];
@@ -12016,6 +12641,105 @@ export type PostBotsByBotIdSessionsBySessionIdForkResponses = {
 };
 
 export type PostBotsByBotIdSessionsBySessionIdForkResponse = PostBotsByBotIdSessionsBySessionIdForkResponses[keyof PostBotsByBotIdSessionsBySessionIdForkResponses];
+
+export type GetBotsByBotIdSessionsBySessionIdInvocationsByInvocationIdData = {
+    body?: never;
+    path: {
+        /**
+         * Bot ID
+         */
+        bot_id: string;
+        /**
+         * Session ID
+         */
+        session_id: string;
+        /**
+         * Client invocation ID
+         */
+        invocation_id: string;
+    };
+    query?: never;
+    url: '/bots/{bot_id}/sessions/{session_id}/invocations/{invocation_id}';
+};
+
+export type GetBotsByBotIdSessionsBySessionIdInvocationsByInvocationIdErrors = {
+    /**
+     * Bad Request
+     */
+    400: ServerProblem;
+    /**
+     * Forbidden
+     */
+    403: ServerProblem;
+    /**
+     * Not Found
+     */
+    404: ServerProblem;
+    /**
+     * Internal Server Error
+     */
+    500: ServerProblem;
+};
+
+export type GetBotsByBotIdSessionsBySessionIdInvocationsByInvocationIdError = GetBotsByBotIdSessionsBySessionIdInvocationsByInvocationIdErrors[keyof GetBotsByBotIdSessionsBySessionIdInvocationsByInvocationIdErrors];
+
+export type GetBotsByBotIdSessionsBySessionIdInvocationsByInvocationIdResponses = {
+    /**
+     * OK
+     */
+    200: HandlersSessionInvocationResponse;
+};
+
+export type GetBotsByBotIdSessionsBySessionIdInvocationsByInvocationIdResponse = GetBotsByBotIdSessionsBySessionIdInvocationsByInvocationIdResponses[keyof GetBotsByBotIdSessionsBySessionIdInvocationsByInvocationIdResponses];
+
+export type PutBotsByBotIdSessionsBySessionIdMainData = {
+    body?: never;
+    path: {
+        /**
+         * Bot ID
+         */
+        bot_id: string;
+        /**
+         * Session ID
+         */
+        session_id: string;
+    };
+    query?: {
+        /**
+         * Current main session ID when replacing a binding
+         */
+        previous_id?: string;
+    };
+    url: '/bots/{bot_id}/sessions/{session_id}/main';
+};
+
+export type PutBotsByBotIdSessionsBySessionIdMainErrors = {
+    /**
+     * Bad Request
+     */
+    400: ServerProblem;
+    /**
+     * Forbidden
+     */
+    403: ServerProblem;
+    /**
+     * Not Found
+     */
+    404: ServerProblem;
+    /**
+     * Conflict
+     */
+    409: ServerProblem;
+};
+
+export type PutBotsByBotIdSessionsBySessionIdMainError = PutBotsByBotIdSessionsBySessionIdMainErrors[keyof PutBotsByBotIdSessionsBySessionIdMainErrors];
+
+export type PutBotsByBotIdSessionsBySessionIdMainResponses = {
+    /**
+     * No Content
+     */
+    204: unknown;
+};
 
 export type GetBotsByBotIdSessionsBySessionIdQueueData = {
     body?: never;
@@ -12037,7 +12761,7 @@ export type GetBotsByBotIdSessionsBySessionIdQueueErrors = {
     /**
      * Forbidden
      */
-    403: ApperrorProblem;
+    403: ServerProblem;
 };
 
 export type GetBotsByBotIdSessionsBySessionIdQueueError = GetBotsByBotIdSessionsBySessionIdQueueErrors[keyof GetBotsByBotIdSessionsBySessionIdQueueErrors];
@@ -12071,15 +12795,15 @@ export type GetBotsByBotIdSessionsBySessionIdRuntimeControlsErrors = {
     /**
      * Bad Request
      */
-    400: ApperrorProblem;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: ApperrorProblem;
+    403: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: ApperrorProblem;
+    500: ServerProblem;
 };
 
 export type GetBotsByBotIdSessionsBySessionIdRuntimeControlsError = GetBotsByBotIdSessionsBySessionIdRuntimeControlsErrors[keyof GetBotsByBotIdSessionsBySessionIdRuntimeControlsErrors];
@@ -12116,19 +12840,19 @@ export type PostBotsByBotIdSessionsBySessionIdRuntimeControlsCommandsErrors = {
     /**
      * Bad Request
      */
-    400: ApperrorProblem;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: ApperrorProblem;
+    403: ServerProblem;
     /**
      * Conflict
      */
-    409: ApperrorProblem;
+    409: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: ApperrorProblem;
+    500: ServerProblem;
 };
 
 export type PostBotsByBotIdSessionsBySessionIdRuntimeControlsCommandsError = PostBotsByBotIdSessionsBySessionIdRuntimeControlsCommandsErrors[keyof PostBotsByBotIdSessionsBySessionIdRuntimeControlsCommandsErrors];
@@ -12162,15 +12886,15 @@ export type GetBotsByBotIdSessionsBySessionIdRuntimeControlsGoalErrors = {
     /**
      * Bad Request
      */
-    400: ApperrorProblem;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: ApperrorProblem;
+    403: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: ApperrorProblem;
+    500: ServerProblem;
 };
 
 export type GetBotsByBotIdSessionsBySessionIdRuntimeControlsGoalError = GetBotsByBotIdSessionsBySessionIdRuntimeControlsGoalErrors[keyof GetBotsByBotIdSessionsBySessionIdRuntimeControlsGoalErrors];
@@ -12207,15 +12931,15 @@ export type PostBotsByBotIdSessionsBySessionIdRuntimeControlsGoalErrors = {
     /**
      * Bad Request
      */
-    400: ApperrorProblem;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: ApperrorProblem;
+    403: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: ApperrorProblem;
+    500: ServerProblem;
 };
 
 export type PostBotsByBotIdSessionsBySessionIdRuntimeControlsGoalError = PostBotsByBotIdSessionsBySessionIdRuntimeControlsGoalErrors[keyof PostBotsByBotIdSessionsBySessionIdRuntimeControlsGoalErrors];
@@ -12250,19 +12974,19 @@ export type PatchBotsByBotIdSessionsBySessionIdRuntimeControlsModeErrors = {
     /**
      * Bad Request
      */
-    400: ApperrorProblem;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: ApperrorProblem;
+    403: ServerProblem;
     /**
      * Conflict
      */
-    409: ApperrorProblem;
+    409: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: ApperrorProblem;
+    500: ServerProblem;
 };
 
 export type PatchBotsByBotIdSessionsBySessionIdRuntimeControlsModeError = PatchBotsByBotIdSessionsBySessionIdRuntimeControlsModeErrors[keyof PatchBotsByBotIdSessionsBySessionIdRuntimeControlsModeErrors];
@@ -12301,15 +13025,15 @@ export type GetBotsByBotIdSessionsBySessionIdStatusErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type GetBotsByBotIdSessionsBySessionIdStatusError = GetBotsByBotIdSessionsBySessionIdStatusErrors[keyof GetBotsByBotIdSessionsBySessionIdStatusErrors];
@@ -12343,7 +13067,7 @@ export type GetBotsByBotIdSessionsBySessionIdSteerQueueErrors = {
     /**
      * Forbidden
      */
-    403: ApperrorProblem;
+    403: ServerProblem;
 };
 
 export type GetBotsByBotIdSessionsBySessionIdSteerQueueError = GetBotsByBotIdSessionsBySessionIdSteerQueueErrors[keyof GetBotsByBotIdSessionsBySessionIdSteerQueueErrors];
@@ -12380,15 +13104,15 @@ export type PostBotsByBotIdSessionsBySessionIdSteerQueueErrors = {
     /**
      * Bad Request
      */
-    400: ApperrorProblem;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: ApperrorProblem;
+    403: ServerProblem;
     /**
      * Conflict
      */
-    409: ApperrorProblem;
+    409: ServerProblem;
 };
 
 export type PostBotsByBotIdSessionsBySessionIdSteerQueueError = PostBotsByBotIdSessionsBySessionIdSteerQueueErrors[keyof PostBotsByBotIdSessionsBySessionIdSteerQueueErrors];
@@ -12425,15 +13149,15 @@ export type PutBotsByBotIdSessionsBySessionIdSteerQueueReorderErrors = {
     /**
      * Bad Request
      */
-    400: ApperrorProblem;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: ApperrorProblem;
+    403: ServerProblem;
     /**
      * Conflict
      */
-    409: ApperrorProblem;
+    409: ServerProblem;
 };
 
 export type PutBotsByBotIdSessionsBySessionIdSteerQueueReorderError = PutBotsByBotIdSessionsBySessionIdSteerQueueReorderErrors[keyof PutBotsByBotIdSessionsBySessionIdSteerQueueReorderErrors];
@@ -12471,15 +13195,15 @@ export type DeleteBotsByBotIdSessionsBySessionIdSteerQueueByItemIdErrors = {
     /**
      * Bad Request
      */
-    400: ApperrorProblem;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: ApperrorProblem;
+    403: ServerProblem;
     /**
      * Conflict
      */
-    409: ApperrorProblem;
+    409: ServerProblem;
 };
 
 export type DeleteBotsByBotIdSessionsBySessionIdSteerQueueByItemIdError = DeleteBotsByBotIdSessionsBySessionIdSteerQueueByItemIdErrors[keyof DeleteBotsByBotIdSessionsBySessionIdSteerQueueByItemIdErrors];
@@ -12518,15 +13242,15 @@ export type PatchBotsByBotIdSessionsBySessionIdSteerQueueByItemIdErrors = {
     /**
      * Bad Request
      */
-    400: ApperrorProblem;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: ApperrorProblem;
+    403: ServerProblem;
     /**
      * Conflict
      */
-    409: ApperrorProblem;
+    409: ServerProblem;
 };
 
 export type PatchBotsByBotIdSessionsBySessionIdSteerQueueByItemIdError = PatchBotsByBotIdSessionsBySessionIdSteerQueueByItemIdErrors[keyof PatchBotsByBotIdSessionsBySessionIdSteerQueueByItemIdErrors];
@@ -12556,11 +13280,11 @@ export type DeleteBotsByBotIdSettingsErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type DeleteBotsByBotIdSettingsError = DeleteBotsByBotIdSettingsErrors[keyof DeleteBotsByBotIdSettingsErrors];
@@ -12588,11 +13312,11 @@ export type GetBotsByBotIdSettingsErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type GetBotsByBotIdSettingsError = GetBotsByBotIdSettingsErrors[keyof GetBotsByBotIdSettingsErrors];
@@ -12625,15 +13349,19 @@ export type PostBotsByBotIdSettingsErrors = {
     /**
      * Bad Request
      */
-    400: ApperrorProblem;
+    400: ServerProblem;
+    /**
+     * Conflict
+     */
+    409: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
     /**
      * Service Unavailable
      */
-    503: ApperrorProblem;
+    503: ServerProblem;
 };
 
 export type PostBotsByBotIdSettingsError = PostBotsByBotIdSettingsErrors[keyof PostBotsByBotIdSettingsErrors];
@@ -12666,15 +13394,19 @@ export type PutBotsByBotIdSettingsErrors = {
     /**
      * Bad Request
      */
-    400: ApperrorProblem;
+    400: ServerProblem;
+    /**
+     * Conflict
+     */
+    409: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
     /**
      * Service Unavailable
      */
-    503: ApperrorProblem;
+    503: ServerProblem;
 };
 
 export type PutBotsByBotIdSettingsError = PutBotsByBotIdSettingsErrors[keyof PutBotsByBotIdSettingsErrors];
@@ -12704,19 +13436,19 @@ export type GetBotsByBotIdSkillsCatalogErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type GetBotsByBotIdSkillsCatalogError = GetBotsByBotIdSkillsCatalogErrors[keyof GetBotsByBotIdSkillsCatalogErrors];
@@ -12729,6 +13461,94 @@ export type GetBotsByBotIdSkillsCatalogResponses = {
 };
 
 export type GetBotsByBotIdSkillsCatalogResponse = GetBotsByBotIdSkillsCatalogResponses[keyof GetBotsByBotIdSkillsCatalogResponses];
+
+export type GetBotsByBotIdStarterPromptsData = {
+    body?: never;
+    path: {
+        /**
+         * Bot ID
+         */
+        bot_id: string;
+    };
+    query?: {
+        /**
+         * BCP 47 language tag the suggestions are written in. Defaults to en.
+         */
+        locale?: string;
+        /**
+         * Hash of the set the client already holds.
+         */
+        known_hash?: string;
+    };
+    url: '/bots/{bot_id}/starter-prompts';
+};
+
+export type GetBotsByBotIdStarterPromptsErrors = {
+    /**
+     * Bad Request
+     */
+    400: ServerProblem;
+    /**
+     * Forbidden
+     */
+    403: ServerProblem;
+    /**
+     * Internal Server Error
+     */
+    500: ServerProblem;
+};
+
+export type GetBotsByBotIdStarterPromptsError = GetBotsByBotIdStarterPromptsErrors[keyof GetBotsByBotIdStarterPromptsErrors];
+
+export type GetBotsByBotIdStarterPromptsResponses = {
+    /**
+     * OK
+     */
+    200: HandlersStarterPromptsResponse;
+};
+
+export type GetBotsByBotIdStarterPromptsResponse = GetBotsByBotIdStarterPromptsResponses[keyof GetBotsByBotIdStarterPromptsResponses];
+
+export type PostBotsByBotIdStarterPromptsRefreshData = {
+    /**
+     * Locale and the prompts on screen
+     */
+    body: HandlersStarterPromptsRefreshRequest;
+    path: {
+        /**
+         * Bot ID
+         */
+        bot_id: string;
+    };
+    query?: never;
+    url: '/bots/{bot_id}/starter-prompts/refresh';
+};
+
+export type PostBotsByBotIdStarterPromptsRefreshErrors = {
+    /**
+     * Bad Request
+     */
+    400: ServerProblem;
+    /**
+     * Forbidden
+     */
+    403: ServerProblem;
+    /**
+     * Internal Server Error
+     */
+    500: ServerProblem;
+};
+
+export type PostBotsByBotIdStarterPromptsRefreshError = PostBotsByBotIdStarterPromptsRefreshErrors[keyof PostBotsByBotIdStarterPromptsRefreshErrors];
+
+export type PostBotsByBotIdStarterPromptsRefreshResponses = {
+    /**
+     * OK
+     */
+    200: HandlersStarterPromptsResponse;
+};
+
+export type PostBotsByBotIdStarterPromptsRefreshResponse = PostBotsByBotIdStarterPromptsRefreshResponses[keyof PostBotsByBotIdStarterPromptsRefreshResponses];
 
 export type GetBotsByBotIdTokenUsageData = {
     body?: never;
@@ -12752,7 +13572,7 @@ export type GetBotsByBotIdTokenUsageData = {
          */
         model_id?: string;
         /**
-         * Optional session type: chat, discuss, schedule, or acp_agent. acp_agent filters by runtime.
+         * Optional session type: chat, discuss, schedule, acp_agent, or memory. acp_agent filters by runtime; memory selects memory LLM calls.
          */
         session_type?: string;
     };
@@ -12763,15 +13583,15 @@ export type GetBotsByBotIdTokenUsageErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type GetBotsByBotIdTokenUsageError = GetBotsByBotIdTokenUsageErrors[keyof GetBotsByBotIdTokenUsageErrors];
@@ -12807,7 +13627,7 @@ export type GetBotsByBotIdTokenUsageRecordsData = {
          */
         model_id?: string;
         /**
-         * Optional session type: chat, discuss, schedule, or acp_agent. acp_agent filters by runtime.
+         * Optional session type: chat, discuss, schedule, acp_agent, or memory. acp_agent filters by runtime; memory selects memory LLM calls.
          */
         session_type?: string;
         /**
@@ -12826,15 +13646,15 @@ export type GetBotsByBotIdTokenUsageRecordsErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type GetBotsByBotIdTokenUsageRecordsError = GetBotsByBotIdTokenUsageRecordsErrors[keyof GetBotsByBotIdTokenUsageRecordsErrors];
@@ -12871,23 +13691,23 @@ export type PostBotsByBotIdToolApprovalsByApprovalIdApproveErrors = {
     /**
      * Bad Request
      */
-    400: ApperrorProblem;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: ApperrorProblem;
+    403: ServerProblem;
     /**
      * Not Found
      */
-    404: ApperrorProblem;
+    404: ServerProblem;
     /**
      * Conflict
      */
-    409: ApperrorProblem;
+    409: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: ApperrorProblem;
+    500: ServerProblem;
 };
 
 export type PostBotsByBotIdToolApprovalsByApprovalIdApproveError = PostBotsByBotIdToolApprovalsByApprovalIdApproveErrors[keyof PostBotsByBotIdToolApprovalsByApprovalIdApproveErrors];
@@ -12926,23 +13746,23 @@ export type PostBotsByBotIdToolApprovalsByApprovalIdRejectErrors = {
     /**
      * Bad Request
      */
-    400: ApperrorProblem;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: ApperrorProblem;
+    403: ServerProblem;
     /**
      * Not Found
      */
-    404: ApperrorProblem;
+    404: ServerProblem;
     /**
      * Conflict
      */
-    409: ApperrorProblem;
+    409: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: ApperrorProblem;
+    500: ServerProblem;
 };
 
 export type PostBotsByBotIdToolApprovalsByApprovalIdRejectError = PostBotsByBotIdToolApprovalsByApprovalIdRejectErrors[keyof PostBotsByBotIdToolApprovalsByApprovalIdRejectErrors];
@@ -12979,15 +13799,15 @@ export type PostBotsByBotIdToolsErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type PostBotsByBotIdToolsError = PostBotsByBotIdToolsErrors[keyof PostBotsByBotIdToolsErrors];
@@ -13022,11 +13842,11 @@ export type PostBotsByBotIdTtsSynthesizeErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type PostBotsByBotIdTtsSynthesizeError = PostBotsByBotIdTtsSynthesizeErrors[keyof PostBotsByBotIdTtsSynthesizeErrors];
@@ -13056,15 +13876,15 @@ export type GetBotsByBotIdUserAccessErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type GetBotsByBotIdUserAccessError = GetBotsByBotIdUserAccessErrors[keyof GetBotsByBotIdUserAccessErrors];
@@ -13097,19 +13917,19 @@ export type PostBotsByBotIdUserAccessErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Conflict
      */
-    409: HandlersErrorResponse;
+    409: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type PostBotsByBotIdUserAccessError = PostBotsByBotIdUserAccessErrors[keyof PostBotsByBotIdUserAccessErrors];
@@ -13148,15 +13968,15 @@ export type GetBotsByBotIdUserAccessCandidatesErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type GetBotsByBotIdUserAccessCandidatesError = GetBotsByBotIdUserAccessCandidatesErrors[keyof GetBotsByBotIdUserAccessCandidatesErrors];
@@ -13190,19 +14010,19 @@ export type DeleteBotsByBotIdUserAccessByGrantIdErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type DeleteBotsByBotIdUserAccessByGrantIdError = DeleteBotsByBotIdUserAccessByGrantIdErrors[keyof DeleteBotsByBotIdUserAccessByGrantIdErrors];
@@ -13237,19 +14057,19 @@ export type PutBotsByBotIdUserAccessByGrantIdErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type PutBotsByBotIdUserAccessByGrantIdError = PutBotsByBotIdUserAccessByGrantIdErrors[keyof PutBotsByBotIdUserAccessByGrantIdErrors];
@@ -13282,15 +14102,27 @@ export type PostBotsByBotIdWebMessagesErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
+    /**
+     * Not Found
+     */
+    404: ServerProblem;
+    /**
+     * Conflict
+     */
+    409: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
+    /**
+     * Service Unavailable
+     */
+    503: ServerProblem;
 };
 
 export type PostBotsByBotIdWebMessagesError = PostBotsByBotIdWebMessagesErrors[keyof PostBotsByBotIdWebMessagesErrors];
@@ -13322,15 +14154,15 @@ export type GetBotsByBotIdWebStreamErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type GetBotsByBotIdWebStreamError = GetBotsByBotIdWebStreamErrors[keyof GetBotsByBotIdWebStreamErrors];
@@ -13360,15 +14192,15 @@ export type GetBotsByBotIdWebWsErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type GetBotsByBotIdWebWsError = GetBotsByBotIdWebWsErrors[keyof GetBotsByBotIdWebWsErrors];
@@ -13394,11 +14226,11 @@ export type GetBotsByBotIdWorkdirsErrors = {
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type GetBotsByBotIdWorkdirsError = GetBotsByBotIdWorkdirsErrors[keyof GetBotsByBotIdWorkdirsErrors];
@@ -13431,19 +14263,23 @@ export type PostBotsByBotIdWorkdirsErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
     /**
      * Conflict
      */
-    409: HandlersErrorResponse;
+    409: ServerProblem;
+    /**
+     * Service Unavailable
+     */
+    503: ServerProblem;
 };
 
 export type PostBotsByBotIdWorkdirsError = PostBotsByBotIdWorkdirsErrors[keyof PostBotsByBotIdWorkdirsErrors];
@@ -13456,6 +14292,61 @@ export type PostBotsByBotIdWorkdirsResponses = {
 };
 
 export type PostBotsByBotIdWorkdirsResponse = PostBotsByBotIdWorkdirsResponses[keyof PostBotsByBotIdWorkdirsResponses];
+
+export type GetBotsByBotIdWorkdirsDirectoriesData = {
+    body?: never;
+    path: {
+        /**
+         * Bot ID
+         */
+        bot_id: string;
+    };
+    query?: {
+        /**
+         * Workspace target ID; defaults to the native workspace
+         */
+        workspace_target_id?: string;
+        /**
+         * Absolute directory path on that target
+         */
+        path?: string;
+    };
+    url: '/bots/{bot_id}/workdirs/directories';
+};
+
+export type GetBotsByBotIdWorkdirsDirectoriesErrors = {
+    /**
+     * Bad Request
+     */
+    400: ServerProblem;
+    /**
+     * Forbidden
+     */
+    403: ServerProblem;
+    /**
+     * Not Found
+     */
+    404: ServerProblem;
+    /**
+     * Conflict
+     */
+    409: ServerProblem;
+    /**
+     * Service Unavailable
+     */
+    503: ServerProblem;
+};
+
+export type GetBotsByBotIdWorkdirsDirectoriesError = GetBotsByBotIdWorkdirsDirectoriesErrors[keyof GetBotsByBotIdWorkdirsDirectoriesErrors];
+
+export type GetBotsByBotIdWorkdirsDirectoriesResponses = {
+    /**
+     * OK
+     */
+    200: WorkdirDirectoriesResponse;
+};
+
+export type GetBotsByBotIdWorkdirsDirectoriesResponse = GetBotsByBotIdWorkdirsDirectoriesResponses[keyof GetBotsByBotIdWorkdirsDirectoriesResponses];
 
 export type DeleteBotsByBotIdWorkdirsByWorkdirIdData = {
     body?: never;
@@ -13477,11 +14368,11 @@ export type DeleteBotsByBotIdWorkdirsByWorkdirIdErrors = {
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
 };
 
 export type DeleteBotsByBotIdWorkdirsByWorkdirIdError = DeleteBotsByBotIdWorkdirsByWorkdirIdErrors[keyof DeleteBotsByBotIdWorkdirsByWorkdirIdErrors];
@@ -13516,15 +14407,15 @@ export type PatchBotsByBotIdWorkdirsByWorkdirIdErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
 };
 
 export type PatchBotsByBotIdWorkdirsByWorkdirIdError = PatchBotsByBotIdWorkdirsByWorkdirIdErrors[keyof PatchBotsByBotIdWorkdirsByWorkdirIdErrors];
@@ -13558,15 +14449,15 @@ export type GetBotsByBotIdWorkdirsByWorkdirIdGitBranchErrors = {
     /**
      * Forbidden
      */
-    403: ApperrorProblem;
+    403: ServerProblem;
     /**
      * Not Found
      */
-    404: ApperrorProblem;
+    404: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: ApperrorProblem;
+    500: ServerProblem;
 };
 
 export type GetBotsByBotIdWorkdirsByWorkdirIdGitBranchError = GetBotsByBotIdWorkdirsByWorkdirIdGitBranchErrors[keyof GetBotsByBotIdWorkdirsByWorkdirIdGitBranchErrors];
@@ -13603,19 +14494,19 @@ export type PostBotsByBotIdWorkdirsByWorkdirIdGitBranchErrors = {
     /**
      * Bad Request
      */
-    400: ApperrorProblem;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: ApperrorProblem;
+    403: ServerProblem;
     /**
      * Conflict
      */
-    409: ApperrorProblem;
+    409: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: ApperrorProblem;
+    500: ServerProblem;
 };
 
 export type PostBotsByBotIdWorkdirsByWorkdirIdGitBranchError = PostBotsByBotIdWorkdirsByWorkdirIdGitBranchErrors[keyof PostBotsByBotIdWorkdirsByWorkdirIdGitBranchErrors];
@@ -13645,11 +14536,11 @@ export type GetBotsByBotIdWorkspaceTargetsErrors = {
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type GetBotsByBotIdWorkspaceTargetsError = GetBotsByBotIdWorkspaceTargetsErrors[keyof GetBotsByBotIdWorkspaceTargetsErrors];
@@ -13682,15 +14573,23 @@ export type PutBotsByBotIdWorkspaceTargetsPrimaryErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
+    /**
+     * Conflict
+     */
+    409: ServerProblem;
+    /**
+     * Service Unavailable
+     */
+    503: ServerProblem;
 };
 
 export type PutBotsByBotIdWorkspaceTargetsPrimaryError = PutBotsByBotIdWorkspaceTargetsPrimaryErrors[keyof PutBotsByBotIdWorkspaceTargetsPrimaryErrors];
@@ -13722,15 +14621,15 @@ export type PutBotsByBotIdWorkspaceTargetsRemotesByRuntimeIdErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
 };
 
 export type PutBotsByBotIdWorkspaceTargetsRemotesByRuntimeIdError = PutBotsByBotIdWorkspaceTargetsRemotesByRuntimeIdErrors[keyof PutBotsByBotIdWorkspaceTargetsRemotesByRuntimeIdErrors];
@@ -13764,15 +14663,15 @@ export type DeleteBotsByBotIdWorkspaceTargetsByTargetIdErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
 };
 
 export type DeleteBotsByBotIdWorkspaceTargetsByTargetIdError = DeleteBotsByBotIdWorkspaceTargetsByTargetIdErrors[keyof DeleteBotsByBotIdWorkspaceTargetsByTargetIdErrors];
@@ -13807,15 +14706,23 @@ export type PutBotsByBotIdWorkspaceTargetsByTargetIdToolApprovalErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
+    /**
+     * Conflict
+     */
+    409: ServerProblem;
+    /**
+     * Service Unavailable
+     */
+    503: ServerProblem;
 };
 
 export type PutBotsByBotIdWorkspaceTargetsByTargetIdToolApprovalError = PutBotsByBotIdWorkspaceTargetsByTargetIdToolApprovalErrors[keyof PutBotsByBotIdWorkspaceTargetsByTargetIdToolApprovalErrors];
@@ -13843,19 +14750,19 @@ export type DeleteBotsByIdErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type DeleteBotsByIdError = DeleteBotsByIdErrors[keyof DeleteBotsByIdErrors];
@@ -13887,19 +14794,19 @@ export type GetBotsByIdErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type GetBotsByIdError = GetBotsByIdErrors[keyof GetBotsByIdErrors];
@@ -13932,23 +14839,23 @@ export type PutBotsByIdErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
     /**
      * Conflict
      */
-    409: ApperrorProblem;
+    409: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type PutBotsByIdError = PutBotsByIdErrors[keyof PutBotsByIdErrors];
@@ -13982,19 +14889,19 @@ export type DeleteBotsByIdChannelByPlatformErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
     /**
      * Service Unavailable
      */
-    503: ApperrorProblem;
+    503: ServerProblem;
 };
 
 export type DeleteBotsByIdChannelByPlatformError = DeleteBotsByIdChannelByPlatformErrors[keyof DeleteBotsByIdChannelByPlatformErrors];
@@ -14026,19 +14933,19 @@ export type GetBotsByIdChannelByPlatformErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type GetBotsByIdChannelByPlatformError = GetBotsByIdChannelByPlatformErrors[keyof GetBotsByIdChannelByPlatformErrors];
@@ -14075,27 +14982,27 @@ export type PutBotsByIdChannelByPlatformErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
     /**
      * Bad Gateway
      */
-    502: HandlersErrorResponse;
+    502: ServerProblem;
     /**
      * Service Unavailable
      */
-    503: ApperrorProblem;
+    503: ServerProblem;
 };
 
 export type PutBotsByIdChannelByPlatformError = PutBotsByIdChannelByPlatformErrors[keyof PutBotsByIdChannelByPlatformErrors];
@@ -14132,23 +15039,23 @@ export type PostBotsByIdChannelByPlatformSendErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
     /**
      * Service Unavailable
      */
-    503: ApperrorProblem;
+    503: ServerProblem;
 };
 
 export type PostBotsByIdChannelByPlatformSendError = PostBotsByIdChannelByPlatformSendErrors[keyof PostBotsByIdChannelByPlatformSendErrors];
@@ -14163,61 +15070,6 @@ export type PostBotsByIdChannelByPlatformSendResponses = {
 };
 
 export type PostBotsByIdChannelByPlatformSendResponse = PostBotsByIdChannelByPlatformSendResponses[keyof PostBotsByIdChannelByPlatformSendResponses];
-
-export type PostBotsByIdChannelByPlatformSendChatData = {
-    /**
-     * Send payload
-     */
-    body: ChannelSendRequest;
-    path: {
-        /**
-         * Bot ID
-         */
-        id: string;
-        /**
-         * Channel platform
-         */
-        platform: string;
-    };
-    query?: never;
-    url: '/bots/{id}/channel/{platform}/send_chat';
-};
-
-export type PostBotsByIdChannelByPlatformSendChatErrors = {
-    /**
-     * Bad Request
-     */
-    400: HandlersErrorResponse;
-    /**
-     * Unauthorized
-     */
-    401: HandlersErrorResponse;
-    /**
-     * Forbidden
-     */
-    403: HandlersErrorResponse;
-    /**
-     * Internal Server Error
-     */
-    500: HandlersErrorResponse;
-    /**
-     * Service Unavailable
-     */
-    503: ApperrorProblem;
-};
-
-export type PostBotsByIdChannelByPlatformSendChatError = PostBotsByIdChannelByPlatformSendChatErrors[keyof PostBotsByIdChannelByPlatformSendChatErrors];
-
-export type PostBotsByIdChannelByPlatformSendChatResponses = {
-    /**
-     * OK
-     */
-    200: {
-        [key: string]: string;
-    };
-};
-
-export type PostBotsByIdChannelByPlatformSendChatResponse = PostBotsByIdChannelByPlatformSendChatResponses[keyof PostBotsByIdChannelByPlatformSendChatResponses];
 
 export type PatchBotsByIdChannelByPlatformStatusData = {
     /**
@@ -14242,27 +15094,27 @@ export type PatchBotsByIdChannelByPlatformStatusErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
     /**
      * Bad Gateway
      */
-    502: HandlersErrorResponse;
+    502: ServerProblem;
     /**
      * Service Unavailable
      */
-    503: ApperrorProblem;
+    503: ServerProblem;
 };
 
 export type PatchBotsByIdChannelByPlatformStatusError = PatchBotsByIdChannelByPlatformStatusErrors[keyof PatchBotsByIdChannelByPlatformStatusErrors];
@@ -14299,23 +15151,23 @@ export type PostBotsByIdChannelByPlatformWebhookEndpointErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
     /**
      * Bad Gateway
      */
-    502: HandlersErrorResponse;
+    502: ServerProblem;
     /**
      * Service Unavailable
      */
-    503: ApperrorProblem;
+    503: ServerProblem;
 };
 
 export type PostBotsByIdChannelByPlatformWebhookEndpointError = PostBotsByIdChannelByPlatformWebhookEndpointErrors[keyof PostBotsByIdChannelByPlatformWebhookEndpointErrors];
@@ -14328,6 +15180,48 @@ export type PostBotsByIdChannelByPlatformWebhookEndpointResponses = {
 };
 
 export type PostBotsByIdChannelByPlatformWebhookEndpointResponse = PostBotsByIdChannelByPlatformWebhookEndpointResponses[keyof PostBotsByIdChannelByPlatformWebhookEndpointResponses];
+
+export type GetBotsByIdChannelsData = {
+    body?: never;
+    path: {
+        /**
+         * Bot ID
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/bots/{id}/channels';
+};
+
+export type GetBotsByIdChannelsErrors = {
+    /**
+     * Bad Request
+     */
+    400: ServerProblem;
+    /**
+     * Forbidden
+     */
+    403: ServerProblem;
+    /**
+     * Not Found
+     */
+    404: ServerProblem;
+    /**
+     * Internal Server Error
+     */
+    500: ServerProblem;
+};
+
+export type GetBotsByIdChannelsError = GetBotsByIdChannelsErrors[keyof GetBotsByIdChannelsErrors];
+
+export type GetBotsByIdChannelsResponses = {
+    /**
+     * OK
+     */
+    200: HandlersListBotChannelsResponse;
+};
+
+export type GetBotsByIdChannelsResponse = GetBotsByIdChannelsResponses[keyof GetBotsByIdChannelsResponses];
 
 export type GetBotsByIdChecksData = {
     body?: never;
@@ -14345,19 +15239,19 @@ export type GetBotsByIdChecksErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type GetBotsByIdChecksError = GetBotsByIdChecksErrors[keyof GetBotsByIdChecksErrors];
@@ -14390,19 +15284,19 @@ export type PutBotsByIdOwnerErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type PutBotsByIdOwnerError = PutBotsByIdOwnerErrors[keyof PutBotsByIdOwnerErrors];
@@ -14427,7 +15321,7 @@ export type GetChannelsErrors = {
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type GetChannelsError = GetChannelsErrors[keyof GetChannelsErrors];
@@ -14457,11 +15351,11 @@ export type GetChannelsByPlatformErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
 };
 
 export type GetChannelsByPlatformError = GetChannelsByPlatformErrors[keyof GetChannelsByPlatformErrors];
@@ -14486,15 +15380,15 @@ export type GetConnectorsCatalogErrors = {
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Bad Gateway
      */
-    502: ApperrorProblem;
+    502: ServerProblem;
     /**
      * Service Unavailable
      */
-    503: ApperrorProblem;
+    503: ServerProblem;
 };
 
 export type GetConnectorsCatalogError = GetConnectorsCatalogErrors[keyof GetConnectorsCatalogErrors];
@@ -14507,361 +15401,6 @@ export type GetConnectorsCatalogResponses = {
 };
 
 export type GetConnectorsCatalogResponse = GetConnectorsCatalogResponses[keyof GetConnectorsCatalogResponses];
-
-export type GetEmailProvidersData = {
-    body?: never;
-    path?: never;
-    query?: {
-        /**
-         * Provider type filter
-         */
-        provider?: string;
-    };
-    url: '/email-providers';
-};
-
-export type GetEmailProvidersErrors = {
-    /**
-     * Internal Server Error
-     */
-    500: HandlersErrorResponse;
-};
-
-export type GetEmailProvidersError = GetEmailProvidersErrors[keyof GetEmailProvidersErrors];
-
-export type GetEmailProvidersResponses = {
-    /**
-     * OK
-     */
-    200: Array<EmailProviderResponse>;
-};
-
-export type GetEmailProvidersResponse = GetEmailProvidersResponses[keyof GetEmailProvidersResponses];
-
-export type PostEmailProvidersData = {
-    /**
-     * Email provider configuration
-     */
-    body: EmailCreateProviderRequest;
-    path?: never;
-    query?: never;
-    url: '/email-providers';
-};
-
-export type PostEmailProvidersErrors = {
-    /**
-     * Bad Request
-     */
-    400: HandlersErrorResponse;
-    /**
-     * Internal Server Error
-     */
-    500: HandlersErrorResponse;
-};
-
-export type PostEmailProvidersError = PostEmailProvidersErrors[keyof PostEmailProvidersErrors];
-
-export type PostEmailProvidersResponses = {
-    /**
-     * Created
-     */
-    201: EmailProviderResponse;
-};
-
-export type PostEmailProvidersResponse = PostEmailProvidersResponses[keyof PostEmailProvidersResponses];
-
-export type GetEmailProvidersMetaData = {
-    body?: never;
-    path?: never;
-    query?: never;
-    url: '/email-providers/meta';
-};
-
-export type GetEmailProvidersMetaResponses = {
-    /**
-     * OK
-     */
-    200: Array<EmailProviderMeta>;
-};
-
-export type GetEmailProvidersMetaResponse = GetEmailProvidersMetaResponses[keyof GetEmailProvidersMetaResponses];
-
-export type DeleteEmailProvidersByIdData = {
-    body?: never;
-    path: {
-        /**
-         * Provider ID
-         */
-        id: string;
-    };
-    query?: never;
-    url: '/email-providers/{id}';
-};
-
-export type DeleteEmailProvidersByIdErrors = {
-    /**
-     * Internal Server Error
-     */
-    500: HandlersErrorResponse;
-};
-
-export type DeleteEmailProvidersByIdError = DeleteEmailProvidersByIdErrors[keyof DeleteEmailProvidersByIdErrors];
-
-export type DeleteEmailProvidersByIdResponses = {
-    /**
-     * No Content
-     */
-    204: unknown;
-};
-
-export type GetEmailProvidersByIdData = {
-    body?: never;
-    path: {
-        /**
-         * Provider ID
-         */
-        id: string;
-    };
-    query?: never;
-    url: '/email-providers/{id}';
-};
-
-export type GetEmailProvidersByIdErrors = {
-    /**
-     * Not Found
-     */
-    404: HandlersErrorResponse;
-};
-
-export type GetEmailProvidersByIdError = GetEmailProvidersByIdErrors[keyof GetEmailProvidersByIdErrors];
-
-export type GetEmailProvidersByIdResponses = {
-    /**
-     * OK
-     */
-    200: EmailProviderResponse;
-};
-
-export type GetEmailProvidersByIdResponse = GetEmailProvidersByIdResponses[keyof GetEmailProvidersByIdResponses];
-
-export type PutEmailProvidersByIdData = {
-    /**
-     * Updated configuration
-     */
-    body: EmailUpdateProviderRequest;
-    path: {
-        /**
-         * Provider ID
-         */
-        id: string;
-    };
-    query?: never;
-    url: '/email-providers/{id}';
-};
-
-export type PutEmailProvidersByIdErrors = {
-    /**
-     * Bad Request
-     */
-    400: HandlersErrorResponse;
-    /**
-     * Internal Server Error
-     */
-    500: HandlersErrorResponse;
-};
-
-export type PutEmailProvidersByIdError = PutEmailProvidersByIdErrors[keyof PutEmailProvidersByIdErrors];
-
-export type PutEmailProvidersByIdResponses = {
-    /**
-     * OK
-     */
-    200: EmailProviderResponse;
-};
-
-export type PutEmailProvidersByIdResponse = PutEmailProvidersByIdResponses[keyof PutEmailProvidersByIdResponses];
-
-export type GetEmailProvidersByIdOauthAuthorizeData = {
-    body?: never;
-    path: {
-        /**
-         * Email provider ID
-         */
-        id: string;
-    };
-    query?: never;
-    url: '/email-providers/{id}/oauth/authorize';
-};
-
-export type GetEmailProvidersByIdOauthAuthorizeErrors = {
-    /**
-     * Bad Request
-     */
-    400: HandlersErrorResponse;
-    /**
-     * Not Found
-     */
-    404: HandlersErrorResponse;
-};
-
-export type GetEmailProvidersByIdOauthAuthorizeError = GetEmailProvidersByIdOauthAuthorizeErrors[keyof GetEmailProvidersByIdOauthAuthorizeErrors];
-
-export type GetEmailProvidersByIdOauthAuthorizeResponses = {
-    /**
-     * OK
-     */
-    200: {
-        [key: string]: string;
-    };
-};
-
-export type GetEmailProvidersByIdOauthAuthorizeResponse = GetEmailProvidersByIdOauthAuthorizeResponses[keyof GetEmailProvidersByIdOauthAuthorizeResponses];
-
-export type GetEmailProvidersByIdOauthStatusData = {
-    body?: never;
-    path: {
-        /**
-         * Email provider ID
-         */
-        id: string;
-    };
-    query?: never;
-    url: '/email-providers/{id}/oauth/status';
-};
-
-export type GetEmailProvidersByIdOauthStatusErrors = {
-    /**
-     * Bad Request
-     */
-    400: HandlersErrorResponse;
-    /**
-     * Not Found
-     */
-    404: HandlersErrorResponse;
-};
-
-export type GetEmailProvidersByIdOauthStatusError = GetEmailProvidersByIdOauthStatusErrors[keyof GetEmailProvidersByIdOauthStatusErrors];
-
-export type GetEmailProvidersByIdOauthStatusResponses = {
-    /**
-     * OK
-     */
-    200: HandlersEmailOAuthStatusResponse;
-};
-
-export type GetEmailProvidersByIdOauthStatusResponse = GetEmailProvidersByIdOauthStatusResponses[keyof GetEmailProvidersByIdOauthStatusResponses];
-
-export type DeleteEmailProvidersByIdOauthTokenData = {
-    body?: never;
-    path: {
-        /**
-         * Email provider ID
-         */
-        id: string;
-    };
-    query?: never;
-    url: '/email-providers/{id}/oauth/token';
-};
-
-export type DeleteEmailProvidersByIdOauthTokenErrors = {
-    /**
-     * Bad Request
-     */
-    400: HandlersErrorResponse;
-    /**
-     * Not Found
-     */
-    404: HandlersErrorResponse;
-};
-
-export type DeleteEmailProvidersByIdOauthTokenError = DeleteEmailProvidersByIdOauthTokenErrors[keyof DeleteEmailProvidersByIdOauthTokenErrors];
-
-export type DeleteEmailProvidersByIdOauthTokenResponses = {
-    /**
-     * No Content
-     */
-    204: unknown;
-};
-
-export type PostEmailMailgunWebhookByConfigIdData = {
-    body?: never;
-    path: {
-        /**
-         * Email provider config ID
-         */
-        config_id: string;
-    };
-    query?: never;
-    url: '/email/mailgun/webhook/{config_id}';
-};
-
-export type PostEmailMailgunWebhookByConfigIdErrors = {
-    /**
-     * Bad Request
-     */
-    400: HandlersErrorResponse;
-    /**
-     * Forbidden
-     */
-    403: HandlersErrorResponse;
-    /**
-     * Internal Server Error
-     */
-    500: HandlersErrorResponse;
-};
-
-export type PostEmailMailgunWebhookByConfigIdError = PostEmailMailgunWebhookByConfigIdErrors[keyof PostEmailMailgunWebhookByConfigIdErrors];
-
-export type PostEmailMailgunWebhookByConfigIdResponses = {
-    /**
-     * OK
-     */
-    200: {
-        [key: string]: string;
-    };
-};
-
-export type PostEmailMailgunWebhookByConfigIdResponse = PostEmailMailgunWebhookByConfigIdResponses[keyof PostEmailMailgunWebhookByConfigIdResponses];
-
-export type GetEmailOauthCallbackData = {
-    body?: never;
-    path?: never;
-    query: {
-        /**
-         * Authorization code
-         */
-        code: string;
-        /**
-         * State parameter
-         */
-        state: string;
-    };
-    url: '/email/oauth/callback';
-};
-
-export type GetEmailOauthCallbackErrors = {
-    /**
-     * Bad Request
-     */
-    400: HandlersErrorResponse;
-    /**
-     * Internal Server Error
-     */
-    500: HandlersErrorResponse;
-};
-
-export type GetEmailOauthCallbackError = GetEmailOauthCallbackErrors[keyof GetEmailOauthCallbackErrors];
-
-export type GetEmailOauthCallbackResponses = {
-    /**
-     * OK
-     */
-    200: {
-        [key: string]: string;
-    };
-};
-
-export type GetEmailOauthCallbackResponse = GetEmailOauthCallbackResponses[keyof GetEmailOauthCallbackResponses];
 
 export type GetFetchProvidersData = {
     body?: never;
@@ -14879,7 +15418,7 @@ export type GetFetchProvidersErrors = {
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type GetFetchProvidersError = GetFetchProvidersErrors[keyof GetFetchProvidersErrors];
@@ -14907,11 +15446,11 @@ export type PostFetchProvidersErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type PostFetchProvidersError = PostFetchProvidersErrors[keyof PostFetchProvidersErrors];
@@ -14957,11 +15496,11 @@ export type DeleteFetchProvidersByIdErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type DeleteFetchProvidersByIdError = DeleteFetchProvidersByIdErrors[keyof DeleteFetchProvidersByIdErrors];
@@ -14989,11 +15528,11 @@ export type GetFetchProvidersByIdErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
 };
 
 export type GetFetchProvidersByIdError = GetFetchProvidersByIdErrors[keyof GetFetchProvidersByIdErrors];
@@ -15026,11 +15565,11 @@ export type PutFetchProvidersByIdErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type PutFetchProvidersByIdError = PutFetchProvidersByIdErrors[keyof PutFetchProvidersByIdErrors];
@@ -15044,219 +15583,62 @@ export type PutFetchProvidersByIdResponses = {
 
 export type PutFetchProvidersByIdResponse = PutFetchProvidersByIdResponses[keyof PutFetchProvidersByIdResponses];
 
-export type GetMemoryProvidersData = {
+export type GetMemoryConfigData = {
     body?: never;
     path?: never;
     query?: never;
-    url: '/memory-providers';
+    url: '/memory/config';
 };
 
-export type GetMemoryProvidersErrors = {
+export type GetMemoryConfigErrors = {
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
-export type GetMemoryProvidersError = GetMemoryProvidersErrors[keyof GetMemoryProvidersErrors];
+export type GetMemoryConfigError = GetMemoryConfigErrors[keyof GetMemoryConfigErrors];
 
-export type GetMemoryProvidersResponses = {
+export type GetMemoryConfigResponses = {
     /**
      * OK
      */
-    200: Array<AdaptersProviderGetResponse>;
+    200: AdaptersMemoryConfig;
 };
 
-export type GetMemoryProvidersResponse = GetMemoryProvidersResponses[keyof GetMemoryProvidersResponses];
+export type GetMemoryConfigResponse = GetMemoryConfigResponses[keyof GetMemoryConfigResponses];
 
-export type PostMemoryProvidersData = {
+export type PutMemoryConfigData = {
     /**
-     * Memory provider configuration
+     * Built-in Memory configuration
      */
-    body: AdaptersProviderCreateRequest;
+    body: AdaptersMemoryConfigUpdateRequest;
     path?: never;
     query?: never;
-    url: '/memory-providers';
+    url: '/memory/config';
 };
 
-export type PostMemoryProvidersErrors = {
+export type PutMemoryConfigErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
-export type PostMemoryProvidersError = PostMemoryProvidersErrors[keyof PostMemoryProvidersErrors];
+export type PutMemoryConfigError = PutMemoryConfigErrors[keyof PutMemoryConfigErrors];
 
-export type PostMemoryProvidersResponses = {
-    /**
-     * Created
-     */
-    201: AdaptersProviderGetResponse;
-};
-
-export type PostMemoryProvidersResponse = PostMemoryProvidersResponses[keyof PostMemoryProvidersResponses];
-
-export type GetMemoryProvidersMetaData = {
-    body?: never;
-    path?: never;
-    query?: never;
-    url: '/memory-providers/meta';
-};
-
-export type GetMemoryProvidersMetaResponses = {
+export type PutMemoryConfigResponses = {
     /**
      * OK
      */
-    200: Array<AdaptersProviderMeta>;
+    200: AdaptersMemoryConfig;
 };
 
-export type GetMemoryProvidersMetaResponse = GetMemoryProvidersMetaResponses[keyof GetMemoryProvidersMetaResponses];
-
-export type DeleteMemoryProvidersByIdData = {
-    body?: never;
-    path: {
-        /**
-         * Provider ID
-         */
-        id: string;
-    };
-    query?: never;
-    url: '/memory-providers/{id}';
-};
-
-export type DeleteMemoryProvidersByIdErrors = {
-    /**
-     * Bad Request
-     */
-    400: HandlersErrorResponse;
-    /**
-     * Internal Server Error
-     */
-    500: HandlersErrorResponse;
-};
-
-export type DeleteMemoryProvidersByIdError = DeleteMemoryProvidersByIdErrors[keyof DeleteMemoryProvidersByIdErrors];
-
-export type DeleteMemoryProvidersByIdResponses = {
-    /**
-     * No Content
-     */
-    204: unknown;
-};
-
-export type GetMemoryProvidersByIdData = {
-    body?: never;
-    path: {
-        /**
-         * Provider ID
-         */
-        id: string;
-    };
-    query?: never;
-    url: '/memory-providers/{id}';
-};
-
-export type GetMemoryProvidersByIdErrors = {
-    /**
-     * Bad Request
-     */
-    400: HandlersErrorResponse;
-    /**
-     * Not Found
-     */
-    404: HandlersErrorResponse;
-};
-
-export type GetMemoryProvidersByIdError = GetMemoryProvidersByIdErrors[keyof GetMemoryProvidersByIdErrors];
-
-export type GetMemoryProvidersByIdResponses = {
-    /**
-     * OK
-     */
-    200: AdaptersProviderGetResponse;
-};
-
-export type GetMemoryProvidersByIdResponse = GetMemoryProvidersByIdResponses[keyof GetMemoryProvidersByIdResponses];
-
-export type PutMemoryProvidersByIdData = {
-    /**
-     * Updated configuration
-     */
-    body: AdaptersProviderUpdateRequest;
-    path: {
-        /**
-         * Provider ID
-         */
-        id: string;
-    };
-    query?: never;
-    url: '/memory-providers/{id}';
-};
-
-export type PutMemoryProvidersByIdErrors = {
-    /**
-     * Bad Request
-     */
-    400: HandlersErrorResponse;
-    /**
-     * Internal Server Error
-     */
-    500: HandlersErrorResponse;
-};
-
-export type PutMemoryProvidersByIdError = PutMemoryProvidersByIdErrors[keyof PutMemoryProvidersByIdErrors];
-
-export type PutMemoryProvidersByIdResponses = {
-    /**
-     * OK
-     */
-    200: AdaptersProviderGetResponse;
-};
-
-export type PutMemoryProvidersByIdResponse = PutMemoryProvidersByIdResponses[keyof PutMemoryProvidersByIdResponses];
-
-export type GetMemoryProvidersByIdStatusData = {
-    body?: never;
-    path: {
-        /**
-         * Provider ID
-         */
-        id: string;
-    };
-    query?: never;
-    url: '/memory-providers/{id}/status';
-};
-
-export type GetMemoryProvidersByIdStatusErrors = {
-    /**
-     * Bad Request
-     */
-    400: HandlersErrorResponse;
-    /**
-     * Not Found
-     */
-    404: HandlersErrorResponse;
-    /**
-     * Internal Server Error
-     */
-    500: HandlersErrorResponse;
-};
-
-export type GetMemoryProvidersByIdStatusError = GetMemoryProvidersByIdStatusErrors[keyof GetMemoryProvidersByIdStatusErrors];
-
-export type GetMemoryProvidersByIdStatusResponses = {
-    /**
-     * OK
-     */
-    200: AdaptersProviderStatusResponse;
-};
-
-export type GetMemoryProvidersByIdStatusResponse = GetMemoryProvidersByIdStatusResponses[keyof GetMemoryProvidersByIdStatusResponses];
+export type PutMemoryConfigResponse = PutMemoryConfigResponses[keyof PutMemoryConfigResponses];
 
 export type GetModelsData = {
     body?: never;
@@ -15278,11 +15660,11 @@ export type GetModelsErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type GetModelsError = GetModelsErrors[keyof GetModelsErrors];
@@ -15310,11 +15692,19 @@ export type PostModelsErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
+    /**
+     * Forbidden
+     */
+    403: ServerProblem;
+    /**
+     * Conflict
+     */
+    409: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type PostModelsError = PostModelsErrors[keyof PostModelsErrors];
@@ -15344,11 +15734,11 @@ export type GetModelsCountErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type GetModelsCountError = GetModelsCountErrors[keyof GetModelsCountErrors];
@@ -15378,15 +15768,23 @@ export type DeleteModelsModelByModelIdErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
+    /**
+     * Forbidden
+     */
+    403: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
+    /**
+     * Conflict
+     */
+    409: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type DeleteModelsModelByModelIdError = DeleteModelsModelByModelIdErrors[keyof DeleteModelsModelByModelIdErrors];
@@ -15414,15 +15812,23 @@ export type GetModelsModelByModelIdErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
+    /**
+     * Forbidden
+     */
+    403: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
+    /**
+     * Conflict
+     */
+    409: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type GetModelsModelByModelIdError = GetModelsModelByModelIdErrors[keyof GetModelsModelByModelIdErrors];
@@ -15455,15 +15861,19 @@ export type PutModelsModelByModelIdErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
+    /**
+     * Conflict
+     */
+    409: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type PutModelsModelByModelIdError = PutModelsModelByModelIdErrors[keyof PutModelsModelByModelIdErrors];
@@ -15493,15 +15903,19 @@ export type DeleteModelsByIdErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
+    /**
+     * Forbidden
+     */
+    403: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type DeleteModelsByIdError = DeleteModelsByIdErrors[keyof DeleteModelsByIdErrors];
@@ -15529,15 +15943,19 @@ export type GetModelsByIdErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
+    /**
+     * Forbidden
+     */
+    403: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type GetModelsByIdError = GetModelsByIdErrors[keyof GetModelsByIdErrors];
@@ -15570,15 +15988,19 @@ export type PutModelsByIdErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
+    /**
+     * Conflict
+     */
+    409: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type PutModelsByIdError = PutModelsByIdErrors[keyof PutModelsByIdErrors];
@@ -15608,15 +16030,15 @@ export type PostModelsByIdTestErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type PostModelsByIdTestError = PostModelsByIdTestErrors[keyof PostModelsByIdTestErrors];
@@ -15704,11 +16126,11 @@ export type GetProviderTemplatesErrors = {
     /**
      * Bad Request
      */
-    400: ApperrorProblem;
+    400: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: ApperrorProblem;
+    500: ServerProblem;
 };
 
 export type GetProviderTemplatesError = GetProviderTemplatesErrors[keyof GetProviderTemplatesErrors];
@@ -15738,11 +16160,11 @@ export type GetProviderTemplatesByIdErrors = {
     /**
      * Not Found
      */
-    404: ApperrorProblem;
+    404: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: ApperrorProblem;
+    500: ServerProblem;
 };
 
 export type GetProviderTemplatesByIdError = GetProviderTemplatesByIdErrors[keyof GetProviderTemplatesByIdErrors];
@@ -15767,7 +16189,7 @@ export type GetProvidersErrors = {
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type GetProvidersError = GetProvidersErrors[keyof GetProvidersErrors];
@@ -15795,11 +16217,15 @@ export type PostProvidersErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
+    /**
+     * Conflict
+     */
+    409: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type PostProvidersError = PostProvidersErrors[keyof PostProvidersErrors];
@@ -15813,6 +16239,48 @@ export type PostProvidersResponses = {
 
 export type PostProvidersResponse = PostProvidersResponses[keyof PostProvidersResponses];
 
+export type GetProvidersCatalogModelsData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * models.dev provider ID
+         */
+        source: string;
+        /**
+         * Memoh client protocol
+         */
+        client_type: string;
+    };
+    url: '/providers/catalog/models';
+};
+
+export type GetProvidersCatalogModelsErrors = {
+    /**
+     * Bad Request
+     */
+    400: ServerProblem;
+    /**
+     * Not Found
+     */
+    404: ServerProblem;
+    /**
+     * Service Unavailable
+     */
+    503: ServerProblem;
+};
+
+export type GetProvidersCatalogModelsError = GetProvidersCatalogModelsErrors[keyof GetProvidersCatalogModelsErrors];
+
+export type GetProvidersCatalogModelsResponses = {
+    /**
+     * OK
+     */
+    200: ModelcatalogResponse;
+};
+
+export type GetProvidersCatalogModelsResponse = GetProvidersCatalogModelsResponses[keyof GetProvidersCatalogModelsResponses];
+
 export type GetProvidersCountData = {
     body?: never;
     path?: never;
@@ -15824,7 +16292,7 @@ export type GetProvidersCountErrors = {
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type GetProvidersCountError = GetProvidersCountErrors[keyof GetProvidersCountErrors];
@@ -15852,19 +16320,19 @@ export type PostProvidersFromTemplateErrors = {
     /**
      * Bad Request
      */
-    400: ApperrorProblem;
+    400: ServerProblem;
     /**
      * Not Found
      */
-    404: ApperrorProblem;
+    404: ServerProblem;
     /**
      * Conflict
      */
-    409: ApperrorProblem;
+    409: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: ApperrorProblem;
+    500: ServerProblem;
 };
 
 export type PostProvidersFromTemplateError = PostProvidersFromTemplateErrors[keyof PostProvidersFromTemplateErrors];
@@ -15894,15 +16362,15 @@ export type GetProvidersNameByNameErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type GetProvidersNameByNameError = GetProvidersNameByNameErrors[keyof GetProvidersNameByNameErrors];
@@ -15936,7 +16404,7 @@ export type GetProvidersOauthCallbackErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
 };
 
 export type GetProvidersOauthCallbackError = GetProvidersOauthCallbackErrors[keyof GetProvidersOauthCallbackErrors];
@@ -15966,15 +16434,19 @@ export type DeleteProvidersByIdErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
+    /**
+     * Forbidden
+     */
+    403: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type DeleteProvidersByIdError = DeleteProvidersByIdErrors[keyof DeleteProvidersByIdErrors];
@@ -16002,15 +16474,19 @@ export type GetProvidersByIdErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
+    /**
+     * Forbidden
+     */
+    403: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type GetProvidersByIdError = GetProvidersByIdErrors[keyof GetProvidersByIdErrors];
@@ -16043,15 +16519,23 @@ export type PutProvidersByIdErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
+    /**
+     * Forbidden
+     */
+    403: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
+    /**
+     * Conflict
+     */
+    409: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type PutProvidersByIdError = PutProvidersByIdErrors[keyof PutProvidersByIdErrors];
@@ -16064,6 +16548,51 @@ export type PutProvidersByIdResponses = {
 };
 
 export type PutProvidersByIdResponse = PutProvidersByIdResponses[keyof PutProvidersByIdResponses];
+
+export type PostProvidersByIdImportCatalogModelsData = {
+    /**
+     * Models to preserve from a preceding manual creation
+     */
+    body?: ProvidersImportCatalogModelsRequest;
+    path: {
+        /**
+         * Provider ID (UUID)
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/providers/{id}/import-catalog-models';
+};
+
+export type PostProvidersByIdImportCatalogModelsErrors = {
+    /**
+     * Bad Request
+     */
+    400: ServerProblem;
+    /**
+     * Forbidden
+     */
+    403: ServerProblem;
+    /**
+     * Not Found
+     */
+    404: ServerProblem;
+    /**
+     * Service Unavailable
+     */
+    503: ServerProblem;
+};
+
+export type PostProvidersByIdImportCatalogModelsError = PostProvidersByIdImportCatalogModelsErrors[keyof PostProvidersByIdImportCatalogModelsErrors];
+
+export type PostProvidersByIdImportCatalogModelsResponses = {
+    /**
+     * OK
+     */
+    200: ProvidersImportModelsResponse;
+};
+
+export type PostProvidersByIdImportCatalogModelsResponse = PostProvidersByIdImportCatalogModelsResponses[keyof PostProvidersByIdImportCatalogModelsResponses];
 
 export type PostProvidersByIdImportModelsData = {
     /**
@@ -16084,15 +16613,19 @@ export type PostProvidersByIdImportModelsErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
+    /**
+     * Forbidden
+     */
+    403: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type PostProvidersByIdImportModelsError = PostProvidersByIdImportModelsErrors[keyof PostProvidersByIdImportModelsErrors];
@@ -16127,15 +16660,15 @@ export type GetProvidersByIdModelsErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type GetProvidersByIdModelsError = GetProvidersByIdModelsErrors[keyof GetProvidersByIdModelsErrors];
@@ -16165,11 +16698,11 @@ export type GetProvidersByIdOauthAuthorizeErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
 };
 
 export type GetProvidersByIdOauthAuthorizeError = GetProvidersByIdOauthAuthorizeErrors[keyof GetProvidersByIdOauthAuthorizeErrors];
@@ -16199,11 +16732,11 @@ export type PostProvidersByIdOauthPollErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
 };
 
 export type PostProvidersByIdOauthPollError = PostProvidersByIdOauthPollErrors[keyof PostProvidersByIdOauthPollErrors];
@@ -16233,11 +16766,11 @@ export type GetProvidersByIdOauthStatusErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
 };
 
 export type GetProvidersByIdOauthStatusError = GetProvidersByIdOauthStatusErrors[keyof GetProvidersByIdOauthStatusErrors];
@@ -16267,11 +16800,11 @@ export type DeleteProvidersByIdOauthTokenErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
 };
 
 export type DeleteProvidersByIdOauthTokenError = DeleteProvidersByIdOauthTokenErrors[keyof DeleteProvidersByIdOauthTokenErrors];
@@ -16282,6 +16815,48 @@ export type DeleteProvidersByIdOauthTokenResponses = {
      */
     204: unknown;
 };
+
+export type PostProvidersByIdSyncData = {
+    body?: never;
+    path: {
+        /**
+         * Provider ID (UUID)
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/providers/{id}/sync';
+};
+
+export type PostProvidersByIdSyncErrors = {
+    /**
+     * Bad Request
+     */
+    400: ServerProblem;
+    /**
+     * Forbidden
+     */
+    403: ServerProblem;
+    /**
+     * Not Found
+     */
+    404: ServerProblem;
+    /**
+     * Internal Server Error
+     */
+    500: ServerProblem;
+};
+
+export type PostProvidersByIdSyncError = PostProvidersByIdSyncErrors[keyof PostProvidersByIdSyncErrors];
+
+export type PostProvidersByIdSyncResponses = {
+    /**
+     * OK
+     */
+    200: ProvidersSyncModelsResponse;
+};
+
+export type PostProvidersByIdSyncResponse = PostProvidersByIdSyncResponses[keyof PostProvidersByIdSyncResponses];
 
 export type PostProvidersByIdTestData = {
     body?: never;
@@ -16299,15 +16874,15 @@ export type PostProvidersByIdTestErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type PostProvidersByIdTestError = PostProvidersByIdTestErrors[keyof PostProvidersByIdTestErrors];
@@ -16337,7 +16912,7 @@ export type GetSearchProvidersErrors = {
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type GetSearchProvidersError = GetSearchProvidersErrors[keyof GetSearchProvidersErrors];
@@ -16365,11 +16940,11 @@ export type PostSearchProvidersErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type PostSearchProvidersError = PostSearchProvidersErrors[keyof PostSearchProvidersErrors];
@@ -16415,11 +16990,15 @@ export type DeleteSearchProvidersByIdErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
+    /**
+     * Forbidden
+     */
+    403: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type DeleteSearchProvidersByIdError = DeleteSearchProvidersByIdErrors[keyof DeleteSearchProvidersByIdErrors];
@@ -16447,11 +17026,11 @@ export type GetSearchProvidersByIdErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
 };
 
 export type GetSearchProvidersByIdError = GetSearchProvidersByIdErrors[keyof GetSearchProvidersByIdErrors];
@@ -16484,11 +17063,11 @@ export type PutSearchProvidersByIdErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type PutSearchProvidersByIdError = PutSearchProvidersByIdErrors[keyof PutSearchProvidersByIdErrors];
@@ -16502,6 +17081,27 @@ export type PutSearchProvidersByIdResponses = {
 
 export type PutSearchProvidersByIdResponse = PutSearchProvidersByIdResponses[keyof PutSearchProvidersByIdResponses];
 
+export type GetSiteIconData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Public page or site URL; only its origin is fetched
+         */
+        url: string;
+    };
+    url: '/site-icon';
+};
+
+export type GetSiteIconResponses = {
+    /**
+     * OK
+     */
+    200: HandlersSiteIconResponse;
+};
+
+export type GetSiteIconResponse = GetSiteIconResponses[keyof GetSiteIconResponses];
+
 export type GetSpeechModelsData = {
     body?: never;
     path?: never;
@@ -16513,7 +17113,7 @@ export type GetSpeechModelsErrors = {
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type GetSpeechModelsError = GetSpeechModelsErrors[keyof GetSpeechModelsErrors];
@@ -16543,7 +17143,7 @@ export type GetSpeechModelsByIdErrors = {
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
 };
 
 export type GetSpeechModelsByIdError = GetSpeechModelsByIdErrors[keyof GetSpeechModelsByIdErrors];
@@ -16576,11 +17176,11 @@ export type PutSpeechModelsByIdErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type PutSpeechModelsByIdError = PutSpeechModelsByIdErrors[keyof PutSpeechModelsByIdErrors];
@@ -16610,7 +17210,7 @@ export type GetSpeechModelsByIdCapabilitiesErrors = {
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
 };
 
 export type GetSpeechModelsByIdCapabilitiesError = GetSpeechModelsByIdCapabilitiesErrors[keyof GetSpeechModelsByIdCapabilitiesErrors];
@@ -16643,11 +17243,11 @@ export type PostSpeechModelsByIdTestErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type PostSpeechModelsByIdTestError = PostSpeechModelsByIdTestErrors[keyof PostSpeechModelsByIdTestErrors];
@@ -16670,7 +17270,7 @@ export type GetSpeechProvidersErrors = {
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type GetSpeechProvidersError = GetSpeechProvidersErrors[keyof GetSpeechProvidersErrors];
@@ -16716,11 +17316,11 @@ export type GetSpeechProvidersByIdErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
 };
 
 export type GetSpeechProvidersByIdError = GetSpeechProvidersByIdErrors[keyof GetSpeechProvidersByIdErrors];
@@ -16750,15 +17350,15 @@ export type PostSpeechProvidersByIdImportModelsErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type PostSpeechProvidersByIdImportModelsError = PostSpeechProvidersByIdImportModelsErrors[keyof PostSpeechProvidersByIdImportModelsErrors];
@@ -16788,11 +17388,11 @@ export type GetSpeechProvidersByIdModelsErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type GetSpeechProvidersByIdModelsError = GetSpeechProvidersByIdModelsErrors[keyof GetSpeechProvidersByIdModelsErrors];
@@ -16850,11 +17450,11 @@ export type GetSupermarketAppsErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Bad Gateway
      */
-    502: HandlersErrorResponse;
+    502: ServerProblem;
 };
 
 export type GetSupermarketAppsError = GetSupermarketAppsErrors[keyof GetSupermarketAppsErrors];
@@ -16884,15 +17484,15 @@ export type GetSupermarketArtifactsIconByDigestErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
     /**
      * Bad Gateway
      */
-    502: HandlersErrorResponse;
+    502: ServerProblem;
 };
 
 export type GetSupermarketArtifactsIconByDigestError = GetSupermarketArtifactsIconByDigestErrors[keyof GetSupermarketArtifactsIconByDigestErrors];
@@ -16920,15 +17520,15 @@ export type GetSupermarketCategoriesErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
     /**
      * Bad Gateway
      */
-    502: HandlersErrorResponse;
+    502: ServerProblem;
 };
 
 export type GetSupermarketCategoriesError = GetSupermarketCategoriesErrors[keyof GetSupermarketCategoriesErrors];
@@ -16953,7 +17553,7 @@ export type GetSupermarketRegistriesErrors = {
     /**
      * Bad Gateway
      */
-    502: HandlersErrorResponse;
+    502: ServerProblem;
 };
 
 export type GetSupermarketRegistriesError = GetSupermarketRegistriesErrors[keyof GetSupermarketRegistriesErrors];
@@ -17008,15 +17608,15 @@ export type GetSupermarketRegistriesByRegistryIdAppsErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
     /**
      * Bad Gateway
      */
-    502: HandlersErrorResponse;
+    502: ServerProblem;
 };
 
 export type GetSupermarketRegistriesByRegistryIdAppsError = GetSupermarketRegistriesByRegistryIdAppsErrors[keyof GetSupermarketRegistriesByRegistryIdAppsErrors];
@@ -17050,15 +17650,15 @@ export type GetSupermarketRegistriesByRegistryIdAppsByAppIdErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
     /**
      * Bad Gateway
      */
-    502: HandlersErrorResponse;
+    502: ServerProblem;
 };
 
 export type GetSupermarketRegistriesByRegistryIdAppsByAppIdError = GetSupermarketRegistriesByRegistryIdAppsByAppIdErrors[keyof GetSupermarketRegistriesByRegistryIdAppsByAppIdErrors];
@@ -17096,15 +17696,15 @@ export type GetSupermarketRegistriesByRegistryIdAppsByAppIdReleasesByRevisionErr
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
     /**
      * Bad Gateway
      */
-    502: HandlersErrorResponse;
+    502: ServerProblem;
 };
 
 export type GetSupermarketRegistriesByRegistryIdAppsByAppIdReleasesByRevisionError = GetSupermarketRegistriesByRegistryIdAppsByAppIdReleasesByRevisionErrors[keyof GetSupermarketRegistriesByRegistryIdAppsByAppIdReleasesByRevisionErrors];
@@ -17142,15 +17742,15 @@ export type GetSupermarketRegistriesByRegistryIdAppsByAppIdSkillsBySkillIdErrors
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
     /**
      * Bad Gateway
      */
-    502: HandlersErrorResponse;
+    502: ServerProblem;
 };
 
 export type GetSupermarketRegistriesByRegistryIdAppsByAppIdSkillsBySkillIdError = GetSupermarketRegistriesByRegistryIdAppsByAppIdSkillsBySkillIdErrors[keyof GetSupermarketRegistriesByRegistryIdAppsByAppIdSkillsBySkillIdErrors];
@@ -17208,11 +17808,11 @@ export type GetSupermarketSkillsErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Bad Gateway
      */
-    502: HandlersErrorResponse;
+    502: ServerProblem;
 };
 
 export type GetSupermarketSkillsError = GetSupermarketSkillsErrors[keyof GetSupermarketSkillsErrors];
@@ -17237,7 +17837,7 @@ export type GetTranscriptionModelsErrors = {
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type GetTranscriptionModelsError = GetTranscriptionModelsErrors[keyof GetTranscriptionModelsErrors];
@@ -17267,7 +17867,7 @@ export type GetTranscriptionModelsByIdErrors = {
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
 };
 
 export type GetTranscriptionModelsByIdError = GetTranscriptionModelsByIdErrors[keyof GetTranscriptionModelsByIdErrors];
@@ -17300,11 +17900,11 @@ export type PutTranscriptionModelsByIdErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type PutTranscriptionModelsByIdError = PutTranscriptionModelsByIdErrors[keyof PutTranscriptionModelsByIdErrors];
@@ -17334,7 +17934,7 @@ export type GetTranscriptionModelsByIdCapabilitiesErrors = {
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
 };
 
 export type GetTranscriptionModelsByIdCapabilitiesError = GetTranscriptionModelsByIdCapabilitiesErrors[keyof GetTranscriptionModelsByIdCapabilitiesErrors];
@@ -17373,11 +17973,11 @@ export type PostTranscriptionModelsByIdTestErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type PostTranscriptionModelsByIdTestError = PostTranscriptionModelsByIdTestErrors[keyof PostTranscriptionModelsByIdTestErrors];
@@ -17402,7 +18002,7 @@ export type GetTranscriptionProvidersErrors = {
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type GetTranscriptionProvidersError = GetTranscriptionProvidersErrors[keyof GetTranscriptionProvidersErrors];
@@ -17448,11 +18048,11 @@ export type GetTranscriptionProvidersByIdErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
 };
 
 export type GetTranscriptionProvidersByIdError = GetTranscriptionProvidersByIdErrors[keyof GetTranscriptionProvidersByIdErrors];
@@ -17482,15 +18082,15 @@ export type PostTranscriptionProvidersByIdImportModelsErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type PostTranscriptionProvidersByIdImportModelsError = PostTranscriptionProvidersByIdImportModelsErrors[keyof PostTranscriptionProvidersByIdImportModelsErrors];
@@ -17520,11 +18120,11 @@ export type GetTranscriptionProvidersByIdModelsErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type GetTranscriptionProvidersByIdModelsError = GetTranscriptionProvidersByIdModelsErrors[keyof GetTranscriptionProvidersByIdModelsErrors];
@@ -17549,15 +18149,15 @@ export type GetUsersErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type GetUsersError = GetUsersErrors[keyof GetUsersErrors];
@@ -17585,15 +18185,15 @@ export type PostUsersErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type PostUsersError = PostUsersErrors[keyof PostUsersErrors];
@@ -17618,15 +18218,15 @@ export type GetUsersMeErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Unauthorized
      */
-    401: HandlersErrorResponse;
+    401: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type GetUsersMeError = GetUsersMeErrors[keyof GetUsersMeErrors];
@@ -17654,11 +18254,11 @@ export type PutUsersMeErrors = {
     /**
      * Bad Request
      */
-    400: ApperrorProblem;
+    400: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: ApperrorProblem;
+    500: ServerProblem;
 };
 
 export type PutUsersMeError = PutUsersMeErrors[keyof PutUsersMeErrors];
@@ -17672,6 +18272,31 @@ export type PutUsersMeResponses = {
 
 export type PutUsersMeResponse = PutUsersMeResponses[keyof PutUsersMeResponses];
 
+export type GetUsersMeAttentionEventsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/users/me/attention/events';
+};
+
+export type GetUsersMeAttentionEventsErrors = {
+    /**
+     * Internal Server Error
+     */
+    500: ServerProblem;
+};
+
+export type GetUsersMeAttentionEventsError = GetUsersMeAttentionEventsErrors[keyof GetUsersMeAttentionEventsErrors];
+
+export type GetUsersMeAttentionEventsResponses = {
+    /**
+     * SSE stream
+     */
+    200: string;
+};
+
+export type GetUsersMeAttentionEventsResponse = GetUsersMeAttentionEventsResponses[keyof GetUsersMeAttentionEventsResponses];
+
 export type GetUsersMeChannelIdentitiesData = {
     body?: never;
     path?: never;
@@ -17683,7 +18308,7 @@ export type GetUsersMeChannelIdentitiesErrors = {
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type GetUsersMeChannelIdentitiesError = GetUsersMeChannelIdentitiesErrors[keyof GetUsersMeChannelIdentitiesErrors];
@@ -17713,11 +18338,11 @@ export type DeleteUsersMeChannelIdentitiesByChannelIdentityIdErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type DeleteUsersMeChannelIdentitiesByChannelIdentityIdError = DeleteUsersMeChannelIdentitiesByChannelIdentityIdErrors[keyof DeleteUsersMeChannelIdentitiesByChannelIdentityIdErrors];
@@ -17743,11 +18368,11 @@ export type PostUsersMeChannelLinksErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type PostUsersMeChannelLinksError = PostUsersMeChannelLinksErrors[keyof PostUsersMeChannelLinksErrors];
@@ -17777,15 +18402,15 @@ export type GetUsersMeChannelsByPlatformErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type GetUsersMeChannelsByPlatformError = GetUsersMeChannelsByPlatformErrors[keyof GetUsersMeChannelsByPlatformErrors];
@@ -17818,11 +18443,11 @@ export type PutUsersMeChannelsByPlatformErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type PutUsersMeChannelsByPlatformError = PutUsersMeChannelsByPlatformErrors[keyof PutUsersMeChannelsByPlatformErrors];
@@ -17847,11 +18472,11 @@ export type GetUsersMeComputerAccessErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type GetUsersMeComputerAccessError = GetUsersMeComputerAccessErrors[keyof GetUsersMeComputerAccessErrors];
@@ -17879,11 +18504,11 @@ export type PutUsersMePasswordErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type PutUsersMePasswordError = PutUsersMePasswordErrors[keyof PutUsersMePasswordErrors];
@@ -17894,6 +18519,34 @@ export type PutUsersMePasswordResponses = {
      */
     204: unknown;
 };
+
+export type PutUsersMeReadStateData = {
+    /**
+     * Read state changes
+     */
+    body: HandlersSetReadStateRequest;
+    path?: never;
+    query?: never;
+    url: '/users/me/read-state';
+};
+
+export type PutUsersMeReadStateErrors = {
+    /**
+     * Bad Request
+     */
+    400: ServerProblem;
+};
+
+export type PutUsersMeReadStateError = PutUsersMeReadStateErrors[keyof PutUsersMeReadStateErrors];
+
+export type PutUsersMeReadStateResponses = {
+    /**
+     * OK
+     */
+    200: HandlersSetReadStateResponse;
+};
+
+export type PutUsersMeReadStateResponse = PutUsersMeReadStateResponses[keyof PutUsersMeReadStateResponses];
 
 export type GetUsersMeRuntimesData = {
     body?: never;
@@ -17906,7 +18559,7 @@ export type GetUsersMeRuntimesErrors = {
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type GetUsersMeRuntimesError = GetUsersMeRuntimesErrors[keyof GetUsersMeRuntimesErrors];
@@ -17934,15 +18587,15 @@ export type PostUsersMeRuntimesErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Conflict
      */
-    409: HandlersErrorResponse;
+    409: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type PostUsersMeRuntimesError = PostUsersMeRuntimesErrors[keyof PostUsersMeRuntimesErrors];
@@ -17972,15 +18625,15 @@ export type DeleteUsersMeRuntimesByIdErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type DeleteUsersMeRuntimesByIdError = DeleteUsersMeRuntimesByIdErrors[keyof DeleteUsersMeRuntimesByIdErrors];
@@ -17991,6 +18644,31 @@ export type DeleteUsersMeRuntimesByIdResponses = {
      */
     204: unknown;
 };
+
+export type GetUsersMeUnreadData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/users/me/unread';
+};
+
+export type GetUsersMeUnreadErrors = {
+    /**
+     * Internal Server Error
+     */
+    500: ServerProblem;
+};
+
+export type GetUsersMeUnreadError = GetUsersMeUnreadErrors[keyof GetUsersMeUnreadErrors];
+
+export type GetUsersMeUnreadResponses = {
+    /**
+     * OK
+     */
+    200: HandlersUnreadSessionsResponse;
+};
+
+export type GetUsersMeUnreadResponse = GetUsersMeUnreadResponses[keyof GetUsersMeUnreadResponses];
 
 export type DeleteUsersByIdData = {
     body?: never;
@@ -18008,23 +18686,23 @@ export type DeleteUsersByIdErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
     /**
      * Conflict
      */
-    409: HandlersErrorResponse;
+    409: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type DeleteUsersByIdError = DeleteUsersByIdErrors[keyof DeleteUsersByIdErrors];
@@ -18052,19 +18730,19 @@ export type GetUsersByIdErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type GetUsersByIdError = GetUsersByIdErrors[keyof GetUsersByIdErrors];
@@ -18097,23 +18775,23 @@ export type PutUsersByIdErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Forbidden
      */
-    403: HandlersErrorResponse;
+    403: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
     /**
      * Conflict
      */
-    409: HandlersErrorResponse;
+    409: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type PutUsersByIdError = PutUsersByIdErrors[keyof PutUsersByIdErrors];
@@ -18138,7 +18816,7 @@ export type GetVideoModelsErrors = {
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type GetVideoModelsError = GetVideoModelsErrors[keyof GetVideoModelsErrors];
@@ -18168,11 +18846,11 @@ export type GetVideoModelsByIdErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
 };
 
 export type GetVideoModelsByIdError = GetVideoModelsByIdErrors[keyof GetVideoModelsByIdErrors];
@@ -18205,15 +18883,15 @@ export type PutVideoModelsByIdErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type PutVideoModelsByIdError = PutVideoModelsByIdErrors[keyof PutVideoModelsByIdErrors];
@@ -18238,7 +18916,7 @@ export type GetVideoProvidersErrors = {
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type GetVideoProvidersError = GetVideoProvidersErrors[keyof GetVideoProvidersErrors];
@@ -18284,11 +18962,11 @@ export type GetVideoProvidersByIdErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Not Found
      */
-    404: HandlersErrorResponse;
+    404: ServerProblem;
 };
 
 export type GetVideoProvidersByIdError = GetVideoProvidersByIdErrors[keyof GetVideoProvidersByIdErrors];
@@ -18318,11 +18996,11 @@ export type PostVideoProvidersByIdImportModelsErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type PostVideoProvidersByIdImportModelsError = PostVideoProvidersByIdImportModelsErrors[keyof PostVideoProvidersByIdImportModelsErrors];
@@ -18352,11 +19030,11 @@ export type GetVideoProvidersByIdModelsErrors = {
     /**
      * Bad Request
      */
-    400: HandlersErrorResponse;
+    400: ServerProblem;
     /**
      * Internal Server Error
      */
-    500: HandlersErrorResponse;
+    500: ServerProblem;
 };
 
 export type GetVideoProvidersByIdModelsError = GetVideoProvidersByIdModelsErrors[keyof GetVideoProvidersByIdModelsErrors];
@@ -18397,7 +19075,7 @@ export type GetWorkspaceDependenciesErrors = {
     /**
      * Service Unavailable
      */
-    503: ApperrorProblem;
+    503: ServerProblem;
 };
 
 export type GetWorkspaceDependenciesError = GetWorkspaceDependenciesErrors[keyof GetWorkspaceDependenciesErrors];
@@ -18427,11 +19105,11 @@ export type GetWorkspaceDependenciesIconsByDigestErrors = {
     /**
      * Bad Request
      */
-    400: ApperrorProblem;
+    400: ServerProblem;
     /**
      * Not Found
      */
-    404: ApperrorProblem;
+    404: ServerProblem;
 };
 
 export type GetWorkspaceDependenciesIconsByDigestError = GetWorkspaceDependenciesIconsByDigestErrors[keyof GetWorkspaceDependenciesIconsByDigestErrors];
@@ -18442,3 +19120,77 @@ export type GetWorkspaceDependenciesIconsByDigestResponses = {
      */
     200: unknown;
 };
+
+export type GetWorkspaceClassesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/workspace/classes';
+};
+
+export type GetWorkspaceClassesErrors = {
+    /**
+     * Forbidden
+     */
+    403: ServerProblem;
+    /**
+     * Not Found
+     */
+    404: ServerProblem;
+    /**
+     * Internal Server Error
+     */
+    500: ServerProblem;
+    /**
+     * Service Unavailable
+     */
+    503: ServerProblem;
+};
+
+export type GetWorkspaceClassesError = GetWorkspaceClassesErrors[keyof GetWorkspaceClassesErrors];
+
+export type GetWorkspaceClassesResponses = {
+    /**
+     * OK
+     */
+    200: HandlersListWorkspaceClassesResponse;
+};
+
+export type GetWorkspaceClassesResponse = GetWorkspaceClassesResponses[keyof GetWorkspaceClassesResponses];
+
+export type GetWorkspaceResourceUsageData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/workspace/resource-usage';
+};
+
+export type GetWorkspaceResourceUsageErrors = {
+    /**
+     * Forbidden
+     */
+    403: ServerProblem;
+    /**
+     * Not Found
+     */
+    404: ServerProblem;
+    /**
+     * Internal Server Error
+     */
+    500: ServerProblem;
+    /**
+     * Service Unavailable
+     */
+    503: ServerProblem;
+};
+
+export type GetWorkspaceResourceUsageError = GetWorkspaceResourceUsageErrors[keyof GetWorkspaceResourceUsageErrors];
+
+export type GetWorkspaceResourceUsageResponses = {
+    /**
+     * OK
+     */
+    200: ContainerTeamResourceUsage;
+};
+
+export type GetWorkspaceResourceUsageResponse = GetWorkspaceResourceUsageResponses[keyof GetWorkspaceResourceUsageResponses];

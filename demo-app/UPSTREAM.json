@@ -1,12 +1,20 @@
 {
-  "repository": "https://github.com/felinics/Memoh",
-  "commit": "4167c488edd1217b16ccc93f2c6bfe9929189a6c",
-  "uiCommit": "ea7c0c6b6e60a9ddfebbe9ee4d2ff5ba99f19b13",
+  "source": "Memoh web app",
+  "version": "1.5.0",
+  "commit": "207587caf9b14af53286bc7f4fef6c89d173e8d1",
   "copied": [
     "apps/web",
-    "packages/ui",
+    "packages/config",
+    "packages/core",
     "packages/icons",
     "packages/sdk",
-    "patches"
+    "packages/ui",
+    "patches",
+    "scripts/check-patched-deps.mjs",
+    "scripts/generate-ui-targets.mjs"
+  ],
+  "omitted": [
+    "apps/web/AGENTS.md",
+    "apps/web/e2e"
   ]
 }

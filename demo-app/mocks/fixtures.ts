@@ -1,44 +1,92 @@
-import { codexModels, claudeCodeModels } from './agent-models'
-import { demoAgents, bots, now, installedSkills, dependencies, type RecordData } from './data'
-import { demoLocale } from './locale'
+import { defaultModel, now } from './data'
+import { demoText as t } from './locale'
 
-const ja = demoLocale === 'ja'
+const MiB = 1024 * 1024
+const DAY = 86_400_000
+const dayAgo = (days: number) => new Date(Date.parse(now) - days * DAY).toISOString()
 
-export function seedBotRoutes(): Map<string, any> {
-  const routes=new Map<string,any>()
-  for(const bot of bots) {
-    const base=`/bots/${bot.id}`
-    const put=(path:string,value:any)=>routes.set(base+path,value)
-    const memories=(ja
-      ? ['Alex は静かな午前中にディープワークをするのが好き。','読書トラッカーが今週のメインプロジェクト。','短い段落で、トレードオフをわかりやすく説明する。','リサーチの出典はノートと一緒に保存する。','昼食後に散歩をする。','金曜の午後はふりかえりのために空けておく。']
-      : ['Alex prefers quiet mornings for deep work.','The reading tracker is this week’s main project.','Use short paragraphs and explain tradeoffs clearly.','Save research sources alongside the notes.','Take a walk after lunch.','Keep Friday afternoons open for reflection.'])
-      .map((memory,i)=>({id:`memory-${i}`,memory,bot_id:bot.id,score:0.95,created_at:now,updated_at:now,metadata:{category:i<3?'preferences':'notes'}}))
-    put('/memory',{results:memories,relations:[],retrieval_mode:'graph'})
-    put('/memory/graph',{nodes:memories.map(m=>({id:m.id,label:m.memory.split(' ').slice(0,4).join(' '),memory:m.memory,count:1,memory_ids:[m.id]})),edges:memories.slice(1).map(m=>({source:'memory-0',target:m.id,rel:'related',weight:1}))})
-    put('/memory/status',{indexed_count:36,source_count:12,markdown_file_count:6,edge_count:18,provider_type:'builtin',memory_mode:'hybrid',can_manual_sync:true,encoder:{ok:true},pgvector:{ok:true},compact:{archive:true,rebuild_index:true,semantic:true}})
-    put('/memory/usage',{count:memories.length,total_text_bytes:4608,avg_text_bytes:768,estimated_storage_bytes:16384})
-    const days=Array.from({length:30},(_,i)=>({day:new Date(Date.now()-(29-i)*86400000).toISOString().slice(0,10),input_tokens:12000+i*413,output_tokens:3400+i*117,cache_read_tokens:8200+i*200,reasoning_tokens:420+i*40}))
-    put('/token-usage',{chat:days,discuss:days.map(d=>({...d,input_tokens:2400,output_tokens:680,cache_read_tokens:1200,reasoning_tokens:100})),schedule:days.map(d=>({...d,input_tokens:1800,output_tokens:540,cache_read_tokens:800,reasoning_tokens:80})),acp_agent:[],by_model:[{model_id:'model-1',model_name:'DeepSeek V4.1 Flash',model_slug:'deepseek-v4.1-flash',provider_name:'DeepSeek',input_tokens:325000,output_tokens:89000,cache_read_tokens:183000,reasoning_tokens:13000}]})
-    put('/token-usage/records',{items:days.slice(-12).reverse().map((d,i)=>({...d,id:`usage-${i}`,created_at:`${d.day}T08:00:00Z`,session_type:'chat',session_id:'session-welcome',model_id:'model-1',model_name:'DeepSeek V4.1 Flash',provider_name:'DeepSeek'})),total:12})
-    put('/mcp',{items:[{id:'mcp-files',bot_id:bot.id,name:'Filesystem',type:'stdio',config:{command:'npx',args:['-y','@modelcontextprotocol/server-filesystem','/data']},is_active:true,status:'connected',auth_type:'none',tools_cache:[{name:'read_file',description:'Read a workspace file',inputSchema:{type:'object',properties:{}}}],created_at:now,updated_at:now}]})
-    put('/schedule',{items:ja
-      ?[{id:'schedule-1',bot_id:bot.id,name:'朝のブリーフィング',description:'一日を見通しよく始めるために',pattern:'0 9 * * 1-5',command:'今日の優先事項と最近のノートをまとめて。',enabled:true,runtime_type:'native',run_target:'new_session',model_id:'model-1',current_calls:14,max_calls:0,created_at:now,updated_at:now},{id:'schedule-2',bot_id:bot.id,name:'週次のふりかえり',description:'ふり返って、来週の余白をつくる',pattern:'0 16 * * 5',command:'一週間のまとめを作って。',enabled:true,runtime_type:'native',run_target:'new_session',model_id:'model-0',current_calls:3,max_calls:0,created_at:now,updated_at:now}]
-      :[{id:'schedule-1',bot_id:bot.id,name:'Morning brief',description:'A little clarity to start the day',pattern:'0 9 * * 1-5',command:'Summarize my priorities and recent notes.',enabled:true,runtime_type:'native',run_target:'new_session',model_id:'model-1',current_calls:14,max_calls:0,created_at:now,updated_at:now},{id:'schedule-2',bot_id:bot.id,name:'Weekly reflection',description:'Look back and make space for next week',pattern:'0 16 * * 5',command:'Prepare a weekly summary.',enabled:true,runtime_type:'native',run_target:'new_session',model_id:'model-0',current_calls:3,max_calls:0,created_at:now,updated_at:now}]})
-    put('/connectors',{items:[{alias:'GitHub',connection_id:'connection-github',connector_type:'github',enabled:true,auth_method:'oauth',status:'active'},{alias:'Notion',connection_id:'connection-notion',connector_type:'notion',enabled:true,auth_method:'oauth',status:'active'}]})
-    put('/agents/agent-codex/models', codexModels)
-    put('/agents/agent-claude/models', claudeCodeModels)
-    put('/agents',{items:demoAgents.map(agent=>({...agent,bot_id:bot.id}))})
-    put('/container/skills',{skills:installedSkills})
-    const cap={hard_limit_supported:true,soft_limit_supported:true}
-    put('/container/metrics',{backend:'docker',supported:true,sampled_at:now,status:{exists:true,task_running:true},metrics:{cpu:{usage_percent:12.4,usage_nanocores:124000000},memory:{usage_bytes:384*1024*1024,limit_bytes:2048*1024*1024,usage_percent:18.75},storage:{used_bytes:128*1024*1024,path:'/data'}},resource_limits:{desired:{cpu_millicores:2000,memory_bytes:2147483648,storage_bytes:10737418240},applied:{cpu_millicores:2000,memory_bytes:2147483648,storage_bytes:10737418240},capabilities:{cpu:cap,memory:cap,storage:cap},observed:{cpu_usage_percent:12.4,memory_usage_bytes:402653184,memory_limit_bytes:2147483648,storage_used_bytes:134217728},status:'applied',backend:'docker',runtime_backend:'docker',workspace_backend:'container'}})
-    put('/email-bindings',[{id:'binding-1',bot_id:bot.id,provider_id:'email-0',email_address:'memoh@example.com',can_read:true,can_write:true,enabled:true,created_at:now}])
-    put('/email-outbox',{items:[{id:'mail-1',to:['alex@example.com'],subject:'Your weekly research digest',status:'sent',sent_at:now,created_at:now}]})
-    put('/compaction/logs',{items:[{id:'compact-1',created_at:now,status:'completed',tokens_before:82000,tokens_after:24000,summary:'Preserved project goals, preferences, and recent decisions.'}],total_count:1})
-    put('/dependencies',{items:structuredClone(dependencies),workspace_state:'running',platform:{os:'linux',arch:'amd64'},catalog_stale:false,catalog_fetched_at:now})
+const limits = { cpu_millicores: 2000, memory_bytes: 2048 * MiB, storage_bytes: 10 * 1024 * MiB }
+const limitSupport = { hard_limit_supported: true, soft_limit_supported: true }
+
+// A gentle weekday rhythm reads as real use without implying a measured result.
+const usage = Array.from({ length: 30 }, (_, i) => {
+  const date = new Date(Date.parse(now) - (29 - i) * DAY)
+  const scale = [0.35, 1, 1.25, 0.9, 1.15, 1.05, 0.4][date.getUTCDay()]! * (1 + (i % 5) * 0.06)
+  return {
+    day: date.toISOString().slice(0, 10), input_tokens: Math.round(16_000 * scale), output_tokens: Math.round(4_200 * scale),
+    cache_read_tokens: Math.round(9_000 * scale), reasoning_tokens: Math.round(900 * scale),
   }
-  return routes
+})
+const usageTotal = (key: 'input_tokens' | 'output_tokens' | 'cache_read_tokens' | 'reasoning_tokens') =>
+  usage.reduce((sum, day) => sum + day[key], 0)
+const modelIdentity = {
+  model_id: defaultModel.id, model_name: defaultModel.name, model_slug: defaultModel.model_id, provider_name: 'DeepSeek',
 }
-export function listRows(value: any): RecordData[] | undefined {
-  if(Array.isArray(value))return value
-  return value?.items??value?.results??value?.skills
+
+const memories = t({
+  en: ['Mornings are for deep work.', 'The reading tracker is this week’s main project.', 'Prefers short paragraphs and clear trade-offs.', 'Likes a walk after lunch.', 'Keeps Friday afternoons open for review.'],
+  zh: ['上午留给深度工作。', '阅读清单是这周的主要项目。', '喜欢简短的段落和清楚的取舍。', '午饭后喜欢散步。', '周五下午留给回顾。'],
+  ja: ['午前中はディープワークにあてる。', '今週のメインは読書トラッカー。', '短い段落と、わかりやすい比較を好む。', '昼食後に散歩をする。', '金曜の午後はふりかえりのために空けておく。'],
+}).map((memory, i) => ({ id: `memory-${i}`, memory, score: 0.95, created_at: dayAgo(i + 1), updated_at: dayAgo(i + 1), metadata: {} }))
+
+const schedules = [
+  {
+    id: 'schedule-brief', pattern: '0 9 * * 1-5', current_calls: 14,
+    name: t({ en: 'Morning brief', zh: '早间简报', ja: '朝のブリーフィング' }),
+    command: t({ en: 'Summarize my priorities and recent notes.', zh: '总结我的重点事项和最近的笔记。', ja: '今日の優先事項と最近のノートをまとめて。' }),
+  },
+  {
+    id: 'schedule-review', pattern: '0 16 * * 5', current_calls: 3,
+    name: t({ en: 'Friday review', zh: '周五回顾', ja: '金曜のふりかえり' }),
+    command: t({ en: 'Review the week with me and plan the next one.', zh: '和我一起回顾这周，并安排下周。', ja: '一週間をふりかえり、来週の予定を立てて。' }),
+  },
+].map((schedule) => ({
+  ...schedule, description: '', enabled: true, runtime_type: 'native', run_target: 'new_session', model_id: defaultModel.id,
+  max_calls: 0, created_at: dayAgo(21), updated_at: dayAgo(1),
+}))
+
+/** Read-only responses that are the same for every bot, keyed by path under `/bots/:bot`. */
+export const botFixtures: Record<string, unknown> = {
+  '/container': {
+    container_id: 'demo-workspace', image: 'memoh/workspace:latest', status: 'running', task_running: true, container_path: '/data',
+    runtime_backend: 'docker', workspace_backend: 'container', created_at: dayAgo(21), updated_at: now,
+  },
+  '/container/metrics': {
+    backend: 'docker', supported: true, sampled_at: now, status: { exists: true, task_running: true },
+    metrics: {
+      cpu: { usage_percent: 12.4, usage_nanocores: 124_000_000 },
+      memory: { usage_bytes: 384 * MiB, limit_bytes: limits.memory_bytes, usage_percent: 18.75 },
+      storage: { used_bytes: 1280 * MiB, path: '/data' },
+    },
+    resource_limits: {
+      desired: limits, applied: limits, status: 'applied', backend: 'docker', runtime_backend: 'docker', workspace_backend: 'container',
+      capabilities: { cpu: limitSupport, memory: limitSupport, storage: limitSupport },
+      observed: { cpu_usage_percent: 12.4, memory_usage_bytes: 384 * MiB, memory_limit_bytes: limits.memory_bytes, storage_used_bytes: 1280 * MiB },
+    },
+  },
+  '/container/terminal': { available: true, shell: '/bin/bash' },
+  '/container/display': { available: true, enabled: true, running: true, desktop_available: true, browser_available: true, encoder_available: true, toolkit_available: true, transport: 'webrtc' },
+  '/container/snapshots': { items: [] },
+  '/checks': { items: [] },
+  '/channels': { items: [] },
+  '/apps': { items: [], workspace_state: 'running' },
+  '/connectors': { items: [] },
+  '/mcp': { items: [] },
+  '/user-access': { items: [] },
+  '/hooks/events': { items: [] },
+  '/schedule': { items: schedules },
+  '/memory': { results: memories, relations: [] },
+  '/token-usage': {
+    chat: usage, discuss: [], schedule: [], acp_agent: [], memory: [],
+    by_model: [{
+      ...modelIdentity, input_tokens: usageTotal('input_tokens'), output_tokens: usageTotal('output_tokens'),
+      cache_read_tokens: usageTotal('cache_read_tokens'), reasoning_tokens: usageTotal('reasoning_tokens'),
+    }],
+  },
+  '/token-usage/records': {
+    items: usage.slice(-12).reverse().map(({ day, ...tokens }, i) => ({
+      ...modelIdentity, ...tokens, id: `usage-${i}`, created_at: `${day}T08:00:00Z`, session_type: 'chat', session_id: 'session-week',
+    })),
+    total: 12,
+  },
 }

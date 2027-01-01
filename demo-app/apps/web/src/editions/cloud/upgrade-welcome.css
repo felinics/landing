@@ -1,0 +1,323 @@
+.upgrade-tour-backdrop {
+  animation: upgrade-tour-fade 160ms var(--ease-out);
+}
+
+.upgrade-welcome-card {
+  animation: upgrade-welcome-in 280ms cubic-bezier(0.22, 1.12, 0.36, 1);
+}
+
+.upgrade-spotlight {
+  --upgrade-ring: color-mix(in srgb, var(--tone) 15%, transparent);
+  box-shadow:
+    0 0 0 1px var(--upgrade-ring),
+    0 0 0 300vmax var(--scrim);
+  animation: upgrade-tour-fade 160ms var(--ease-out);
+}
+
+.dark .upgrade-spotlight {
+  --upgrade-ring: color-mix(in srgb, var(--white-base) 20%, transparent);
+}
+
+.upgrade-spotlight[data-animate="true"] {
+  transition:
+    left 280ms var(--ease-drawer),
+    top 280ms var(--ease-drawer),
+    width 280ms var(--ease-drawer),
+    height 280ms var(--ease-drawer),
+    border-radius 280ms var(--ease-drawer);
+}
+
+.upgrade-concept-overlay {
+  --upgrade-dual-ring: color-mix(in srgb, var(--tone) 24%, transparent);
+  --upgrade-dual-ring-strong: color-mix(in srgb, var(--tone) 44%, transparent);
+  --upgrade-dual-line: color-mix(in srgb, var(--tone) 48%, transparent);
+  --upgrade-dual-line-strong: color-mix(in srgb, var(--tone) 72%, transparent);
+  animation: upgrade-tour-fade 180ms var(--ease-out);
+}
+
+.dark .upgrade-concept-overlay {
+  --upgrade-dual-ring: color-mix(in srgb, var(--white-base) 26%, transparent);
+  --upgrade-dual-ring-strong: color-mix(in srgb, var(--white-base) 48%, transparent);
+  --upgrade-dual-line: color-mix(in srgb, var(--white-base) 54%, transparent);
+  --upgrade-dual-line-strong: color-mix(in srgb, var(--white-base) 82%, transparent);
+}
+
+.upgrade-dual-frame {
+  stroke: var(--upgrade-dual-ring);
+  stroke-width: 1.5;
+  transition: stroke 160ms var(--ease-out);
+}
+
+.upgrade-dual-path {
+  stroke: var(--upgrade-dual-line);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: upgrade-connector-draw 460ms var(--ease-drawer) 60ms both;
+  transition: stroke 160ms var(--ease-out), stroke-width 160ms var(--ease-out);
+}
+
+.upgrade-dual-dot {
+  fill: var(--upgrade-dual-line);
+  transition: fill 160ms var(--ease-out);
+}
+
+.upgrade-dual-arrow {
+  stroke: var(--upgrade-dual-line);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  animation: upgrade-tour-fade 220ms var(--ease-out) 260ms both;
+  transition: stroke 160ms var(--ease-out), stroke-width 160ms var(--ease-out);
+}
+
+.upgrade-dual-group-second .upgrade-dual-path {
+  animation-delay: 190ms;
+}
+
+.upgrade-dual-group-second .upgrade-dual-arrow {
+  animation-delay: 390ms;
+}
+
+.upgrade-dual-group[data-emphasized="true"] .upgrade-dual-frame {
+  stroke: var(--upgrade-dual-ring-strong);
+}
+
+.upgrade-dual-group[data-emphasized="true"] .upgrade-dual-path {
+  stroke: var(--upgrade-dual-line-strong);
+  stroke-width: 1.85;
+}
+
+.upgrade-dual-group[data-emphasized="true"] .upgrade-dual-dot {
+  fill: var(--upgrade-dual-line-strong);
+}
+
+.upgrade-dual-group[data-emphasized="true"] .upgrade-dual-arrow {
+  stroke: var(--upgrade-dual-line-strong);
+  stroke-width: 1.85;
+}
+
+.upgrade-hint-card {
+  animation: upgrade-hint-in 180ms var(--ease-out-expo);
+}
+
+.upgrade-hint-card[data-animate="true"] {
+  transition:
+    left 260ms var(--ease-drawer),
+    top 260ms var(--ease-drawer);
+}
+
+.upgrade-hint-body {
+  animation: upgrade-tour-fade 160ms var(--ease-out);
+}
+
+.upgrade-celebration-card {
+  box-shadow:
+    0 14px 36px -10px color-mix(in srgb, var(--tone) 12%, transparent),
+    0 4px 12px -4px color-mix(in srgb, var(--tone) 6%, transparent);
+  animation: upgrade-celebration-lifecycle 2250ms var(--ease-out) both;
+}
+
+.dark .upgrade-celebration-card {
+  box-shadow: var(--dialog-shadow);
+}
+
+.upgrade-bots-stage .auth-bots > svg:nth-child(1) {
+  animation: upgrade-bot-hop-left 620ms cubic-bezier(0.22, 1, 0.36, 1) 40ms backwards;
+}
+
+.upgrade-bots-stage .auth-bots > svg:nth-child(2) {
+  animation: upgrade-bot-hop-center 660ms cubic-bezier(0.22, 1, 0.36, 1) 105ms backwards;
+}
+
+.upgrade-bots-stage .auth-bots > svg:nth-child(3) {
+  animation: upgrade-bot-hop-right 620ms cubic-bezier(0.22, 1, 0.36, 1) 165ms backwards;
+}
+
+.upgrade-sparks > span {
+  position: absolute;
+  clip-path: polygon(50% 0, 63% 36%, 100% 50%, 63% 64%, 50% 100%, 37% 64%, 0 50%, 37% 36%);
+  opacity: 0;
+  animation: upgrade-spark-pop 860ms var(--ease-out) both;
+}
+
+.upgrade-sparks > span:nth-child(1) {
+  left: 6px;
+  top: 4px;
+  width: 14px;
+  height: 14px;
+  animation-delay: 110ms;
+}
+
+.upgrade-sparks > span:nth-child(2) {
+  right: 12px;
+  top: 0;
+  width: 11px;
+  height: 11px;
+  animation-delay: 190ms;
+}
+
+.upgrade-sparks > span:nth-child(3) {
+  left: -4px;
+  bottom: 14px;
+  width: 10px;
+  height: 10px;
+  animation-delay: 260ms;
+}
+
+.upgrade-sparks > span:nth-child(4) {
+  right: 0;
+  bottom: 10px;
+  width: 13px;
+  height: 13px;
+  animation-delay: 320ms;
+}
+
+@keyframes upgrade-tour-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes upgrade-connector-draw {
+  from {
+    stroke-dashoffset: 1;
+    opacity: 0.25;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes upgrade-welcome-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes upgrade-hint-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes upgrade-celebration-lifecycle {
+  0% {
+    opacity: 0;
+    transform: translateY(16px) scale(0.84);
+  }
+  13% {
+    opacity: 1;
+    transform: translateY(-3px) scale(1.03);
+  }
+  21% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  85% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.96);
+  }
+}
+
+@keyframes upgrade-bot-hop-left {
+  0% {
+    transform: translateY(16px) rotate(-13deg) scale(0.88);
+  }
+  42% {
+    transform: translateY(-4px) rotate(-19deg) scale(1.08);
+  }
+  70% {
+    transform: translateY(11px) rotate(-11deg) scale(0.97);
+  }
+  100% {
+    transform: translateY(9px) rotate(-13deg) scale(1);
+  }
+}
+
+@keyframes upgrade-bot-hop-center {
+  0% {
+    transform: translateY(10px) scale(0.86);
+  }
+  40% {
+    transform: translateY(-13px) rotate(3deg) scale(1.1);
+  }
+  68% {
+    transform: translateY(3px) rotate(-1.5deg) scale(0.97);
+  }
+  100% {
+    transform: translateY(0) rotate(0deg) scale(1);
+  }
+}
+
+@keyframes upgrade-bot-hop-right {
+  0% {
+    transform: translateY(15px) rotate(11deg) scale(0.88);
+  }
+  42% {
+    transform: translateY(-5px) rotate(17deg) scale(1.08);
+  }
+  70% {
+    transform: translateY(10px) rotate(9deg) scale(0.97);
+  }
+  100% {
+    transform: translateY(8px) rotate(11deg) scale(1);
+  }
+}
+
+@keyframes upgrade-spark-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.15) rotate(-35deg);
+  }
+  38% {
+    opacity: 0.95;
+    transform: translateY(-2px) scale(1.08) rotate(8deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-12px) scale(0.25) rotate(40deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .upgrade-tour-backdrop,
+  .upgrade-welcome-card,
+  .upgrade-spotlight,
+  .upgrade-concept-overlay,
+  .upgrade-dual-frame,
+  .upgrade-dual-path,
+  .upgrade-dual-dot,
+  .upgrade-dual-arrow,
+  .upgrade-hint-card,
+  .upgrade-hint-body,
+  .upgrade-celebration-card,
+  .upgrade-bots-stage .auth-bots > svg,
+  .upgrade-sparks > span {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .upgrade-sparks > span {
+    opacity: 0.8;
+  }
+}

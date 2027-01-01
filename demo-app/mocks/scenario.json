@@ -18,7 +18,7 @@
       "id": "agent-codex",
       "name": "Codex",
       "runtime": "codex",
-      "icon": "/brands/codex-blob.svg",
+      "icon": "/brands/codex-color.svg",
       "model": "GPT 6 Astra"
     }
   ],

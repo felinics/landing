@@ -88,7 +88,7 @@ const clicks = [2.7, 5.3, 8.1, 12.3, 17.1];
               />
               <PackageTile
                 name="Codex"
-                icon="/brands/codex-blob.svg"
+                icon="/demo/codex-app.svg"
                 :description="t('computerDemo.codexDescription')"
               />
             </div>

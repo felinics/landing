@@ -4,7 +4,7 @@
 // 迷你卡只保留 图标+名字:类目/描述在小尺寸下不可读,文字信息由卡片头部 title/desc 承担。
 const sideCards = [
   { name: 'Claude', icon: '/brands/claude-code-color.svg', side: 'left' as const },
-  { name: 'Codex', icon: '/brands/codex-blob.svg', side: 'right' as const },
+  { name: 'Codex', icon: '/brands/codex-color.svg', side: 'right' as const },
 ]
 </script>
 

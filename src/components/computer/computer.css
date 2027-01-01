@@ -567,7 +567,7 @@
   white-space: nowrap;
 }
 .demo-scene .memoh-context-item > svg,
-.memoh-context-item > img {
+.memoh-context-item > .memoh-agent-mark {
   width: 13px;
   height: 13px;
 }
@@ -587,6 +587,14 @@
 }
 .memoh-agent-picker {
   position: relative;
+}
+.memoh-agent-mark {
+  flex-shrink: 0;
+  background: var(--ink-2);
+  mask: var(--mark) center / contain no-repeat;
+}
+.memoh-context-item > .memoh-agent-mark {
+  background: var(--ink-3);
 }
 .memoh-agent-menu {
   position: absolute;
@@ -623,6 +631,7 @@
   margin: 4px 8px;
   border-color: var(--line);
 }
+.memoh-agent-menu .memoh-agent-mark,
 .memoh-agent-menu img,
 .demo-scene .memoh-agent-menu svg {
   width: 14px;

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ArrowUp, ChevronDown, Folder, Monitor, Plus, Square } from "lucide-vue-next";
 import { useI18n } from "vue-i18n";
+import AgentMark from "./AgentMark.vue";
 import { botAvatar, type BotKey } from "./bots";
 withDefaults(
   defineProps<{
@@ -57,7 +58,7 @@ const { t } = useI18n();
         <Folder /><span>{{ folder }}</span><ChevronDown />
       </span>
       <span v-if="draft" class="memoh-agent-picker memoh-context-item">
-        <img :src="agentIcon" alt="" /><span>{{ agent }}</span><ChevronDown />
+        <AgentMark :icon="agentIcon" /><span>{{ agent }}</span><ChevronDown />
         <slot />
       </span>
       <span v-else class="memoh-context-usage"><i />9%</span>

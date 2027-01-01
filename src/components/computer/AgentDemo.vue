@@ -2,6 +2,7 @@
 import scenario from "../../../demo-app/mocks/scenario.json";
 import { Check, Plus } from "lucide-vue-next";
 import { useI18n } from "vue-i18n";
+import AgentMark from "./AgentMark.vue";
 import DemoPlayer from "./DemoPlayer.vue";
 import DemoCursor from "./DemoCursor.vue";
 import MemohComposer from "./MemohComposer.vue";
@@ -52,8 +53,8 @@ const cursorTarget = (time: number) => open(time)
                 :data-agent="index"
                 :class="{ hovered: index === next(time) }"
               >
-                <img :src="agent.icon" alt="" /><span>{{ agent.name }}</span
-                ><Check v-if="index === selected(time)" />
+                <AgentMark :icon="agent.icon" :color="index === selected(time) || index === next(time)" />
+                <span>{{ agent.name }}</span><Check v-if="index === selected(time)" />
               </div>
               <hr />
               <div><Plus /><span>{{ t("computerDemo.addAgent") }}</span></div>

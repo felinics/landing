@@ -43,7 +43,7 @@ const plans = computed(() => [
           <PlanCard
             v-for="plan in plans"
             :key="plan.name"
-            class="min-w-0"
+            class="pricing-card min-w-0"
             :name="plan.name"
             :tagline="plan.tagline"
             :price="`$${plan.price}`"
@@ -68,6 +68,12 @@ const plans = computed(() => [
   gap: 16px;
   max-width: 960px;
   margin-inline: auto;
+}
+/* Same surface as the other home page cards. */
+.pricing-card {
+  border: 0;
+  border-radius: 24px;
+  background: #202022;
 }
 @media (min-width: 768px) {
   .pricing-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }

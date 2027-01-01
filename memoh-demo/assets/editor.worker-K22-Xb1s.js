@@ -1,0 +1,1 @@
+function e(e){return new Worker(`/memoh-demo/assets/editor.worker-CET2B_uC.js`,{name:e?.name})}export{e as default};

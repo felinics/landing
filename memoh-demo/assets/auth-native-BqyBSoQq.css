@@ -1,0 +1,1 @@
+@media (width<48rem){.auth-native-surface{--mobile-field-height:3rem;--radius-control:14px}.auth-native-surface .auth-native-cta{border-radius:9999px;min-height:3rem;font-size:15.5px;font-weight:600;transition:transform .12s ease-out}.auth-native-surface .auth-native-cta:not(:disabled):active{transform:scale(.985)}}

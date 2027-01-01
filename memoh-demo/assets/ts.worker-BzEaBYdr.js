@@ -1,0 +1,1 @@
+function e(e){return new Worker(`/memoh-demo/assets/ts.worker-CJZ81rCq.js`,{name:e?.name})}export{e as default};

@@ -1,0 +1,1 @@
+function e(e){if(typeof e!=`number`||Number.isNaN(e)||e<0)return`--`;if(e===0)return`0 B`;let t=[`B`,`KiB`,`MiB`,`GiB`,`TiB`],n=e,r=0;for(;n>=1024&&r<t.length-1;)n/=1024,r+=1;let i=n>=100||r===0?0:1;return`${n.toFixed(i)} ${t[r]}`}function t(e){if(typeof e!=`number`||Number.isNaN(e)||e<0)return`--`;let t=e>=100?0:1;return`${e.toFixed(t)}%`}export{t as n,e as t};

@@ -1,0 +1,1 @@
+function e(e){return new Worker(`/memoh-demo/assets/css.worker-CoBznx-y.js`,{name:e?.name})}export{e as default};

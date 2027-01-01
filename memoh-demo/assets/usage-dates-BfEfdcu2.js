@@ -1,0 +1,1 @@
+var e=864e5;function t(e){return new Date(e).toISOString().slice(0,10)}function n(n){let r=Date.now();return{start:t(r-(n-1)*e),end:t(r)}}function r(n){let r=Date.parse(n);return Number.isFinite(r)?t(r+e):``}function i(n,r){let i=Date.parse(r),a=Date.now(),o=[];for(let r=Date.parse(n);r<i&&r<=a;r+=e)o.push(t(r));return o}export{n,i as r,r as t};

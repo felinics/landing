@@ -1,0 +1,1 @@
+function e(e,t=``){return t?e.registries?.find(e=>e.id===t)?.count??0:e.app_count??0}function t(t,n=``){return t.filter(t=>e(t,n)>0).sort((e,t)=>(e.order??0)-(t.order??0)||e.id.localeCompare(t.id))}export{t};

@@ -1,0 +1,1 @@
+function e(e){return new Worker(`/memoh-demo/assets/html.worker-DZe-DmZi.js`,{name:e?.name})}export{e as default};

@@ -45,6 +45,37 @@ const goToPricing = (event: MouseEvent) => {
   void router.push({ path: '/', hash: '#pricing' })
 }
 
+const menuItemClass = 'menu-item flex items-center w-full rounded-[8px] px-2.5 py-1.5 text-sm transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+const menuTransition = {
+  enterActiveClass: 'transition ease-out duration-75',
+  enterFromClass: 'opacity-0',
+  enterToClass: 'opacity-100',
+  leaveActiveClass: 'transition ease-in duration-75',
+  leaveFromClass: 'opacity-100',
+  leaveToClass: 'opacity-0',
+}
+
+const resourcePages = [
+  { path: '/guides', label: 'nav.guides' },
+  { path: '/blogs', label: 'nav.blogs' },
+  { path: '/changelog', label: 'nav.changelog' },
+  { path: '/help', label: 'nav.help' },
+]
+const isUnder = (path: string) => route.path === path || route.path.startsWith(`${path}/`)
+const isResourcePage = computed(() => resourcePages.some((page) => isUnder(page.path)))
+
+const isResourcesOpen = ref(false)
+const resourcesRef = ref<HTMLElement | null>(null)
+const resourcesButton = ref<HTMLButtonElement | null>(null)
+onClickOutside(resourcesRef, () => {
+  isResourcesOpen.value = false
+})
+const closeResources = () => {
+  if (!isResourcesOpen.value) return
+  isResourcesOpen.value = false
+  resourcesButton.value?.focus()
+}
+
 const { locale, t } = useI18n()
 
 const languages = [
@@ -87,7 +118,7 @@ const selectLang = (lang: string) => {
       class="max-w-[1080px] w-full h-14 px-4 md:px-8 flex items-center justify-between relative"
       :class="overlay ? '' : 'after:absolute after:bottom-0 after:left-4 after:right-4 md:after:left-8 md:after:right-8 after:h-px after:bg-border'"
     >
-      <div class="flex items-center gap-4 sm:gap-6 md:gap-10 overflow-hidden">
+      <div class="flex items-center gap-4 sm:gap-6 md:gap-10">
         <RouterLink to="/" class="flex items-center shrink-0 gap-2">
           <img src="/logo.png" alt="Memoh Logo" class="w-6 h-6 object-contain brightness-0 invert" />
           <span class="font-bold text-lg tracking-tight" :class="overlay ? 'text-white' : 'text-foreground'">
@@ -95,12 +126,32 @@ const selectLang = (lang: string) => {
           </span>
         </RouterLink>
         <nav class="hidden md:flex items-center gap-1 sm:gap-2">
-          <a href="https://docs.memoh.ai" target="_blank" rel="noopener noreferrer" :class="[navItemClass, linkClass]">{{ $t('nav.docs') }}</a>
           <a href="/#pricing" :class="[navItemClass, linkClass]" @click="goToPricing">{{ $t('nav.pricing') }}</a>
-          <RouterLink to="/guides" :class="[navItemClass, linkClass]" :active-class="navActiveClass">{{ $t('nav.guides') }}</RouterLink>
-          <RouterLink to="/blogs" :class="[navItemClass, linkClass]" :active-class="navActiveClass">{{ $t('nav.blogs') }}</RouterLink>
-          <RouterLink to="/changelog" :class="[navItemClass, linkClass]" :active-class="navActiveClass">{{ $t('nav.changelog') }}</RouterLink>
-          <RouterLink to="/help" :class="[navItemClass, linkClass]" :active-class="navActiveClass">{{ $t('nav.help') }}</RouterLink>
+          <div ref="resourcesRef" class="relative" @keydown.esc="closeResources">
+            <button
+              ref="resourcesButton"
+              type="button"
+              class="flex items-center gap-1"
+              :class="[navItemClass, isResourcePage ? navActiveClass : linkClass]"
+              :aria-expanded="isResourcesOpen"
+              aria-controls="resources-menu"
+              @click="isResourcesOpen = !isResourcesOpen"
+            >
+              {{ $t('nav.resources') }}
+              <ChevronDown class="w-3 h-3 shrink-0 opacity-50 transition-transform duration-200" :class="{ 'rotate-180': isResourcesOpen }" />
+            </button>
+            <Transition v-bind="menuTransition">
+              <div v-if="isResourcesOpen" id="resources-menu" class="menu absolute top-full left-0 mt-1.5 w-44 z-50 p-1.5 flex flex-col gap-0.5" @click="isResourcesOpen = false">
+                <a href="https://docs.memoh.ai" target="_blank" rel="noopener noreferrer" :class="[menuItemClass, 'text-muted-foreground']">{{ $t('nav.docs') }}</a>
+                <RouterLink
+                  v-for="item in resourcePages"
+                  :key="item.path"
+                  :to="item.path"
+                  :class="[menuItemClass, isUnder(item.path) ? 'text-foreground' : 'text-muted-foreground']"
+                >{{ $t(item.label) }}</RouterLink>
+              </div>
+            </Transition>
+          </div>
         </nav>
       </div>
 
@@ -125,21 +176,14 @@ const selectLang = (lang: string) => {
             <ChevronDown class="w-3 h-3 shrink-0 opacity-50 transition-transform duration-200" :class="{ 'rotate-180': isLangOpen }" />
           </button>
 
-          <Transition
-            enter-active-class="transition ease-out duration-75"
-            enter-from-class="opacity-0"
-            enter-to-class="opacity-100"
-            leave-active-class="transition ease-in duration-75"
-            leave-from-class="opacity-100"
-            leave-to-class="opacity-0"
-          >
+          <Transition v-bind="menuTransition">
             <div v-if="isLangOpen"
-                 class="lang-menu absolute top-full right-0 mt-1.5 w-36 z-50 p-1.5 flex flex-col gap-0.5">
+                 class="menu absolute top-full right-0 mt-1.5 w-36 z-50 p-1.5 flex flex-col gap-0.5">
               <button v-for="lang in languages"
                       :key="lang.code"
                       @click="selectLang(lang.code)"
-                      class="lang-item flex items-center justify-between gap-2 w-full rounded-[8px] px-2.5 py-1.5 text-sm text-left transition-colors duration-200"
-                      :class="locale === lang.code ? 'text-foreground' : 'text-muted-foreground'">
+                      class="justify-between gap-2 text-left"
+                      :class="[menuItemClass, locale === lang.code ? 'text-foreground' : 'text-muted-foreground']">
                 <span :lang="lang.code">{{ lang.label }}</span>
                 <Check v-if="locale === lang.code" class="w-4 h-4 shrink-0" />
               </button>
@@ -167,15 +211,15 @@ const selectLang = (lang: string) => {
   -webkit-mask: url('/brands/telegram.svg') center / contain no-repeat;
 }
 
-/* 语言下拉：完全沿用 @memohai/ui Select 的表面（色/描边/阴影/圆角） */
-.lang-menu {
+/* 下拉菜单：完全沿用 @memohai/ui Select 的表面（色/描边/阴影/圆角） */
+.menu {
   background-color: var(--popover);
   color: var(--popover-foreground);
   border: 1px solid var(--border-menu);
   border-radius: 12px;
   box-shadow: var(--shadow-dropdown);
 }
-.lang-item:hover {
+.menu-item:hover {
   color: var(--foreground);
 }
 </style>
